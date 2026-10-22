@@ -1,0 +1,498 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroVerse AI | Inventory</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{font-family:Inter,sans-serif}
+body{background:#f8fafc;color:#0f172a}
+.sidebar-link{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:10px;color:#64748b;font-size:13px;font-weight:500;transition:.2s}
+.sidebar-link:hover{background:#f1f5f9;color:#0f172a}
+.sidebar-link.active{background:#ecfdf5;color:#047857;font-weight:700}
+.sidebar-link svg{width:17px;height:17px}
+.metric-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px}
+.field{width:100%;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#fff;font-size:13px;outline:none}
+.field:focus{border-color:#10b981;box-shadow:0 0 0 3px #10b98115}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;transition:.2s}
+.btn-primary{background:#059669;color:white}
+.btn-primary:hover{background:#047857}
+.btn-secondary{background:white;border:1px solid #e2e8f0;color:#475569}
+.btn-secondary:hover{background:#f8fafc}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{background:#f8fafc;color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;text-align:left;padding:14px 18px}
+td{padding:15px 18px;border-top:1px solid #f1f5f9;font-size:13px;color:#475569}
+tbody tr:hover{background:#fafdfb}
+.status{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:700}
+.status-in{background:#dcfce7;color:#166534}
+.status-low{background:#fef3c7;color:#92400e}
+.status-out{background:#fee2e2;color:#991b1b}
+.status-unknown{background:#f1f5f9;color:#475569}
+.notice{padding:12px 14px;border-radius:10px;font-size:12px}
+@media(max-width:767px){.sidebar{display:none}.main-content{padding:18px}.metric-card{padding:15px}}
+</style>
+</head>
+<body>
+<div class="min-h-screen flex">
+<aside class="sidebar hidden md:flex w-64 bg-white border-r border-slate-200 flex-col fixed inset-y-0">
+  <div class="px-6 py-6 border-b border-slate-100">
+    <a href="../../index.html" class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="sprout"></i></div>
+      <div><div class="font-extrabold text-slate-900 tracking-tight">AgroVerse AI</div><div class="text-xs text-slate-400 mt-1">ADMIN CONSOLE</div></div>
+    </a>
+  </div>
+  <div class="px-4 pt-6 pb-2 text-[10px] font-bold tracking-widest text-slate-400">WORKSPACE</div>
+  <nav class="px-3 space-y-1">
+    <a href="../dash.html#overview" class="sidebar-link"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+    <a href="../platform/users.html" class="sidebar-link"><i data-lucide="users"></i>Users</a>
+    <a href="../platform/reviews.html" class="sidebar-link"><i data-lucide="message-square"></i>Reviews & Support</a>
+    <a href="../platform/reports.html" class="sidebar-link"><i data-lucide="chart-no-axes-combined"></i>Reports & Analytics</a>
+  </nav>
+  <div class="px-4 pt-7 pb-2 text-[10px] font-bold tracking-widest text-slate-400">COMMERCE</div>
+  <nav class="px-3 space-y-1">
+    <a href="farm.html" class="sidebar-link"><i data-lucide="tractor"></i>Farm Management</a>
+    <a href="../products.html" class="sidebar-link"><i data-lucide="package"></i>Products</a>
+    <a href="inventory.html" class="sidebar-link active"><i data-lucide="boxes"></i>Inventory</a>
+    <a href="../orders/orders.html" class="sidebar-link"><i data-lucide="shopping-bag"></i>Orders</a>
+    <a href="../orders/payments.html" class="sidebar-link"><i data-lucide="credit-card"></i>Payments</a>
+    <a href="../logistics/logistics.html" class="sidebar-link"><i data-lucide="truck"></i>Logistics</a>
+  </nav>
+  <div class="px-4 pt-7 pb-2 text-[10px] font-bold tracking-widest text-slate-400">INTELLIGENCE</div>
+  <nav class="px-3 space-y-1">
+    <a href="../ai-dashboard.html" class="sidebar-link"><i data-lucide="brain-circuit"></i>AI Intelligence</a>
+    <a href="../profile.html" class="sidebar-link"><i data-lucide="settings"></i>Settings & Profile</a>
+  </nav>
+  <div class="mt-auto p-4 border-t border-slate-100">
+    <a href="../../index.html" class="sidebar-link"><i data-lucide="external-link"></i>View Website</a>
+  </div>
+</aside>
+
+<main class="main-content md:ml-64 flex-1 min-w-0 p-5 md:p-8">
+  <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div>
+      <div class="text-xs text-slate-400 mb-2">Commerce / Inventory</div>
+      <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Inventory Management</h1>
+      <p class="text-sm text-slate-500 mt-2">Monitor stock levels and inventory records from your connected data source.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button id="refreshBtn" class="btn btn-secondary"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh</button>
+      <button id="exportBtn" class="btn btn-primary"><i data-lucide="download" class="w-4 h-4"></i>Export CSV</button>
+    </div>
+  </header>
+
+  <div id="notice" class="hidden mb-6 notice"></div>
+
+  <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7">
+    <div class="metric-card">
+      <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Inventory Records</span><span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="boxes" class="w-5 h-5"></i></span></div>
+      <div id="totalRecords" class="text-2xl font-extrabold mt-4">—</div>
+      <div class="text-xs text-slate-400 mt-1">Records returned by API</div>
+    </div>
+    <div class="metric-card">
+      <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Total Units</span><span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="package-check" class="w-5 h-5"></i></span></div>
+      <div id="totalUnits" class="text-2xl font-extrabold mt-4">—</div>
+      <div class="text-xs text-slate-400 mt-1">Calculated from available stock fields</div>
+    </div>
+    <div class="metric-card">
+      <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Low Stock</span><span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="alert-triangle" class="w-5 h-5"></i></span></div>
+      <div id="lowStock" class="text-2xl font-extrabold mt-4">—</div>
+      <div class="text-xs text-slate-400 mt-1">Based on available reorder thresholds</div>
+    </div>
+    <div class="metric-card">
+      <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Out of Stock</span><span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="package-x" class="w-5 h-5"></i></span></div>
+      <div id="outStock" class="text-2xl font-extrabold mt-4">—</div>
+      <div class="text-xs text-slate-400 mt-1">Records with zero available stock</div>
+    </div>
+  </section>
+
+  <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+    <div class="p-5 md:p-6 border-b border-slate-100">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div><h2 class="font-bold text-lg">Stock Directory</h2><p class="text-xs text-slate-400 mt-1">Search and filter the inventory returned by your API.</p></div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" class="field pl-9 sm:w-64" type="search" placeholder="Search inventory...">
+          </div>
+          <select id="categoryFilter" class="field sm:w-48"><option value="">All categories</option></select>
+          <select id="stockFilter" class="field sm:w-44">
+            <option value="">All stock statuses</option>
+            <option value="in">In stock</option>
+            <option value="low">Low stock</option>
+            <option value="out">Out of stock</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="tableHead"><tr><th>Inventory</th></tr></thead>
+        <tbody id="inventoryBody"><tr><td class="py-12 text-center text-slate-400">Waiting for inventory data…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="p-4 md:px-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <span id="recordCount" class="text-xs text-slate-500">—</span>
+      <span id="dataSource" class="text-xs text-slate-400">API data not loaded</span>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+/*
+Configure the real endpoint in your application before this script runs:
+window.AGROVERSE_INVENTORY_API = "/your-existing-inventory-endpoint";
+
+Use the actual route and response schema from your FastAPI backend.
+*/
+window.AGROVERSE_INVENTORY_API = "/admin/inventory";
+const API_URL = window.AGROVERSE_INVENTORY_API;
+let inventoryRecords = [];
+let filteredRecords = [];
+let stockField = null;
+let categoryField = null;
+let reorderField = null;
+let tableFields = [];
+
+const $ = id => document.getElementById(id);
+
+function showNotice(message, type = "error") {
+  const notice = $("notice");
+  notice.textContent = message;
+  notice.className = "mb-6 notice " + (type === "success"
+    ? "bg-emerald-50 text-emerald-800 border border-emerald-100"
+    : "bg-rose-50 text-rose-800 border border-rose-100");
+}
+
+function hideNotice() {
+  $("notice").classList.add("hidden");
+}
+
+function getRecords(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (!payload || typeof payload !== "object") return [];
+
+  for (const key of ["inventory", "items", "records", "products", "data"]) {
+    if (Array.isArray(payload[key])) return payload[key];
+  }
+  return [];
+}
+
+function getNumericField(record, candidates) {
+  if (!record || typeof record !== "object") return null;
+  const key = Object.keys(record).find(k =>
+    candidates.includes(k.toLowerCase())
+  );
+  if (!key || record[key] === "" || record[key] == null) return null;
+  const value = Number(record[key]);
+  return Number.isFinite(value) ? {key, value} : null;
+}
+
+function findField(records, candidates) {
+  for (const record of records) {
+    if (!record || typeof record !== "object") continue;
+    const key = Object.keys(record).find(k => candidates.includes(k.toLowerCase()));
+    if (key) return key;
+  }
+  return null;
+}
+
+function findCategoryField(records) {
+  return findField(records, ["category", "product_category", "type", "category_name"]);
+}
+
+function getStock(record) {
+  if (!stockField || record[stockField] == null || record[stockField] === "") return null;
+  const value = Number(record[stockField]);
+  return Number.isFinite(value) ? value : null;
+}
+
+function getReorder(record) {
+  if (!reorderField || record[reorderField] == null || record[reorderField] === "") return null;
+  const value = Number(record[reorderField]);
+  return Number.isFinite(value) ? value : null;
+}
+
+function getStockStatus(record) {
+  const stock = getStock(record);
+  if (stock === null) return "unknown";
+  if (stock <= 0) return "out";
+  const threshold = getReorder(record);
+  if (threshold !== null && stock <= threshold) return "low";
+  return "in";
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function formatValue(value) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+function formatNumber(value) {
+  return Number(value).toLocaleString();
+}
+
+function stockBadge(record) {
+  const status = getStockStatus(record);
+  const labels = {
+    in: ["In stock", "status-in"],
+    low: ["Low stock", "status-low"],
+    out: ["Out of stock", "status-out"],
+    unknown: ["Unknown", "status-unknown"]
+  };
+  const [label, cls] = labels[status];
+  return `<span class="status ${cls}">${label}</span>`;
+}
+
+function renderMetrics() {
+  $("totalRecords").textContent = formatNumber(inventoryRecords.length);
+
+  if (!stockField) {
+    $("totalUnits").textContent = "—";
+    $("lowStock").textContent = "—";
+    $("outStock").textContent = "—";
+    return;
+  }
+
+  const knownStocks = inventoryRecords.map(getStock).filter(value => value !== null);
+  $("totalUnits").textContent = knownStocks.length
+    ? formatNumber(knownStocks.reduce((sum, value) => sum + value, 0))
+    : "—";
+
+  $("lowStock").textContent = formatNumber(
+    inventoryRecords.filter(record => getStockStatus(record) === "low").length
+  );
+  $("outStock").textContent = formatNumber(
+    inventoryRecords.filter(record => getStockStatus(record) === "out").length
+  );
+}
+
+function populateCategoryFilter() {
+  const select = $("categoryFilter");
+  const previousValue = select.value;
+  select.innerHTML = '<option value="">All categories</option>';
+
+  if (!categoryField) return;
+
+  const categories = [...new Set(
+    inventoryRecords
+      .map(record => record[categoryField])
+      .filter(value => value !== null && value !== undefined && value !== "")
+      .map(String)
+  )].sort((a, b) => a.localeCompare(b));
+
+  for (const category of categories) {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    select.appendChild(option);
+  }
+
+  if (categories.includes(previousValue)) select.value = previousValue;
+}
+
+function getTableFields() {
+  const preferred = [
+    "id", "sku", "product_name", "name", "title", "category",
+    "quantity", "stock", "stock_quantity", "available_quantity",
+    "unit", "price", "location", "warehouse", "updated_at", "status"
+  ];
+
+  const keys = [...new Set(inventoryRecords.flatMap(record =>
+    record && typeof record === "object" ? Object.keys(record) : []
+  ))];
+
+  const ordered = [
+    ...preferred.filter(key => keys.some(k => k.toLowerCase() === key)),
+    ...keys.filter(key => !preferred.includes(key.toLowerCase()))
+  ];
+
+  return ordered.filter((key, index) => ordered.indexOf(key) === index);
+}
+
+function getFieldValue(record, field) {
+  const key = Object.keys(record).find(k => k.toLowerCase() === field.toLowerCase());
+  return key ? record[key] : undefined;
+}
+
+function renderTable() {
+  const body = $("inventoryBody");
+  const head = $("tableHead");
+
+  if (!inventoryRecords.length) {
+    head.innerHTML = "<tr><th>Inventory</th></tr>";
+    body.innerHTML = `<tr><td class="py-12 text-center text-slate-400">No inventory records were returned by the API.</td></tr>`;
+    $("recordCount").textContent = "0 records";
+    return;
+  }
+
+  tableFields = getTableFields();
+  const hasStatus = Boolean(stockField);
+
+  head.innerHTML = `<tr>
+    ${tableFields.map(field => `<th>${escapeHTML(field.replace(/_/g, " "))}</th>`).join("")}
+    ${hasStatus ? "<th>Stock status</th>" : ""}
+  </tr>`;
+
+  if (!filteredRecords.length) {
+    body.innerHTML = `<tr><td colspan="${tableFields.length + (hasStatus ? 1 : 0)}" class="py-12 text-center text-slate-400">No records match these filters.</td></tr>`;
+    $("recordCount").textContent = "0 matching records";
+    return;
+  }
+
+  body.innerHTML = filteredRecords.map(record => `<tr>
+    ${tableFields.map(field => {
+      const value = getFieldValue(record, field);
+      return `<td>${escapeHTML(formatValue(value))}</td>`;
+    }).join("")}
+    ${hasStatus ? `<td>${stockBadge(record)}</td>` : ""}
+  </tr>`).join("");
+
+  $("recordCount").textContent =
+    `${formatNumber(filteredRecords.length)} of ${formatNumber(inventoryRecords.length)} records`;
+}
+
+function applyFilters() {
+  const search = $("searchInput").value.trim().toLowerCase();
+  const category = $("categoryFilter").value;
+  const status = $("stockFilter").value;
+
+  filteredRecords = inventoryRecords.filter(record => {
+    const matchesSearch = !search || Object.values(record).some(value =>
+      formatValue(value).toLowerCase().includes(search)
+    );
+    const matchesCategory = !category || String(record[categoryField] ?? "") === category;
+    const matchesStatus = !status || getStockStatus(record) === status;
+    return matchesSearch && matchesCategory && matchesStatus;
+  });
+
+  renderTable();
+}
+
+function setupSchema() {
+  stockField = findField(inventoryRecords, [
+    "stock_quantity", "available_quantity", "quantity", "stock", "units_in_stock"
+  ]);
+  categoryField = findCategoryField(inventoryRecords);
+  reorderField = findField(inventoryRecords, [
+    "reorder_level", "reorder_point", "minimum_stock", "min_stock", "low_stock_threshold"
+  ]);
+}
+
+async function loadInventory() {
+  if (!API_URL) {
+    inventoryRecords = [];
+    filteredRecords = [];
+    renderMetrics();
+    renderTable();
+    $("dataSource").textContent = "No API configured";
+    showNotice("Inventory API is not configured. Set window.AGROVERSE_INVENTORY_API to your existing FastAPI inventory endpoint. No sample data has been added.");
+    return;
+  }
+
+  const refresh = $("refreshBtn");
+  refresh.disabled = true;
+  refresh.classList.add("opacity-60");
+  refresh.innerHTML = '<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i>Loading';
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "GET",
+      credentials: "include",
+      headers: {"Accept": "application/json"}
+    });
+
+    if (!response.ok) {
+      throw new Error(`Inventory API returned HTTP ${response.status}.`);
+    }
+
+    const payload = await response.json();
+    inventoryRecords = getRecords(payload).filter(
+      record => record && typeof record === "object" && !Array.isArray(record)
+    );
+
+    setupSchema();
+    populateCategoryFilter();
+    renderMetrics();
+    applyFilters();
+
+    $("dataSource").textContent = "Connected to configured API";
+    hideNotice();
+  } catch (error) {
+    inventoryRecords = [];
+    filteredRecords = [];
+    renderMetrics();
+    renderTable();
+    $("dataSource").textContent = "Unable to load API data";
+    showNotice(`${error.message || "Unable to load inventory."} Check the endpoint, authentication, CORS settings, and response format.`);
+  } finally {
+    refresh.disabled = false;
+    refresh.classList.remove("opacity-60");
+    refresh.innerHTML = '<i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh';
+    if (window.lucide) lucide.createIcons();
+  }
+}
+
+function exportCSV() {
+  if (!filteredRecords.length) {
+    showNotice("There are no inventory records to export.", "error");
+    return;
+  }
+
+  const fields = [...new Set(filteredRecords.flatMap(record => Object.keys(record)))];
+  if (stockField && !fields.includes("stock_status")) fields.push("stock_status");
+
+  const quote = value => {
+    const text = String(value ?? "");
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+
+  const rows = [
+    fields.map(quote).join(","),
+    ...filteredRecords.map(record => fields.map(field => {
+      const value = field === "stock_status"
+        ? getStockStatus(record)
+        : record[field];
+      return quote(typeof value === "object" && value !== null
+        ? JSON.stringify(value)
+        : value);
+    }).join(","))
+  ];
+
+  const blob = new Blob(["\uFEFF" + rows.join("\r\n")], {
+    type: "text/csv;charset=utf-8;"
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "agroverse-inventory.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+$("searchInput").addEventListener("input", applyFilters);
+$("categoryFilter").addEventListener("change", applyFilters);
+$("stockFilter").addEventListener("change", applyFilters);
+$("refreshBtn").addEventListener("click", loadInventory);
+$("exportBtn").addEventListener("click", exportCSV);
+
+loadInventory();
+if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>

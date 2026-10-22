@@ -1,0 +1,10 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+
+backend/ai/crop_disease/dataset/
+backend/ai/crop_disease/model_training/

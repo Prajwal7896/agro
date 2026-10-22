@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stories | FarmerSocial</title>
+<style>
+:root {
+    --bg: #07110c;
+    --panel: #101d15;
+    --panel2: #17271d;
+    --green: #64d98b;
+    --green-dark: #173e27;
+    --text: #edf7ef;
+    --muted: #91a497;
+    --border: #263a2d;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+.topbar {
+    height: 70px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0c1810;
+    border-bottom: 1px solid var(--border);
+}
+.brand {
+    color: var(--green);
+    font-size: 22px;
+    font-weight: 800;
+    text-decoration: none;
+}
+.back {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+}
+.back:hover { color: var(--green); }
+.container {
+    max-width: 1000px;
+    margin: 32px auto;
+    padding: 0 18px;
+}
+.heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+h1 { font-size: 27px; margin: 0 0 8px; }
+.subtitle { color: var(--muted); font-size: 14px; margin: 0; }
+.primary-btn {
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--green);
+    color: #06120a;
+    font-weight: 700;
+}
+.primary-btn:hover { opacity: .9; }
+.section-title {
+    font-size: 17px;
+    margin: 0 0 16px;
+}
+.stories-row {
+    display: flex;
+    gap: 17px;
+    overflow-x: auto;
+    padding: 5px 2px 18px;
+    margin-bottom: 25px;
+}
+.story-item {
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    width: 82px;
+    flex: 0 0 82px;
+    text-align: center;
+    padding: 0;
+}
+.story-ring {
+    width: 76px;
+    height: 76px;
+    padding: 3px;
+    border-radius: 50%;
+    margin: 0 auto 9px;
+    background: linear-gradient(135deg, #64d98b, #20a75a, #a7f3bd);
+}
+.story-ring.seen { background: #425247; }
+.story-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 3px solid var(--bg);
+    background: var(--panel2);
+    display: grid;
+    place-items: center;
+    color: var(--green);
+    font-weight: 700;
+    font-size: 23px;
+    overflow: hidden;
+}
+.story-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.story-name {
+    font-size: 12px;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.empty, .error {
+    padding: 30px 18px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    line-height: 1.7;
+}
+.empty strong, .error strong {
+    display: block;
+    color: var(--text);
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    background: rgba(0,0,0,.78);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+.modal.open { display: flex; }
+.modal-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 24px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+.modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+.modal-head h2 { font-size: 20px; margin: 0; }
+.close-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 0;
+    font-size: 25px;
+}
+.field { margin-bottom: 16px; }
+.field label {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+.field input, .field select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 9px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    outline: none;
+}
+.field input:focus, .field select:focus { border-color: var(--green); }
+.form-actions { display: flex; gap: 10px; }
+.form-actions button { flex: 1; }
+.secondary-btn {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel2);
+    color: var(--text);
+}
+.viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: #030604;
+}
+.viewer.open { display: flex; }
+.viewer-card {
+    position: relative;
+    width: min(100%, 430px);
+    height: min(92vh, 760px);
+    background: #0a100c;
+    border-radius: 15px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.progress-track {
+    height: 3px;
+    margin: 12px 12px 0;
+    background: #465149;
+    border-radius: 5px;
+    overflow: hidden;
+}
+.progress-bar {
+    width: 0;
+    height: 100%;
+    background: white;
+}
+.viewer-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px;
+    z-index: 2;
+}
+.viewer-user {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.viewer-time {
+    font-size: 11px;
+    color: #b7c1b9;
+    margin-top: 4px;
+}
+.viewer-close {
+    background: transparent;
+    border: 0;
+    color: white;
+    font-size: 25px;
+}
+.viewer-media {
+    position: absolute;
+    inset: 90px 0 65px;
+    width: 100%;
+    height: calc(100% - 155px);
+    object-fit: contain;
+    background: #030604;
+}
+.viewer-caption {
+    position: absolute;
+    bottom: 48px;
+    left: 16px;
+    right: 16px;
+    z-index: 2;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    text-shadow: 0 1px 5px #000;
+}
+.viewer-controls {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    z-index: 1;
+}
+.viewer-controls button {
+    flex: 1;
+    background: transparent;
+    border: 0;
+}
+.viewer-controls button:focus-visible {
+    outline: 2px solid var(--green);
+}
+.viewer-controls .right { flex: 2; }
+@media (max-width: 600px) {
+    .topbar { padding: 0 18px; }
+    .container { margin-top: 25px; }
+    h1 { font-size: 23px; }
+    .heading { align-items: flex-start; }
+    .primary-btn { padding: 11px; }
+    .viewer-card { width: 100%; height: 100%; border-radius: 0; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/user/social/home.html">FarmerSocial</a>
+    <a class="back" href="/user/social/home.html">← Back to feed</a>
+</header>
+
+<main class="container">
+    <section class="heading">
+        <div>
+            <h1>Stories</h1>
+            <p class="subtitle">Share your farm's daily moments. Stories expire after 24 hours.</p>
+        </div>
+        <button class="primary-btn" id="openCreate" type="button">+ Add Story</button>
+    </section>
+
+    <h2 class="section-title">Recent Stories</h2>
+    <div id="storiesRow" class="stories-row"></div>
+
+    <div id="status" class="empty">
+        <strong>Loading stories...</strong>
+        Please wait.
+    </div>
+</main>
+
+<div class="modal" id="createModal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h2>Create a Story</h2>
+            <button class="close-btn" id="closeCreate" type="button" aria-label="Close">×</button>
+        </div>
+        <form id="storyForm">
+            <div class="field">
+                <label for="mediaUrl">Image or video URL</label>
+                <input id="mediaUrl" type="url" placeholder="https://example.com/farm.jpg" required>
+            </div>
+            <div class="field">
+                <label for="mediaType">Media type</label>
+                <select id="mediaType" required>
+                    <option value="image">Image</option>
+                    <option value="video">Video</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="caption">Caption (optional)</label>
+                <input id="caption" type="text" maxlength="500" placeholder="What's happening on your farm?">
+            </div>
+            <div class="form-actions">
+                <button class="secondary-btn" id="cancelCreate" type="button">Cancel</button>
+                <button class="primary-btn" id="submitStory" type="submit">Share Story</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="viewer" id="storyViewer">
+    <div class="viewer-card">
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="viewer-header">
+            <div class="story-avatar" id="viewerAvatar">F</div>
+            <div style="flex:1;min-width:0">
+                <div class="viewer-user" id="viewerUser">Farmer</div>
+                <div class="viewer-time" id="viewerTime"></div>
+            </div>
+            <button class="viewer-close" id="closeViewer" type="button" aria-label="Close story">×</button>
+        </div>
+        <div id="viewerMedia"></div>
+        <div class="viewer-caption" id="viewerCaption"></div>
+        <div class="viewer-controls">
+            <button type="button" id="previousStory" aria-label="Previous story"></button>
+            <button type="button" class="right" id="nextStory" aria-label="Next story"></button>
+        </div>
+    </div>
+</div>
+
+<script>
+const API = "/social";
+const storiesRow = document.getElementById("storiesRow");
+const statusBox = document.getElementById("status");
+const createModal = document.getElementById("createModal");
+const storyForm = document.getElementById("storyForm");
+const storyViewer = document.getElementById("storyViewer");
+const viewerMedia = document.getElementById("viewerMedia");
+const progressBar = document.getElementById("progressBar");
+
+let stories = [];
+let activeStoryIndex = 0;
+let storyTimer = null;
+let progressTimer = null;
+let storyStart = 0;
+let pausedDuration = 0;
+const STORY_DURATION = 6000;
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function getAuthor(story) {
+    return story.author ?? story.user ?? {};
+}
+
+function getAuthorName(story) {
+    const author = getAuthor(story);
+    return story.author_name ?? author.full_name ?? author.name ?? "Farmer";
+}
+
+function getAuthorImage(story) {
+    const author = getAuthor(story);
+    return story.author_profile_image ?? author.profile_image ?? author.avatar_url ?? "";
+}
+
+function getMediaUrl(story) {
+    return story.media_url ?? story.image_url ?? story.video_url ?? story.url ?? "";
+}
+
+function getMediaType(story) {
+    const type = String(story.media_type ?? story.type ?? "").toLowerCase();
+    if (type.includes("video") || story.video_url) return "video";
+    return "image";
+}
+
+function getCaption(story) {
+    return story.caption ?? story.content ?? "";
+}
+
+function getStoryGroups() {
+    const groups = new Map();
+
+    for (const story of stories) {
+        const author = getAuthor(story);
+        const authorId = story.user_id ?? author.id ?? getAuthorName(story);
+
+        if (!groups.has(String(authorId))) {
+            groups.set(String(authorId), {
+                authorId,
+                name: getAuthorName(story),
+                image: getAuthorImage(story),
+                items: []
+            });
+        }
+
+        groups.get(String(authorId)).items.push(story);
+    }
+
+    return [...groups.values()];
+}
+
+function renderStories() {
+    storiesRow.innerHTML = "";
+
+    if (!stories.length) {
+        statusBox.classList.remove("hidden");
+        statusBox.innerHTML = "<strong>No active stories</strong>Be the first to share a moment from your farm.";
+        return;
+    }
+
+    statusBox.classList.add("hidden");
+
+    const groups = getStoryGroups();
+
+    storiesRow.innerHTML = groups.map((group, index) => {
+        const initial = group.name.charAt(0).toUpperCase();
+        const avatar = group.image
+            ? `<img src="${escapeHTML(group.image)}" alt="" onerror="this.style.display='none'">`
+            : escapeHTML(initial);
+
+        return `
+            <button class="story-item" type="button" data-group-index="${index}">
+                <div class="story-ring">
+                    <div class="story-avatar">${avatar}</div>
+                </div>
+                <span class="story-name">${escapeHTML(group.name)}</span>
+            </button>
+        `;
+    }).join("");
+
+    storiesRow.querySelectorAll("[data-group-index]").forEach(button => {
+        button.addEventListener("click", () => {
+            const group = groups[Number(button.dataset.groupIndex)];
+            const firstStory = stories.indexOf(group.items[0]);
+            if (firstStory >= 0) openStory(firstStory);
+        });
+    });
+}
+
+function showStatus(title, message) {
+    statusBox.classList.remove("hidden");
+    statusBox.innerHTML = `<strong>${escapeHTML(title)}</strong>${escapeHTML(message)}`;
+}
+
+async function loadStories() {
+    showStatus("Loading stories...", "Please wait.");
+
+    try {
+        const response = await fetch(`${API}/stories`, {
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not load stories. Check the backend stories endpoint.");
+        }
+
+        const data = await response.json();
+        stories = Array.isArray(data)
+            ? data
+            : data.stories ?? data.items ?? [];
+
+        stories = stories.filter(story => getMediaUrl(story));
+        renderStories();
+    } catch (error) {
+        showStatus("Unable to load stories", error.message);
+    }
+}
+
+function openCreateModal() {
+    createModal.classList.add("open");
+}
+
+function closeCreateModal() {
+    createModal.classList.remove("open");
+}
+
+function stopStoryTimers() {
+    clearTimeout(storyTimer);
+    clearInterval(progressTimer);
+    storyTimer = null;
+    progressTimer = null;
+}
+
+function openStory(index) {
+    if (index < 0 || index >= stories.length) {
+        closeViewer();
+        return;
+    }
+
+    stopStoryTimers();
+    activeStoryIndex = index;
+    pausedDuration = 0;
+
+    const story = stories[index];
+    const author = getAuthor(story);
+    const authorImage = getAuthorImage(story);
+    const mediaUrl = getMediaUrl(story);
+    const mediaType = getMediaType(story);
+
+    document.getElementById("viewerUser").textContent = getAuthorName(story);
+    document.getElementById("viewerAvatar").innerHTML = authorImage
+        ? `<img src="${escapeHTML(authorImage)}" alt="">`
+        : escapeHTML(getAuthorName(story).charAt(0).toUpperCase());
+
+    document.getElementById("viewerTime").textContent = story.created_at
+        ? new Date(story.created_at).toLocaleString()
+        : "";
+
+    document.getElementById("viewerCaption").textContent = getCaption(story);
+    progressBar.style.width = "0%";
+
+    viewerMedia.innerHTML = mediaType === "video"
+        ? `<video class="viewer-media" id="activeMedia" src="${escapeHTML(mediaUrl)}" autoplay playsinline controls></video>`
+        : `<img class="viewer-media" id="activeMedia" src="${escapeHTML(mediaUrl)}" alt="Story media">`;
+
+    storyViewer.classList.add("open");
+
+    const media = document.getElementById("activeMedia");
+
+    if (mediaType === "video") {
+        media.addEventListener("ended", nextStory);
+        media.addEventListener("error", () => {
+            document.getElementById("viewerCaption").textContent = "Unable to load this video.";
+        });
+        return;
+    }
+
+    media.addEventListener("error", () => {
+        document.getElementById("viewerCaption").textContent = "Unable to load this image.";
+    });
+
+    storyStart = Date.now();
+    storyTimer = setTimeout(nextStory, STORY_DURATION);
+
+    progressTimer = setInterval(() => {
+        const elapsed = Date.now() - storyStart;
+        progressBar.style.width = `${Math.min(100, elapsed / STORY_DURATION * 100)}%`;
+    }, 50);
+}
+
+function nextStory() {
+    openStory(activeStoryIndex + 1);
+}
+
+function previousStory() {
+    openStory(activeStoryIndex - 1);
+}
+
+function closeViewer() {
+    stopStoryTimers();
+    storyViewer.classList.remove("open");
+    viewerMedia.innerHTML = "";
+    progressBar.style.width = "0%";
+}
+
+document.getElementById("openCreate").addEventListener("click", openCreateModal);
+document.getElementById("closeCreate").addEventListener("click", closeCreateModal);
+document.getElementById("cancelCreate").addEventListener("click", closeCreateModal);
+document.getElementById("closeViewer").addEventListener("click", closeViewer);
+document.getElementById("nextStory").addEventListener("click", nextStory);
+document.getElementById("previousStory").addEventListener("click", previousStory);
+
+createModal.addEventListener("click", event => {
+    if (event.target === createModal) closeCreateModal();
+});
+
+storyViewer.addEventListener("click", event => {
+    if (event.target === storyViewer) closeViewer();
+});
+
+storyForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const mediaUrl = document.getElementById("mediaUrl").value.trim();
+    const mediaType = document.getElementById("mediaType").value;
+    const caption = document.getElementById("caption").value.trim();
+    const submitButton = document.getElementById("submitStory");
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Sharing...";
+
+    const payload = {
+        media_url: mediaUrl,
+        media_type: mediaType,
+        image_url: mediaType === "image" ? mediaUrl : null,
+        video_url: mediaType === "video" ? mediaUrl : null,
+        caption
+    };
+
+    try {
+        const response = await fetch(`${API}/stories`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            const message = await response.text();
+            throw new Error(message || "Could not create story.");
+        }
+
+        storyForm.reset();
+        closeCreateModal();
+        await loadStories();
+    } catch (error) {
+        alert(error.message);
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Share Story";
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeCreateModal();
+        closeViewer();
+    }
+
+    if (storyViewer.classList.contains("open")) {
+        if (event.key === "ArrowRight") nextStory();
+        if (event.key === "ArrowLeft") previousStory();
+    }
+});
+
+loadStories();
+</script>
+</body>
+</html>

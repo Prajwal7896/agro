@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroVerse AI | Admin Profile</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{font-family:Inter,sans-serif}
+body{background:#f8fafc;color:#0f172a}
+.sidebar-link{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:10px;color:#64748b;font-size:13px;font-weight:500;transition:.2s}
+.sidebar-link:hover{background:#f1f5f9;color:#0f172a}
+.sidebar-link.active{background:#ecfdf5;color:#047857;font-weight:700}
+.sidebar-link svg{width:17px;height:17px}
+.panel{background:#fff;border:1px solid #e2e8f0;border-radius:16px}
+.field{width:100%;border:1px solid #e2e8f0;border-radius:10px;padding:11px 13px;background:#fff;font-size:13px;outline:none;color:#0f172a}
+.field:focus{border-color:#10b981;box-shadow:0 0 0 3px #10b98115}
+.field:disabled{background:#f8fafc;color:#94a3b8;cursor:not-allowed}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 15px;border-radius:10px;font-size:13px;font-weight:600;transition:.2s}
+.btn-primary{background:#059669;color:#fff}
+.btn-primary:hover{background:#047857}
+.btn-secondary{background:#fff;border:1px solid #e2e8f0;color:#475569}
+.btn-secondary:hover{background:#f8fafc}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.label{display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:7px}
+.notice{padding:12px 14px;border-radius:10px;font-size:12px}
+.avatar{width:88px;height:88px;border-radius:24px;object-fit:cover}
+@media(max-width:767px){.sidebar{display:none}.main-content{padding:18px}}
+</style>
+</head>
+<body>
+<div class="min-h-screen flex">
+
+<aside class="sidebar hidden md:flex w-64 bg-white border-r border-slate-200 flex-col fixed inset-y-0">
+  <div class="px-6 py-6 border-b border-slate-100">
+    <a href="../index.html" class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="sprout"></i></div>
+      <div>
+        <div class="font-extrabold text-slate-900 tracking-tight">AgroVerse AI</div>
+        <div class="text-xs text-slate-400 mt-1">ADMIN CONSOLE</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="px-4 pt-6 pb-2 text-[10px] font-bold tracking-widest text-slate-400">WORKSPACE</div>
+  <nav class="px-3 space-y-1">
+    <a href="dash.html#overview" class="sidebar-link"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+    <a href="platform/users.html" class="sidebar-link"><i data-lucide="users"></i>Users</a>
+    <a href="platform/reviews.html" class="sidebar-link"><i data-lucide="message-square"></i>Reviews & Support</a>
+    <a href="platform/reports.html" class="sidebar-link"><i data-lucide="chart-no-axes-combined"></i>Reports & Analytics</a>
+  </nav>
+
+  <div class="px-4 pt-7 pb-2 text-[10px] font-bold tracking-widest text-slate-400">COMMERCE</div>
+  <nav class="px-3 space-y-1">
+    <a href="marketplace/farm.html" class="sidebar-link"><i data-lucide="tractor"></i>Farm Management</a>
+    <a href="products.html" class="sidebar-link"><i data-lucide="package"></i>Products</a>
+    <a href="marketplace/inventory.html" class="sidebar-link"><i data-lucide="boxes"></i>Inventory</a>
+    <a href="orders/orders.html" class="sidebar-link"><i data-lucide="shopping-bag"></i>Orders</a>
+    <a href="orders/payments.html" class="sidebar-link"><i data-lucide="credit-card"></i>Payments</a>
+    <a href="logistics/logistics.html" class="sidebar-link"><i data-lucide="truck"></i>Logistics</a>
+    <a href="logistics/traceability.html" class="sidebar-link"><i data-lucide="route"></i>Traceability</a>
+  </nav>
+
+  <div class="px-4 pt-7 pb-2 text-[10px] font-bold tracking-widest text-slate-400">FINANCE & SUSTAINABILITY</div>
+  <nav class="px-3 space-y-1">
+    <a href="finance-sustain/carbon.html" class="sidebar-link"><i data-lucide="leaf"></i>Carbon & Sustainability</a>
+    <a href="finance-sustain/finance.html" class="sidebar-link"><i data-lucide="wallet"></i>Finance</a>
+  </nav>
+
+  <div class="px-4 pt-7 pb-2 text-[10px] font-bold tracking-widest text-slate-400">INTELLIGENCE</div>
+  <nav class="px-3 space-y-1">
+    <a href="ai-dashboard.html" class="sidebar-link"><i data-lucide="brain-circuit"></i>AI Intelligence</a>
+    <a href="profile.html" class="sidebar-link active"><i data-lucide="settings"></i>Settings & Profile</a>
+  </nav>
+
+  <div class="mt-auto p-4 border-t border-slate-100">
+    <a href="../index.html" class="sidebar-link"><i data-lucide="external-link"></i>View Website</a>
+  </div>
+</aside>
+
+<main class="main-content md:ml-64 flex-1 min-w-0 p-5 md:p-8">
+  <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div>
+      <div class="text-xs text-slate-400 mb-2">Admin Console / Account</div>
+      <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Settings & Profile</h1>
+      <p class="text-sm text-slate-500 mt-2">Manage your administrator account and security settings.</p>
+    </div>
+    <button id="refreshBtn" class="btn btn-secondary"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh profile</button>
+  </header>
+
+  <div id="notice" class="hidden mb-6 notice" role="status" aria-live="polite"></div>
+
+  <section class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <div class="panel p-6">
+      <div class="flex items-center gap-4">
+        <div id="avatarFallback" class="avatar bg-emerald-50 text-emerald-700 flex items-center justify-center">
+          <i data-lucide="user-round" class="w-10 h-10"></i>
+        </div>
+        <img id="avatarImage" class="avatar hidden" alt="Profile image">
+        <div class="min-w-0">
+          <h2 id="profileName" class="text-lg font-extrabold truncate">Loading profile…</h2>
+          <p id="profileEmail" class="text-sm text-slate-500 mt-1 break-all">—</p>
+          <span id="roleBadge" class="inline-flex mt-3 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Loading role</span>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-100 mt-6 pt-5 space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-sm text-slate-500">Account ID</span>
+          <span id="accountId" class="text-sm font-semibold text-slate-800">—</span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-sm text-slate-500">Account status</span>
+          <span id="accountStatus" class="text-sm font-semibold text-slate-800">—</span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-sm text-slate-500">Member since</span>
+          <span id="createdAt" class="text-sm font-semibold text-slate-800 text-right">—</span>
+        </div>
+      </div>
+
+      <div class="mt-6 rounded-xl bg-slate-50 p-4">
+        <div class="flex items-center gap-2 text-slate-700 font-semibold text-sm"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>Account security</div>
+        <p class="text-xs text-slate-500 leading-5 mt-2">Never share your password or verification codes. Only update account information on your trusted application.</p>
+      </div>
+    </div>
+
+    <div class="xl:col-span-2 panel p-6 md:p-7">
+      <div class="flex items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-lg font-bold">Personal information</h2>
+          <p class="text-xs text-slate-400 mt-1">Edit the details associated with your administrator account.</p>
+        </div>
+        <i data-lucide="user-round-pen" class="w-5 h-5 text-slate-400"></i>
+      </div>
+
+      <form id="profileForm" class="space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div>
+            <label class="label" for="fullName">Full name</label>
+            <input id="fullName" name="full_name" class="field" type="text" maxlength="150" autocomplete="name" required>
+          </div>
+          <div>
+            <label class="label" for="email">Email address</label>
+            <input id="email" name="email" class="field" type="email" maxlength="255" autocomplete="email" required>
+          </div>
+          <div>
+            <label class="label" for="phone">Phone number</label>
+            <input id="phone" name="phone" class="field" type="tel" maxlength="15" autocomplete="tel" required>
+          </div>
+          <div>
+            <label class="label" for="role">Account role</label>
+            <input id="role" class="field" type="text" disabled>
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-end gap-3 pt-4 border-t border-slate-100">
+          <button id="resetBtn" class="btn btn-secondary" type="button">Reset changes</button>
+          <button id="saveBtn" class="btn btn-primary" type="submit"><i data-lucide="save" class="w-4 h-4"></i>Save changes</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="xl:col-span-3 panel p-6 md:p-7">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center"><i data-lucide="lock-keyhole" class="w-5 h-5"></i></div>
+        <div>
+          <h2 class="text-lg font-bold">Change password</h2>
+          <p class="text-xs text-slate-400 mt-1">Confirm your current password before choosing a new one.</p>
+        </div>
+      </div>
+
+      <form id="passwordForm" class="space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div>
+            <label class="label" for="currentPassword">Current password</label>
+            <input id="currentPassword" name="current_password" class="field" type="password" autocomplete="current-password" required>
+          </div>
+          <div>
+            <label class="label" for="newPassword">New password</label>
+            <input id="newPassword" name="new_password" class="field" type="password" minlength="8" autocomplete="new-password" required>
+            <p class="text-xs text-slate-400 mt-2">Use at least 8 characters.</p>
+          </div>
+          <div>
+            <label class="label" for="confirmPassword">Confirm new password</label>
+            <input id="confirmPassword" name="confirm_password" class="field" type="password" minlength="8" autocomplete="new-password" required>
+          </div>
+        </div>
+        <div class="flex justify-end pt-4 border-t border-slate-100">
+          <button id="passwordBtn" class="btn btn-primary" type="submit"><i data-lucide="key-round" class="w-4 h-4"></i>Update password</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <p class="text-xs text-slate-400 mt-6">Profile information is retrieved from your authenticated account. Passwords are never displayed on this page.</p>
+</main>
+</div>
+
+<script>
+const PROFILE_API = "/api/admin/profile";
+const PASSWORD_API = "/api/admin/profile/password";
+const $ = id => document.getElementById(id);
+
+let originalProfile = null;
+
+function escapeText(value) {
+  return String(value ?? "");
+}
+
+function showNotice(message, type = "error") {
+  const notice = $("notice");
+  notice.textContent = message;
+  notice.className = "mb-6 notice " + (
+    type === "success"
+      ? "bg-emerald-50 text-emerald-800 border border-emerald-100"
+      : "bg-rose-50 text-rose-800 border border-rose-100"
+  );
+}
+
+function hideNotice() {
+  $("notice").classList.add("hidden");
+}
+
+function getErrorMessage(payload, fallback) {
+  if (typeof payload?.detail === "string") return payload.detail;
+  if (Array.isArray(payload?.detail)) {
+    return payload.detail.map(item => item.msg || "Invalid input").join(", ");
+  }
+  if (typeof payload?.message === "string") return payload.message;
+  return fallback;
+}
+
+async function apiRequest(url, options = {}) {
+  const response = await fetch(url, {
+    credentials: "include",
+    ...options,
+    headers: {
+      "Accept": "application/json",
+      ...(options.body ? {"Content-Type": "application/json"} : {}),
+      ...options.headers
+    }
+  });
+
+  const text = await response.text();
+  let payload = {};
+
+  if (text) {
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      payload = {detail: text};
+    }
+  }
+
+  if (!response.ok) {
+    throw new Error(getErrorMessage(payload, `Request failed (${response.status})`));
+  }
+
+  return payload;
+}
+
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : date.toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+}
+
+function renderAvatar(profile) {
+  const image = profile.profile_image;
+
+  if (image) {
+    $("avatarImage").src = image;
+    $("avatarImage").classList.remove("hidden");
+    $("avatarFallback").classList.add("hidden");
+
+    $("avatarImage").onerror = () => {
+      $("avatarImage").classList.add("hidden");
+      $("avatarFallback").classList.remove("hidden");
+    };
+  } else {
+    $("avatarImage").classList.add("hidden");
+    $("avatarFallback").classList.remove("hidden");
+  }
+}
+
+function renderProfile(profile) {
+  originalProfile = {
+    full_name: profile.full_name ?? "",
+    email: profile.email ?? "",
+    phone: profile.phone ?? "",
+    role: profile.role ?? "",
+    id: profile.id ?? "",
+    is_active: profile.is_active,
+    created_at: profile.created_at ?? "",
+    profile_image: profile.profile_image ?? null
+  };
+
+  $("fullName").value = originalProfile.full_name;
+  $("email").value = originalProfile.email;
+  $("phone").value = originalProfile.phone;
+  $("role").value = originalProfile.role;
+  $("profileName").textContent = originalProfile.full_name || "Administrator";
+  $("profileEmail").textContent = originalProfile.email || "—";
+  $("roleBadge").textContent = originalProfile.role || "Unknown role";
+  $("accountId").textContent = originalProfile.id || "—";
+
+  $("accountStatus").textContent =
+    originalProfile.is_active === true ? "Active" :
+    originalProfile.is_active === false ? "Inactive" : "Unavailable";
+
+  $("createdAt").textContent = formatDate(originalProfile.created_at);
+  renderAvatar(originalProfile);
+}
+
+async function loadProfile() {
+  $("refreshBtn").disabled = true;
+
+  try {
+    const payload = await apiRequest(PROFILE_API);
+    const profile = payload.profile ?? payload.user ?? payload;
+
+    if (!profile || typeof profile !== "object" || !("email" in profile)) {
+      throw new Error("The profile API did not return a valid user profile.");
+    }
+
+    renderProfile(profile);
+    hideNotice();
+  } catch (error) {
+    showNotice(
+      `${error.message}. Ensure the profile API exists and you are signed in as an administrator.`
+    );
+  } finally {
+    $("refreshBtn").disabled = false;
+  }
+}
+
+$("profileForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const saveBtn = $("saveBtn");
+  saveBtn.disabled = true;
+
+  const data = {
+    full_name: $("fullName").value.trim(),
+    email: $("email").value.trim(),
+    phone: $("phone").value.trim()
+  };
+
+  if (!data.full_name || !data.email || !data.phone) {
+    showNotice("Complete all required profile fields.");
+    saveBtn.disabled = false;
+    return;
+  }
+
+  try {
+    const payload = await apiRequest(PROFILE_API, {
+      method: "PATCH",
+      body: JSON.stringify(data)
+    });
+
+    const profile = payload.profile ?? payload.user ?? payload;
+    renderProfile(profile);
+    showNotice("Profile updated successfully.", "success");
+  } catch (error) {
+    showNotice(error.message || "Unable to update profile.");
+  } finally {
+    saveBtn.disabled = false;
+  }
+});
+
+$("resetBtn").addEventListener("click", () => {
+  if (originalProfile) {
+    $("fullName").value = originalProfile.full_name;
+    $("email").value = originalProfile.email;
+    $("phone").value = originalProfile.phone;
+    hideNotice();
+  }
+});
+
+$("passwordForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const currentPassword = $("currentPassword").value;
+  const newPassword = $("newPassword").value;
+  const confirmPassword = $("confirmPassword").value;
+
+  if (newPassword.length < 8) {
+    showNotice("Your new password must contain at least 8 characters.");
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    showNotice("The new password and confirmation do not match.");
+    return;
+  }
+
+  if (currentPassword === newPassword) {
+    showNotice("Choose a new password different from your current password.");
+    return;
+  }
+
+  $("passwordBtn").disabled = true;
+
+  try {
+    const payload = await apiRequest(PASSWORD_API, {
+      method: "POST",
+      body: JSON.stringify({
+        current_password: currentPassword,
+        new_password: newPassword
+      })
+    });
+
+    $("passwordForm").reset();
+    showNotice(payload.message || "Password updated successfully.", "success");
+  } catch (error) {
+    showNotice(error.message || "Unable to update password.");
+  } finally {
+    $("passwordBtn").disabled = false;
+  }
+});
+
+$("refreshBtn").addEventListener("click", loadProfile);
+
+loadProfile();
+
+if (window.lucide) {
+  lucide.createIcons();
+}
+</script>
+</body>
+</html>

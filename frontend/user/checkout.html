@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | AgroSage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800">
+
+    <header class="border-b bg-white">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
+            <a href="/browse.html" class="text-2xl font-extrabold text-green-700">
+                <i class="fa-solid fa-leaf mr-2"></i>AgroSage
+            </a>
+            <a href="/user/user/cart.html" class="text-sm font-semibold text-slate-600 hover:text-green-700">
+                <i class="fa-solid fa-arrow-left mr-2"></i>Back to Cart
+            </a>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-5 py-10">
+        <h1 class="mb-2 text-3xl font-bold">Checkout</h1>
+        <p class="mb-8 text-slate-500">Complete your details to place your order.</p>
+
+        <div id="message" class="mb-5 hidden rounded-xl p-4 text-sm"></div>
+
+        <div class="grid gap-8 lg:grid-cols-3">
+
+            <section class="space-y-6 lg:col-span-2">
+                <div class="rounded-2xl border bg-white p-6 shadow-sm">
+                    <h2 class="mb-5 text-xl font-bold">
+                        <i class="fa-solid fa-location-dot mr-2 text-green-700"></i>
+                        Delivery Details
+                    </h2>
+
+                    <form id="checkout-form" class="space-y-4">
+                        <div>
+                            <label for="full_name" class="mb-1 block text-sm font-semibold">Full Name</label>
+                            <input id="full_name" name="full_name" required
+                                   class="w-full rounded-xl border px-4 py-3 outline-none focus:border-green-600"
+                                   placeholder="Enter your full name">
+                        </div>
+
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="phone" class="mb-1 block text-sm font-semibold">Phone Number</label>
+                                <input id="phone" name="phone" type="tel" required
+                                       pattern="[0-9]{10}" maxlength="10"
+                                       class="w-full rounded-xl border px-4 py-3 outline-none focus:border-green-600"
+                                       placeholder="10-digit mobile number">
+                            </div>
+
+                            <div>
+                                <label for="pincode" class="mb-1 block text-sm font-semibold">PIN Code</label>
+                                <input id="pincode" name="pincode" inputmode="numeric"
+                                       pattern="[0-9]{6}" maxlength="6" required
+                                       class="w-full rounded-xl border px-4 py-3 outline-none focus:border-green-600"
+                                       placeholder="6-digit PIN code">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="address" class="mb-1 block text-sm font-semibold">Delivery Address</label>
+                            <textarea id="address" name="address" rows="3" required
+                                      class="w-full rounded-xl border px-4 py-3 outline-none focus:border-green-600"
+                                      placeholder="House number, street, village/city, district"></textarea>
+                        </div>
+
+                        <div>
+                            <label for="payment" class="mb-1 block text-sm font-semibold">
+                                Payment Method
+                            </label>
+
+                            <select id="payment" name="payment_method" required
+                                    class="w-full rounded-xl border bg-white px-4 py-3 outline-none focus:border-green-600">
+                                <option value="COD">Cash on Delivery</option>
+                                <option value="UPI">UPI (Google Pay, PhonePe, Paytm)</option>
+                                <option value="CARD">Credit / Debit Card</option>
+                                <option value="NETBANKING">Net Banking</option>
+                            </select>
+
+                            <p id="payment-info" class="mt-2 text-xs text-slate-500">
+                                Pay when your order is delivered.
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <aside class="h-fit rounded-2xl border bg-white p-6 shadow-sm">
+                <h2 class="mb-5 text-xl font-bold">Order Summary</h2>
+
+                <div id="cart-items" class="space-y-4">
+                    <p class="text-sm text-slate-500">Loading your cart...</p>
+                </div>
+
+                <div class="my-5 border-t"></div>
+
+                <div class="flex justify-between text-sm text-slate-600">
+                    <span>Subtotal</span>
+                    <span id="subtotal">₹0.00</span>
+                </div>
+
+                <div class="mt-3 flex justify-between text-sm text-slate-600">
+                    <span>Delivery</span>
+                    <span>Calculated separately</span>
+                </div>
+
+                <div class="my-5 border-t"></div>
+
+                <div class="flex justify-between text-lg font-extrabold">
+                    <span>Subtotal Due</span>
+                    <span id="total" class="text-green-700">₹0.00</span>
+                </div>
+
+                <button id="place-order" type="submit" form="checkout-form"
+                        class="mt-6 w-full rounded-xl bg-green-700 px-5 py-3 font-bold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50">
+                    <i class="fa-solid fa-lock mr-2"></i>Place Order
+                </button>
+
+                <p class="mt-4 text-center text-xs text-slate-500">
+                    <i class="fa-solid fa-shield-halved mr-1"></i>
+                    Your order details are submitted securely over your current connection.
+                </p>
+            </aside>
+
+        </div>
+    </main>
+
+    <script>
+        const cartItemsContainer = document.getElementById("cart-items");
+        const messageBox = document.getElementById("message");
+        const placeOrderButton = document.getElementById("place-order");
+        const paymentSelect = document.getElementById("payment");
+        const paymentInfo = document.getElementById("payment-info");
+
+        paymentSelect.addEventListener("change", () => {
+            const messages = {
+                COD: "Pay when your order is delivered.",
+                UPI: "UPI payments require a payment gateway integration.",
+                CARD: "Card payments require a secure payment gateway.",
+                NETBANKING: "Net Banking requires a payment gateway integration."
+            };
+
+            paymentInfo.textContent = messages[paymentSelect.value];
+        });
+        let cart = { items: [], total: "0.00" };
+
+        function showMessage(message, success = false) {
+            messageBox.textContent = message;
+            messageBox.className = "mb-5 rounded-xl p-4 text-sm " +
+                (success
+                    ? "bg-green-100 text-green-800"
+                    : "bg-red-100 text-red-800");
+            messageBox.classList.remove("hidden");
+        }
+
+        function money(value) {
+            return "₹" + Number(value || 0).toFixed(2);
+        }
+
+        async function loadCart() {
+            try {
+                const response = await fetch("/cart", {
+                    credentials: "same-origin"
+                });
+
+                if (response.status === 401) {
+                    cartItemsContainer.innerHTML =
+                        '<p class="text-sm text-red-600">Please log in to continue.</p>';
+                    placeOrderButton.disabled = true;
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Unable to load cart.");
+                }
+
+                cart = await response.json();
+
+                if (!cart.items || cart.items.length === 0) {
+                    cartItemsContainer.innerHTML =
+                        '<p class="text-sm text-slate-500">Your cart is empty.</p>';
+                    placeOrderButton.disabled = true;
+                    document.getElementById("subtotal").textContent = money(0);
+                    document.getElementById("total").textContent = money(0);
+                    return;
+                }
+
+                cartItemsContainer.innerHTML = cart.items.map(item => `
+                    <div class="flex justify-between gap-3 text-sm">
+                        <div>
+                            <p class="font-semibold">${escapeHTML(item.product_name)}</p>
+                            <p class="mt-1 text-slate-500">
+                                Qty: ${escapeHTML(item.quantity)}
+                                × ${money(item.unit_price)}
+                            </p>
+                        </div>
+                        <p class="shrink-0 font-semibold">${money(item.subtotal)}</p>
+                    </div>
+                `).join("");
+
+                document.getElementById("subtotal").textContent = money(cart.total);
+                document.getElementById("total").textContent = money(cart.total);
+                placeOrderButton.disabled = false;
+
+            } catch (error) {
+                cartItemsContainer.innerHTML =
+                    '<p class="text-sm text-red-600">Could not load your cart. Please refresh.</p>';
+                placeOrderButton.disabled = true;
+            }
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[char]);
+        }
+
+        document.getElementById("checkout-form").addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const form = event.currentTarget;
+
+            if (!form.reportValidity()) return;
+
+            if (!cart.items || cart.items.length === 0) {
+                showMessage("Your cart is empty.");
+                return;
+            }
+
+            const orderData = {
+                full_name: form.elements["full_name"].value.trim(),
+                phone: form.elements["phone"].value.trim(),
+                pincode: form.elements["pincode"].value.trim(),
+                address_line_1: form.elements["address"].value.trim(),
+                city: "Not specified",
+                district: "Not specified",
+                state: "Maharashtra",
+                country: "India",
+                payment_method: form.elements["payment_method"].value
+            };
+
+            placeOrderButton.disabled = true;
+            placeOrderButton.textContent = "Placing Order...";
+
+            try {
+                const response = await fetch("/checkout", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify(orderData)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        typeof result.detail === "string"
+                            ? result.detail
+                            : "Unable to place your order."
+                    );
+                }
+
+                showMessage(
+                    `Order placed successfully! Order number: ${result.order_number}. Total: ₹${Number(result.total_amount).toFixed(2)}`,
+                    true
+                );
+
+                cart = { items: [], total: "0.00" };
+                cartItemsContainer.innerHTML =
+                    '<p class="text-green-700">Your order has been placed.</p>';
+
+                document.getElementById("subtotal").textContent = money(0);
+                document.getElementById("total").textContent = money(0);
+
+            } catch (error) {
+                showMessage(error.message || "Something went wrong. Please try again.");
+            } finally {
+                placeOrderButton.disabled = false;
+                placeOrderButton.innerHTML =
+                    '<i class="fa-solid fa-lock mr-2"></i>Place Order';
+            }
+        });
+
+        loadCart();
+    </script>
+</body>
+</html>

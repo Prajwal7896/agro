@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farmer Groups | FarmerSocial</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #07110d;
+    --panel: #101d16;
+    --panel2: #14251b;
+    --border: #263b2d;
+    --green: #55d887;
+    --green-dark: #163d27;
+    --text: #f1f8f2;
+    --muted: #9aafa0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, sans-serif; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+.navbar {
+    height: 70px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 6%; background: #0b1710; border-bottom: 1px solid var(--border);
+}
+.brand { font-size: 21px; font-weight: 800; color: var(--green); }
+.nav-links { display: flex; gap: 22px; color: var(--muted); font-size: 13px; }
+.nav-links a:hover { color: var(--green); }
+.page { max-width: 1150px; margin: 35px auto; padding: 0 20px 50px; }
+.header { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 25px; }
+h1 { font-size: 30px; margin: 0 0 9px; }
+.subtitle { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0; }
+.btn {
+    border: 1px solid var(--border); border-radius: 10px; padding: 11px 16px;
+    background: var(--panel2); color: var(--text); font-size: 12px; font-weight: 700;
+}
+.btn-primary { background: var(--green); color: #07110d; border-color: var(--green); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.toolbar { display: flex; gap: 12px; margin-bottom: 22px; }
+.search {
+    flex: 1; min-width: 0; border: 1px solid var(--border); border-radius: 11px;
+    background: var(--panel); color: var(--text); padding: 13px 15px; outline: none;
+}
+.search:focus { border-color: var(--green); }
+select {
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+    border-radius: 11px; padding: 0 12px; max-width: 160px;
+}
+.notice { display: none; border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; font-size: 12px; line-height: 1.5; }
+.notice.error { display: block; color: #ffb1b1; background: #351717; }
+.notice.success { display: block; color: var(--green); background: #123321; }
+.stats { display: flex; gap: 12px; margin-bottom: 25px; }
+.stat { flex: 1; background: var(--panel); border: 1px solid var(--border); border-radius: 13px; padding: 17px; }
+.stat-value { font-size: 23px; font-weight: 800; color: var(--green); }
+.stat-label { font-size: 11px; color: var(--muted); margin-top: 7px; }
+.group-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.group-card { background: var(--panel); border: 1px solid var(--border); border-radius: 15px; overflow: hidden; min-width: 0; }
+.cover {
+    height: 130px; display: flex; justify-content: center; align-items: center;
+    background: linear-gradient(135deg, #17472b, #10271a, #28603a); font-size: 42px; position: relative;
+}
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card-body { padding: 18px; }
+.card-title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.group-name { font-size: 16px; font-weight: 800; margin: 0 0 9px; overflow-wrap: anywhere; }
+.pill { background: var(--green-dark); color: var(--green); padding: 5px 8px; border-radius: 20px; font-size: 9px; font-weight: 800; white-space: nowrap; }
+.description {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin: 0;
+    min-height: 62px;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    line-clamp: 3;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.card-meta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; margin: 17px 0; }
+.card-actions { display: flex; gap: 9px; }
+.card-actions .btn { flex: 1; }
+.loading, .empty { text-align: center; padding: 40px 15px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.empty { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; }
+.modal-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 10; padding: 20px;
+    background: #000b; align-items: center; justify-content: center;
+}
+.modal-backdrop.open { display: flex; }
+.modal { width: 100%; max-width: 480px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+.modal h2 { font-size: 20px; margin: 0 0 20px; }
+.field { margin-bottom: 15px; }
+.field label { display: block; font-size: 12px; margin-bottom: 8px; color: var(--muted); }
+.field input, .field textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 9px; padding: 12px;
+    background: #0b1710; color: var(--text); outline: none;
+}
+.field textarea { min-height: 90px; resize: vertical; }
+.field input:focus, .field textarea:focus { border-color: var(--green); }
+.field-check { display: flex; gap: 9px; align-items: center; font-size: 12px; color: var(--muted); margin: 15px 0; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+@media (max-width: 900px) { .group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 580px) {
+    .navbar { padding: 0 16px; }
+    .nav-links { gap: 12px; }
+    .nav-links a:nth-child(2), .nav-links a:nth-child(3) { display: none; }
+    .page { padding: 0 13px 35px; margin-top: 25px; }
+    .header { align-items: flex-start; }
+    h1 { font-size: 25px; }
+    .header > .btn { padding: 10px; }
+    .toolbar { flex-direction: column; }
+    .search, select { min-height: 44px; width: 100%; max-width: none; }
+    .stats { gap: 8px; }
+    .stat { padding: 12px; }
+    .stat-value { font-size: 19px; }
+    .stat-label { font-size: 10px; }
+    .group-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header class="navbar">
+    <a class="brand" href="/user/social/home.html">FarmerSocial</a>
+    <nav class="nav-links">
+        <a href="/user/social/home.html">Feed</a>
+        <a href="/user/social/groups.html">Groups</a>
+        <a href="/user/social/profile.html">Profile</a>
+    </nav>
+</header>
+
+<main class="page">
+    <div class="header">
+        <div>
+            <h1>Farmer Communities 🌱</h1>
+            <p class="subtitle">Connect with farmers, exchange knowledge, and grow together.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openCreateModal()">+ Create Group</button>
+    </div>
+
+    <div id="notice" class="notice"></div>
+
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value" id="totalGroups">—</div>
+            <div class="stat-label">Communities</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="publicGroups">—</div>
+            <div class="stat-label">Public groups</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" id="visibleGroups">—</div>
+            <div class="stat-label">Groups shown</div>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <input id="searchInput" class="search" type="search" placeholder="Search groups by name or topic...">
+        <select id="filterSelect" aria-label="Filter groups">
+            <option value="all">All groups</option>
+            <option value="public">Public groups</option>
+            <option value="private">Private groups</option>
+            <option value="joined">My groups</option>
+        </select>
+    </div>
+
+    <div id="groupsContainer" class="group-grid">
+        <div class="loading">Loading farmer communities...</div>
+    </div>
+</main>
+
+<div id="createModal" class="modal-backdrop">
+    <section class="modal">
+        <h2>Create a farmer group</h2>
+        <form id="createForm">
+            <div class="field">
+                <label for="groupName">Group name</label>
+                <input id="groupName" name="name" maxlength="100" required placeholder="e.g. Organic Farming Maharashtra">
+            </div>
+            <div class="field">
+                <label for="groupDescription">Description</label>
+                <textarea id="groupDescription" name="description" maxlength="1000" placeholder="What will your community discuss?"></textarea>
+            </div>
+            <div class="field">
+                <label for="coverImage">Cover image URL (optional)</label>
+                <input id="coverImage" name="cover_image" type="url" placeholder="https://example.com/image.jpg">
+            </div>
+            <label class="field-check">
+                <input id="isPrivate" name="is_private" type="checkbox">
+                Make this group private
+            </label>
+            <div class="modal-actions">
+                <button class="btn" type="button" onclick="closeCreateModal()">Cancel</button>
+                <button class="btn btn-primary" id="createButton" type="submit">Create group</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<script>
+const API_BASE = "";
+const groupsContainer = document.getElementById("groupsContainer");
+const notice = document.getElementById("notice");
+let allGroups = [];
+let joinedGroupIds = new Set();
+
+async function api(path, options = {}) {
+    const response = await fetch(API_BASE + path, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+        },
+        credentials: "include"
+    });
+
+    if (response.status === 204) return null;
+
+    const raw = await response.text();
+    let data = {};
+
+    try {
+        data = raw ? JSON.parse(raw) : {};
+    } catch {
+        data = { detail: raw };
+    }
+
+    if (!response.ok) {
+        throw new Error(data.detail || data.message || `Request failed (${response.status})`);
+    }
+
+    return data;
+}
+
+function pick(object, keys, fallback = null) {
+    for (const key of keys) {
+        if (object && object[key] !== undefined && object[key] !== null) return object[key];
+    }
+    return fallback;
+}
+
+function getList(data) {
+    if (Array.isArray(data)) return data;
+    for (const key of ["groups", "items", "results", "data"]) {
+        if (Array.isArray(data?.[key])) return data[key];
+    }
+    return [];
+}
+
+function groupId(group) {
+    return String(pick(group, ["id", "group_id"], ""));
+}
+
+function isPrivate(group) {
+    return Boolean(pick(group, ["is_private", "private"], false));
+}
+
+function isJoined(group) {
+    return joinedGroupIds.has(groupId(group)) || Boolean(pick(group, ["is_member", "joined", "is_joined"], false));
+}
+
+function showNotice(message, type = "error") {
+    notice.textContent = message;
+    notice.className = "notice " + type;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function clearNotice() {
+    notice.textContent = "";
+    notice.className = "notice";
+}
+
+function openCreateModal() {
+    document.getElementById("createModal").classList.add("open");
+}
+
+function closeCreateModal() {
+    document.getElementById("createModal").classList.remove("open");
+}
+
+function makeCover(group) {
+    const cover = document.createElement("div");
+    cover.className = "cover";
+    cover.textContent = "🌾";
+
+    const url = pick(group, ["cover_image", "cover_image_url", "image_url"]);
+    if (url) {
+        const image = document.createElement("img");
+        image.src = url;
+        image.alt = "Group cover";
+        image.onerror = () => image.remove();
+        cover.appendChild(image);
+    }
+
+    return cover;
+}
+
+function createButton(label, className, handler) {
+    const button = document.createElement("button");
+    button.className = "btn " + className;
+    button.textContent = label;
+    button.addEventListener("click", handler);
+    return button;
+}
+
+function makeCard(group) {
+    const id = groupId(group);
+    const name = pick(group, ["name", "group_name"], "Farmer Group");
+    const description = pick(group, ["description"], "A community for farmers to share knowledge.");
+    const members = Number(pick(group, ["member_count", "members_count", "total_members"], 0));
+    const privateGroup = isPrivate(group);
+
+    const card = document.createElement("article");
+    card.className = "group-card";
+    card.appendChild(makeCover(group));
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+
+    const titleRow = document.createElement("div");
+    titleRow.className = "card-title-row";
+
+    const title = document.createElement("h2");
+    title.className = "group-name";
+    title.textContent = name;
+
+    const pill = document.createElement("span");
+    pill.className = "pill";
+    pill.textContent = privateGroup ? "PRIVATE" : "PUBLIC";
+
+    titleRow.append(title, pill);
+
+    const desc = document.createElement("p");
+    desc.className = "description";
+    desc.textContent = description || "No description available.";
+
+    const meta = document.createElement("div");
+    meta.className = "card-meta";
+
+    const memberLabel = document.createElement("span");
+    memberLabel.textContent = "👥 " + members + (members === 1 ? " member" : " members");
+
+    const createdAt = pick(group, ["created_at", "created_on"]);
+    const dateLabel = document.createElement("span");
+    dateLabel.textContent = createdAt && !Number.isNaN(new Date(createdAt).getTime())
+        ? new Date(createdAt).toLocaleDateString()
+        : "Farmer community";
+
+    meta.append(memberLabel, dateLabel);
+
+    const actions = document.createElement("div");
+    actions.className = "card-actions";
+
+    const open = createButton("View group", "", () => {
+        window.location.href = "/user/social/group_detail.html?id=" + encodeURIComponent(id);
+    });
+
+    actions.appendChild(open);
+
+    if (!privateGroup || isJoined(group)) {
+        const join = createButton(isJoined(group) ? "Leave" : "Join", isJoined(group) ? "" : "btn-primary", () => toggleMembership(group));
+        actions.appendChild(join);
+    }
+
+    body.append(titleRow, desc, meta, actions);
+    card.appendChild(body);
+    return card;
+}
+
+function renderGroups() {
+    const search = document.getElementById("searchInput").value.trim().toLowerCase();
+    const filter = document.getElementById("filterSelect").value;
+
+    const filtered = allGroups.filter(group => {
+        const name = String(pick(group, ["name", "group_name"], "")).toLowerCase();
+        const description = String(pick(group, ["description"], "")).toLowerCase();
+
+        if (search && !name.includes(search) && !description.includes(search)) return false;
+        if (filter === "public" && isPrivate(group)) return false;
+        if (filter === "private" && !isPrivate(group)) return false;
+        if (filter === "joined" && !isJoined(group)) return false;
+        return true;
+    });
+
+    document.getElementById("totalGroups").textContent = allGroups.length;
+    document.getElementById("publicGroups").textContent = allGroups.filter(group => !isPrivate(group)).length;
+    document.getElementById("visibleGroups").textContent = filtered.length;
+
+    groupsContainer.replaceChildren();
+
+    if (!filtered.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.style.gridColumn = "1 / -1";
+        empty.textContent = allGroups.length
+            ? "No groups match your search or filter."
+            : "No groups found yet. Create the first farmer community!";
+        groupsContainer.appendChild(empty);
+        return;
+    }
+
+    filtered.forEach(group => groupsContainer.appendChild(makeCard(group)));
+}
+
+async function loadGroups() {
+    groupsContainer.innerHTML = '<div class="loading">Loading farmer communities...</div>';
+
+    try {
+        const data = await api("/social/groups");
+        allGroups = getList(data);
+        joinedGroupIds = new Set(
+            allGroups.filter(group => Boolean(pick(group, ["is_member", "joined", "is_joined"], false))).map(groupId)
+        );
+        renderGroups();
+    } catch (error) {
+        groupsContainer.replaceChildren();
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.style.gridColumn = "1 / -1";
+        empty.textContent = "Could not load groups: " + error.message;
+        groupsContainer.appendChild(empty);
+    }
+}
+
+async function toggleMembership(group) {
+    const id = groupId(group);
+    const joined = isJoined(group);
+
+    if (!id) {
+        showNotice("This group does not have a valid ID.");
+        return;
+    }
+
+    clearNotice();
+
+    try {
+        if (joined) {
+            await api(`/social/groups/${encodeURIComponent(id)}/leave`, { method: "DELETE" });
+            joinedGroupIds.delete(id);
+            group.is_member = false;
+            group.joined = false;
+            showNotice("You left the group.", "success");
+        } else {
+            await api(`/social/groups/${encodeURIComponent(id)}/join`, { method: "POST" });
+            joinedGroupIds.add(id);
+            group.is_member = true;
+            group.joined = true;
+            showNotice("You joined the group.", "success");
+        }
+
+        renderGroups();
+    } catch (error) {
+        showNotice("Membership could not be updated: " + error.message);
+    }
+}
+
+document.getElementById("searchInput").addEventListener("input", renderGroups);
+document.getElementById("filterSelect").addEventListener("change", renderGroups);
+
+document.getElementById("createForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    clearNotice();
+
+    const button = document.getElementById("createButton");
+    const name = document.getElementById("groupName").value.trim();
+    const description = document.getElementById("groupDescription").value.trim();
+    const coverImage = document.getElementById("coverImage").value.trim();
+    const privateGroup = document.getElementById("isPrivate").checked;
+
+    if (!name) {
+        showNotice("Enter a group name.");
+        return;
+    }
+
+    button.disabled = true;
+
+    try {
+        const created = await api("/social/groups", {
+            method: "POST",
+            body: JSON.stringify({
+                name,
+                description: description || null,
+                cover_image: coverImage || null,
+                is_private: privateGroup
+            })
+        });
+
+        const newGroup = created?.group || created;
+        const id = groupId(newGroup);
+
+        closeCreateModal();
+        document.getElementById("createForm").reset();
+        showNotice("Group created successfully.", "success");
+
+        if (id) {
+            window.location.href = "/user/social/group_detail.html?id=" + encodeURIComponent(id);
+            return;
+        }
+
+        await loadGroups();
+    } catch (error) {
+        showNotice("Could not create group: " + error.message);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+document.getElementById("createModal").addEventListener("click", event => {
+    if (event.target.id === "createModal") closeCreateModal();
+});
+
+loadGroups();
+</script>
+</body>
+</html>

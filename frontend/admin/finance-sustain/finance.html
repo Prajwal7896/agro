@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgroVerse AI | Finance & Revenue</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: Inter, sans-serif; }
+    body { background:#080d18; color:#e5e7eb; }
+    .panel { background:#101827; border:1px solid #253247; border-radius:14px; }
+    .field { background:#0b1220; border:1px solid #334155; color:#e5e7eb; outline:none; }
+    .field:focus { border-color:#34d399; }
+    .nav-link { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:9px; color:#9ca3af; transition:.2s; }
+    .nav-link:hover,.nav-link.active { background:#172638; color:#6ee7b7; }
+    .metric { background:linear-gradient(145deg,#121e30,#0e1725); border:1px solid #26364b; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; }
+    th { color:#94a3b8; font-weight:500; font-size:12px; text-align:left; white-space:nowrap; }
+    th,td { padding:14px 16px; border-bottom:1px solid #253247; }
+    td { font-size:13px; color:#d1d5db; }
+    tbody tr:hover { background:#152033; }
+    .muted { color:#94a3b8; }
+    .status { display:inline-flex; padding:4px 9px; border-radius:999px; font-size:11px; background:#1e293b; color:#cbd5e1; }
+    .status.success { background:#064e3b66; color:#6ee7b7; }
+    .status.warning { background:#78350f66; color:#fcd34d; }
+    .status.danger { background:#7f1d1d66; color:#fca5a5; }
+    .btn { border:1px solid #334155; border-radius:9px; padding:9px 12px; font-size:12px; display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+    .btn:hover { background:#1e293b; }
+    .btn-primary { background:#047857; border-color:#059669; color:white; }
+    .btn-primary:hover { background:#059669; }
+    .sidebar { width:248px; }
+    @media(max-width:900px) {
+      .sidebar { width:100%; }
+      .shell { flex-direction:column; }
+      .side-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+    }
+    @media(max-width:500px) {
+      .side-nav { grid-template-columns:1fr; }
+      .main-content { padding:16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="shell min-h-screen flex">
+  <aside class="sidebar shrink-0 border-r border-slate-800 bg-[#0b1220] p-5">
+    <a href="../dash.html" class="flex items-center gap-3 mb-8">
+      <div class="h-10 w-10 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center">
+        <i data-lucide="sprout"></i>
+      </div>
+      <div>
+        <div class="font-extrabold tracking-wide text-white">AgroVerse AI</div>
+        <div class="text-xs text-slate-500">Administration</div>
+      </div>
+    </a>
+
+    <div class="text-[10px] uppercase tracking-[.2em] text-slate-500 mb-3">Workspace</div>
+    <nav class="side-nav space-y-1">
+      <a class="nav-link" href="../dash.html"><i data-lucide="layout-dashboard" size="17"></i> Dashboard</a>
+      <a class="nav-link" href="../products.html"><i data-lucide="package" size="17"></i> Products</a>
+      <a class="nav-link" href="../marketplace/farm.html"><i data-lucide="tractor" size="17"></i> Farms</a>
+      <a class="nav-link" href="../marketplace/inventory.html"><i data-lucide="boxes" size="17"></i> Inventory</a>
+      <a class="nav-link" href="../orders/orders.html"><i data-lucide="shopping-cart" size="17"></i> Orders</a>
+      <a class="nav-link" href="../orders/payments.html"><i data-lucide="credit-card" size="17"></i> Payments</a>
+      <a class="nav-link active" href="finance.html"><i data-lucide="wallet" size="17"></i> Finance</a>
+      <a class="nav-link" href="carbon.html"><i data-lucide="leaf" size="17"></i> Sustainability</a>
+      <a class="nav-link" href="../logistics/logistics.html"><i data-lucide="truck" size="17"></i> Logistics</a>
+      <a class="nav-link" href="../platform/reports.html"><i data-lucide="chart-no-axes-combined" size="17"></i> Reports</a>
+      <a class="nav-link" href="../platform/reviews.html"><i data-lucide="message-square" size="17"></i> Reviews & Support</a>
+      <a class="nav-link" href="../ai-dashboard.html"><i data-lucide="brain-circuit" size="17"></i> AI Intelligence</a>
+    </nav>
+
+    <div class="mt-8 border-t border-slate-800 pt-4">
+      <a href="../profile.html" class="nav-link"><i data-lucide="user-round" size="17"></i> Profile</a>
+      <a href="../../index.html" class="nav-link"><i data-lucide="external-link" size="17"></i> Main Website</a>
+    </div>
+  </aside>
+
+  <main class="main-content flex-1 min-w-0 p-6 lg:p-8">
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+      <div>
+        <div class="text-xs text-emerald-400 mb-2">ADMINISTRATION / FINANCE</div>
+        <h1 class="text-2xl md:text-3xl font-bold text-white">Finance & Revenue</h1>
+        <p class="text-sm muted mt-2">Monitor financial activity using data from your connected backend.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="refreshBtn" class="btn" type="button"><i data-lucide="refresh-cw" size="15"></i> Refresh</button>
+        <button id="exportBtn" class="btn btn-primary" type="button"><i data-lucide="download" size="15"></i> Export CSV</button>
+      </div>
+    </header>
+
+    <div id="notice" class="hidden mb-5 rounded-xl border border-amber-800/70 bg-amber-950/30 p-4 text-sm text-amber-200" role="status"></div>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+      <article class="metric rounded-xl p-5">
+        <div class="flex justify-between items-center mb-4">
+          <span class="text-sm muted">Total Revenue</span>
+          <i data-lucide="indian-rupee" class="text-emerald-400" size="19"></i>
+        </div>
+        <div id="totalRevenue" class="text-2xl font-bold text-white">—</div>
+        <p class="text-xs muted mt-2">From returned financial data</p>
+      </article>
+
+      <article class="metric rounded-xl p-5">
+        <div class="flex justify-between items-center mb-4">
+          <span class="text-sm muted">Total Transactions</span>
+          <i data-lucide="receipt" class="text-sky-400" size="19"></i>
+        </div>
+        <div id="totalTransactions" class="text-2xl font-bold text-white">—</div>
+        <p class="text-xs muted mt-2">Transactions in the current result</p>
+      </article>
+
+      <article class="metric rounded-xl p-5">
+        <div class="flex justify-between items-center mb-4">
+          <span class="text-sm muted">Pending Payments</span>
+          <i data-lucide="clock-3" class="text-amber-400" size="19"></i>
+        </div>
+        <div id="pendingPayments" class="text-2xl font-bold text-white">—</div>
+        <p class="text-xs muted mt-2">As reported by the backend</p>
+      </article>
+
+      <article class="metric rounded-xl p-5">
+        <div class="flex justify-between items-center mb-4">
+          <span class="text-sm muted">Refunds</span>
+          <i data-lucide="undo-2" class="text-rose-400" size="19"></i>
+        </div>
+        <div id="totalRefunds" class="text-2xl font-bold text-white">—</div>
+        <p class="text-xs muted mt-2">As reported by the backend</p>
+      </article>
+    </section>
+
+    <section class="panel p-5 mb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
+        <div>
+          <h2 class="font-semibold text-white">Financial Transactions</h2>
+          <p class="text-xs muted mt-1">Records returned by the configured finance endpoint.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative">
+            <i data-lucide="search" size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"></i>
+            <input id="searchInput" class="field rounded-lg pl-9 pr-3 py-2 text-sm w-full sm:w-56" placeholder="Search transactions..." aria-label="Search transactions">
+          </div>
+          <select id="statusFilter" class="field rounded-lg px-3 py-2 text-sm" aria-label="Filter by status">
+            <option value="">All statuses</option>
+          </select>
+          <input id="fromDate" type="date" class="field rounded-lg px-3 py-2 text-sm" aria-label="Start date">
+          <input id="toDate" type="date" class="field rounded-lg px-3 py-2 text-sm" aria-label="End date">
+        </div>
+      </div>
+
+      <div id="tableMessage" class="hidden text-sm muted py-8 text-center"></div>
+      <div class="table-wrap">
+        <table>
+          <thead id="tableHead"></thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4">
+        <p id="recordCount" class="text-xs muted">No records loaded</p>
+        <button id="clearFiltersBtn" class="btn self-start" type="button">Clear filters</button>
+      </div>
+    </section>
+
+    <section class="panel p-5">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="h-10 w-10 rounded-xl bg-slate-800 flex items-center justify-center text-emerald-300">
+          <i data-lucide="shield-check"></i>
+        </div>
+        <div>
+          <h2 class="font-semibold text-white">Financial data integrity</h2>
+          <p class="text-xs muted">Data source and loading status</p>
+        </div>
+      </div>
+      <p id="sourceStatus" class="text-sm muted">Waiting for finance data source configuration.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+  /*
+   * Configure this value with your EXISTING finance API endpoint.
+   * Example setup, using your actual endpoint:
+   * window.AGROVERSE_FINANCE_API = "/api/your-existing-finance-route";
+   *
+   * Do not use a guessed route. The endpoint and response schema must
+   * match your FastAPI backend.
+   */
+  window.AGROVERSE_FINANCE_API = "/api/admin/finance";
+  window.AGROVERSE_FINANCE_API = window.AGROVERSE_FINANCE_API || "";
+
+  const state = {
+    records: [],
+    columns: [],
+    filtered: [],
+    summary: null,
+    loading: false
+  };
+
+  const $ = id => document.getElementById(id);
+
+  function showNotice(message) {
+    const notice = $("notice");
+    notice.textContent = message;
+    notice.classList.remove("hidden");
+  }
+
+  function hideNotice() {
+    $("notice").classList.add("hidden");
+    $("notice").textContent = "";
+  }
+
+  function isObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function getRecords(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (!isObject(payload)) return [];
+
+    const keys = [
+      "transactions", "payments", "finance_records",
+      "financial_records", "items", "records", "data"
+    ];
+
+    for (const key of keys) {
+      if (Array.isArray(payload[key])) return payload[key];
+    }
+    return [];
+  }
+
+  function getSummary(payload) {
+    if (!isObject(payload)) return null;
+
+    for (const key of ["summary", "metrics", "totals", "statistics"]) {
+      if (isObject(payload[key])) return payload[key];
+    }
+    return null;
+  }
+
+  function firstValue(object, keys) {
+    if (!isObject(object)) return undefined;
+    for (const key of keys) {
+      if (object[key] !== undefined && object[key] !== null && object[key] !== "") {
+        return object[key];
+      }
+    }
+    return undefined;
+  }
+
+  function numericValue(value) {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    if (typeof value === "string" && value.trim() !== "") {
+      const cleaned = value.replace(/[,₹$€£\s]/g, "");
+      const number = Number(cleaned);
+      if (Number.isFinite(number)) return number;
+    }
+    return undefined;
+  }
+
+  function formatNumber(value) {
+    const number = numericValue(value);
+    return number === undefined
+      ? "—"
+      : new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(number);
+  }
+
+  function formatCurrency(value, currency) {
+    const number = numericValue(value);
+    if (number === undefined) return "—";
+
+    const code = typeof currency === "string" && /^[A-Z]{3}$/.test(currency)
+      ? currency
+      : null;
+
+    if (code) {
+      try {
+        return new Intl.NumberFormat(undefined, {
+          style: "currency",
+          currency: code,
+          maximumFractionDigits: 2
+        }).format(number);
+      } catch (_) {}
+    }
+
+    return formatNumber(number);
+  }
+
+  function detectCurrency(payload, summary) {
+    return firstValue(summary, ["currency", "currency_code"]) ||
+      firstValue(payload, ["currency", "currency_code"]) ||
+      state.records.map(record =>
+        firstValue(record, ["currency", "currency_code"])
+      ).find(Boolean) || null;
+  }
+
+  function updateMetrics(payload) {
+    const summary = state.summary || {};
+    const revenue = firstValue(summary, [
+      "total_revenue", "revenue", "gross_revenue", "total_amount"
+    ]);
+    const transactions = firstValue(summary, [
+      "total_transactions", "transaction_count", "total_payments", "payments_count"
+    ]);
+    const pending = firstValue(summary, [
+      "pending_payments", "pending_amount", "pending_count"
+    ]);
+    const refunds = firstValue(summary, [
+      "total_refunds", "refund_amount", "refunds", "refund_count"
+    ]);
+
+    const currency = detectCurrency(payload, summary);
+
+    $("totalRevenue").textContent = revenue === undefined
+      ? "—" : formatCurrency(revenue, currency);
+
+    $("totalTransactions").textContent = transactions === undefined
+      ? "—" : formatNumber(transactions);
+
+    $("pendingPayments").textContent = pending === undefined
+      ? "—" : (typeof pending === "number" || numericValue(pending) !== undefined
+          ? formatCurrency(pending, currency) : String(pending));
+
+    $("totalRefunds").textContent = refunds === undefined
+      ? "—" : (typeof refunds === "number" || numericValue(refunds) !== undefined
+          ? formatCurrency(refunds, currency) : String(refunds));
+  }
+
+  function humanize(key) {
+    return String(key)
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .replace(/[_-]+/g, " ")
+      .replace(/\b\w/g, char => char.toUpperCase());
+  }
+
+  function detectColumns(records) {
+    const columns = [];
+    const seen = new Set();
+
+    records.forEach(record => {
+      if (!isObject(record)) return;
+      Object.keys(record).forEach(key => {
+        if (!seen.has(key) && !["__v"].includes(key)) {
+          seen.add(key);
+          columns.push(key);
+        }
+      });
+    });
+
+    return columns;
+  }
+
+  function getDateValue(record) {
+    return firstValue(record, [
+      "created_at", "createdAt", "date", "payment_date",
+      "transaction_date", "timestamp", "updated_at"
+    ]);
+  }
+
+  function toDate(value) {
+    if (value === undefined || value === null || value === "") return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function matchesDate(record) {
+    const start = $("fromDate").value;
+    const end = $("toDate").value;
+    if (!start && !end) return true;
+
+    const date = toDate(getDateValue(record));
+    if (!date) return false;
+
+    if (start && date < new Date(start + "T00:00:00")) return false;
+    if (end && date > new Date(end + "T23:59:59.999")) return false;
+    return true;
+  }
+
+  function matchesSearch(record, query) {
+    if (!query) return true;
+    return Object.values(record).some(value => {
+      if (value === null || value === undefined) return false;
+      if (typeof value === "object") return JSON.stringify(value).toLowerCase().includes(query);
+      return String(value).toLowerCase().includes(query);
+    });
+  }
+
+  function statusValue(record) {
+    return firstValue(record, [
+      "status", "payment_status", "transaction_status", "state"
+    ]);
+  }
+
+  function refreshStatusOptions() {
+    const select = $("statusFilter");
+    const selected = select.value;
+    const statuses = [...new Set(state.records
+      .map(record => statusValue(record))
+      .filter(value => value !== undefined)
+      .map(value => String(value)))].sort();
+
+    select.replaceChildren(new Option("All statuses", ""));
+    statuses.forEach(status => select.add(new Option(status, status)));
+    if (statuses.includes(selected)) select.value = selected;
+  }
+
+  function statusClass(value) {
+    const status = String(value ?? "").toLowerCase();
+    if (/paid|success|completed|settled|verified|approved/.test(status)) return "status success";
+    if (/pending|processing|initiated|awaiting/.test(status)) return "status warning";
+    if (/failed|rejected|cancelled|canceled|refunded|error/.test(status)) return "status danger";
+    return "status";
+  }
+
+  function displayValue(key, value, record) {
+    if (value === null || value === undefined || value === "") return "—";
+    if (typeof value === "object") return JSON.stringify(value);
+
+    if (/status|state/i.test(key)) {
+      const span = document.createElement("span");
+      span.className = statusClass(value);
+      span.textContent = String(value);
+      return span;
+    }
+
+    if (typeof value === "string" && /date|time|created_at|updated_at|timestamp/i.test(key)) {
+      const date = toDate(value);
+      if (date) return date.toLocaleString();
+    }
+
+    if (typeof value === "number" && /amount|revenue|price|total|refund|fee|tax/i.test(key)) {
+      const currency = firstValue(record, ["currency", "currency_code"]);
+      return formatCurrency(value, currency);
+    }
+
+    return String(value);
+  }
+
+  function renderTable() {
+    const head = $("tableHead");
+    const body = $("tableBody");
+    head.replaceChildren();
+    body.replaceChildren();
+
+    if (!state.columns.length || !state.filtered.length) {
+      $("tableMessage").textContent = state.records.length
+        ? "No transactions match the selected filters."
+        : "No transaction records were returned by the API.";
+      $("tableMessage").classList.remove("hidden");
+      $("recordCount").textContent = `Showing ${state.filtered.length} of ${state.records.length} records`;
+      return;
+    }
+
+    $("tableMessage").classList.add("hidden");
+
+    const headerRow = document.createElement("tr");
+    state.columns.forEach(key => {
+      const th = document.createElement("th");
+      th.textContent = humanize(key);
+      headerRow.appendChild(th);
+    });
+    head.appendChild(headerRow);
+
+    state.filtered.forEach(record => {
+      const row = document.createElement("tr");
+
+      state.columns.forEach(key => {
+        const td = document.createElement("td");
+        const value = displayValue(key, record[key], record);
+
+        if (value instanceof Node) td.appendChild(value);
+        else td.textContent = value;
+
+        row.appendChild(td);
+      });
+
+      body.appendChild(row);
+    });
+
+    $("recordCount").textContent = `Showing ${state.filtered.length} of ${state.records.length} records`;
+  }
+
+  function applyFilters() {
+    const query = $("searchInput").value.trim().toLowerCase();
+    const status = $("statusFilter").value;
+
+    state.filtered = state.records.filter(record => {
+      if (!matchesSearch(record, query)) return false;
+      if (!matchesDate(record)) return false;
+      if (status && String(statusValue(record) ?? "") !== status) return false;
+      return true;
+    });
+
+    renderTable();
+  }
+
+  async function loadFinance() {
+    if (state.loading) return;
+
+    const endpoint = window.AGROVERSE_FINANCE_API;
+    if (typeof endpoint !== "string" || !endpoint.trim()) {
+      showNotice("Finance API is not configured. Set window.AGROVERSE_FINANCE_API to your existing FastAPI endpoint before loading financial data.");
+      $("sourceStatus").textContent = "No endpoint configured. No financial records or metrics have been fabricated.";
+      $("tableMessage").textContent = "Configure the finance endpoint to load transactions.";
+      $("tableMessage").classList.remove("hidden");
+      return;
+    }
+
+    state.loading = true;
+    hideNotice();
+    $("refreshBtn").disabled = true;
+    $("refreshBtn").classList.add("opacity-50");
+
+    try {
+      const url = new URL(endpoint, window.location.origin);
+      if ($("fromDate").value) url.searchParams.set("start_date", $("fromDate").value);
+      if ($("toDate").value) url.searchParams.set("end_date", $("toDate").value);
+
+      const response = await fetch(url.toString(), {
+        method: "GET",
+        credentials: "include",
+        headers: { "Accept": "application/json" }
+      });
+
+      if (!response.ok) {
+        throw new Error(`Finance API returned HTTP ${response.status}.`);
+      }
+
+      const payload = await response.json();
+      state.records = getRecords(payload).filter(isObject);
+      state.summary = getSummary(payload);
+      state.columns = detectColumns(state.records);
+
+      updateMetrics(payload);
+      refreshStatusOptions();
+      applyFilters();
+
+      $("sourceStatus").textContent =
+        `Connected successfully. ${state.records.length} transaction record(s) returned by the configured API.`;
+
+      if (!state.records.length) {
+        showNotice("The finance endpoint returned no transaction records. Metrics are shown only when supplied by the backend.");
+      }
+    } catch (error) {
+      showNotice(error.message || "Unable to load finance data.");
+      $("sourceStatus").textContent = "Finance data could not be loaded. Check the endpoint, authentication, and server logs.";
+      $("tableMessage").textContent = "Unable to load transactions.";
+      $("tableMessage").classList.remove("hidden");
+    } finally {
+      state.loading = false;
+      $("refreshBtn").disabled = false;
+      $("refreshBtn").classList.remove("opacity-50");
+      lucide.createIcons();
+    }
+  }
+
+  function exportCSV() {
+    if (!state.filtered.length || !state.columns.length) {
+      showNotice("There are no transaction records to export.");
+      return;
+    }
+
+    const escapeCSV = value => {
+      let text = value === null || value === undefined
+        ? "" : (typeof value === "object" ? JSON.stringify(value) : String(value));
+      if (/^[=+\-@]/.test(text)) text = "'" + text;
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+
+    const lines = [
+      state.columns.map(escapeCSV).join(","),
+      ...state.filtered.map(record =>
+        state.columns.map(key => escapeCSV(record[key])).join(",")
+      )
+    ];
+
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], {
+      type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "agroverse-finance-transactions.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  $("refreshBtn").addEventListener("click", loadFinance);
+  $("exportBtn").addEventListener("click", exportCSV);
+  $("searchInput").addEventListener("input", applyFilters);
+  $("statusFilter").addEventListener("change", applyFilters);
+  $("fromDate").addEventListener("change", loadFinance);
+  $("toDate").addEventListener("change", loadFinance);
+
+  $("clearFiltersBtn").addEventListener("click", () => {
+    $("searchInput").value = "";
+    $("statusFilter").value = "";
+    $("fromDate").value = "";
+    $("toDate").value = "";
+    applyFilters();
+  });
+
+  lucide.createIcons();
+  loadFinance();
+</script>
+</body>
+</html>

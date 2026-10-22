@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search | FarmerSocial</title>
+<style>
+:root {
+    --bg: #07110c;
+    --panel: #101d15;
+    --panel2: #17271d;
+    --green: #64d98b;
+    --green-dark: #173e27;
+    --text: #edf7ef;
+    --muted: #91a497;
+    --border: #263a2d;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+.topbar {
+    height: 70px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0c1810;
+    border-bottom: 1px solid var(--border);
+}
+.brand {
+    color: var(--green);
+    font-size: 22px;
+    font-weight: 800;
+    text-decoration: none;
+}
+.back {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+}
+.back:hover { color: var(--green); }
+.container {
+    max-width: 900px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+h1 { font-size: 28px; margin: 0 0 8px; }
+.subtitle { color: var(--muted); font-size: 14px; margin: 0 0 25px; }
+.search-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+.search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    border-radius: 12px;
+    outline: none;
+}
+.search-input:focus { border-color: var(--green); }
+.search-button {
+    padding: 0 20px;
+    border: none;
+    border-radius: 12px;
+    background: var(--green);
+    color: #06120a;
+    font-weight: 700;
+}
+.search-button:hover { opacity: .9; }
+.tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 5px;
+    margin-bottom: 20px;
+}
+.tab {
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--muted);
+    padding: 10px 16px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+.tab.active {
+    color: var(--green);
+    background: var(--green-dark);
+    border-color: var(--green-dark);
+}
+.results-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.results-heading h2 { font-size: 17px; margin: 0; }
+.result-count { font-size: 12px; color: var(--muted); }
+.result {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 17px;
+    margin-bottom: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+.avatar {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--panel2);
+    color: var(--green);
+    font-weight: 700;
+}
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.result-body { flex: 1; min-width: 0; }
+.result-title {
+    font-weight: 700;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+.result-type {
+    display: inline-block;
+    margin-top: 5px;
+    color: var(--green);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+.result-description {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 7px 0 0;
+    overflow-wrap: anywhere;
+}
+.open-button {
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    border-radius: 9px;
+    padding: 10px 13px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+.open-button:hover {
+    color: var(--green);
+    border-color: var(--green);
+}
+.status {
+    padding: 35px 18px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    line-height: 1.7;
+}
+.status strong {
+    display: block;
+    color: var(--text);
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+@media (max-width: 600px) {
+    .topbar { padding: 0 18px; }
+    .container { margin-top: 25px; }
+    h1 { font-size: 24px; }
+    .search-box { flex-direction: column; }
+    .search-button { padding: 13px; }
+    .result { padding: 13px; gap: 10px; }
+    .avatar { width: 43px; height: 43px; }
+    .open-button { padding: 9px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/user/social/home.html">FarmerSocial</a>
+    <a class="back" href="/user/social/home.html">← Back to feed</a>
+</header>
+
+<main class="container">
+    <h1>Discover Farmers</h1>
+    <p class="subtitle">Find farmers, farming advice, communities, and videos.</p>
+
+    <form class="search-box" id="searchForm">
+        <input
+            class="search-input"
+            id="searchInput"
+            type="search"
+            placeholder="Search farmers, crops, posts, groups..."
+            autocomplete="off"
+            required
+        >
+        <button class="search-button" type="submit">Search</button>
+    </form>
+
+    <nav class="tabs" id="tabs">
+        <button class="tab active" type="button" data-type="all">All</button>
+        <button class="tab" type="button" data-type="users">Farmers</button>
+        <button class="tab" type="button" data-type="posts">Posts</button>
+        <button class="tab" type="button" data-type="groups">Groups</button>
+        <button class="tab" type="button" data-type="reels">Reels</button>
+    </nav>
+
+    <div class="results-heading">
+        <h2 id="resultsTitle">Search results</h2>
+        <span class="result-count" id="resultCount"></span>
+    </div>
+
+    <div id="status" class="status">
+        <strong>Start exploring</strong>
+        Search for farmers, crops, farming tips, or communities.
+    </div>
+    <section id="results"></section>
+</main>
+
+<script>
+const API = "/social";
+const searchForm = document.getElementById("searchForm");
+const searchInput = document.getElementById("searchInput");
+const resultsContainer = document.getElementById("results");
+const statusBox = document.getElementById("status");
+const resultsTitle = document.getElementById("resultsTitle");
+const resultCount = document.getElementById("resultCount");
+const tabs = document.getElementById("tabs");
+
+let activeType = "all";
+let currentQuery = "";
+let searchController = null;
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function firstValue(...values) {
+    return values.find(value => value !== undefined && value !== null && value !== "");
+}
+
+function getArray(data, type) {
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data.results)) return data.results;
+    if (Array.isArray(data.items)) return data.items;
+    if (Array.isArray(data[type])) return data[type];
+    if (Array.isArray(data.posts)) return data.posts;
+    if (Array.isArray(data.users)) return data.users;
+    if (Array.isArray(data.groups)) return data.groups;
+    if (Array.isArray(data.reels)) return data.reels;
+    return [];
+}
+
+function normalizeItem(item, type) {
+    const user = item.user ?? item.author ?? item;
+    const id = firstValue(item.id, item.user_id, item.post_id, item.group_id, item.reel_id);
+    let title = "";
+    let description = "";
+    let image = "";
+    let url = "";
+
+    if (type === "users") {
+        title = firstValue(user.full_name, user.name, item.username, "Farmer");
+        description = firstValue(user.bio, user.location, item.location, "FarmerSocial member");
+        image = firstValue(user.profile_image, user.avatar_url, "");
+        url = `/user/social/profile.html?user_id=${encodeURIComponent(id ?? "")}`;
+    } else if (type === "posts") {
+        title = firstValue(item.author_name, user.full_name, "Farming post");
+        description = firstValue(item.content, "No post description available.");
+        image = firstValue(item.image_url, user.profile_image, "");
+        url = `/user/social/post.html?id=${encodeURIComponent(id ?? "")}`;
+    } else if (type === "groups") {
+        title = firstValue(item.name, item.title, "Farming group");
+        description = firstValue(item.description, "Join this farming community.");
+        image = firstValue(item.cover_image, "");
+        url = `/user/social/group_detail.html?id=${encodeURIComponent(id ?? "")}`;
+    } else {
+        title = firstValue(item.caption, item.title, "Farming reel");
+        description = firstValue(item.description, item.video_url, "Watch this farming video.");
+        image = firstValue(item.thumbnail_url, item.cover_image, "");
+        url = `/user/social/reels.html?id=${encodeURIComponent(id ?? "")}`;
+    }
+
+    return {
+        id,
+        title,
+        description,
+        image,
+        url,
+        type
+    };
+}
+
+function renderResults(data) {
+    const types = activeType === "all"
+        ? ["users", "posts", "groups", "reels"]
+        : [activeType];
+
+    const items = [];
+
+    for (const type of types) {
+        const entries = getArray(data, type);
+        for (const item of entries) {
+            items.push(normalizeItem(item, type));
+        }
+    }
+
+    resultCount.textContent = `${items.length} result${items.length === 1 ? "" : "s"}`;
+
+    if (!items.length) {
+        resultsContainer.innerHTML = "";
+        statusBox.classList.remove("hidden");
+        statusBox.innerHTML = `<strong>No results found</strong>Try another search term.`;
+        return;
+    }
+
+    statusBox.classList.add("hidden");
+
+    resultsContainer.innerHTML = items.map(item => {
+        const avatar = item.image
+            ? `<div class="avatar"><img src="${escapeHTML(item.image)}" alt="" onerror="this.parentElement.textContent='${escapeHTML(item.title.charAt(0).toUpperCase())}'"></div>`
+            : `<div class="avatar">${escapeHTML(item.title.charAt(0).toUpperCase())}</div>`;
+
+        return `
+            <article class="result">
+                ${avatar}
+                <div class="result-body">
+                    <div class="result-title">${escapeHTML(item.title)}</div>
+                    <span class="result-type">${escapeHTML(item.type)}</span>
+                    <p class="result-description">${escapeHTML(item.description)}</p>
+                </div>
+                <button class="open-button" type="button" data-url="${escapeHTML(item.url)}">Open</button>
+            </article>
+        `;
+    }).join("");
+}
+
+async function performSearch() {
+    currentQuery = searchInput.value.trim();
+
+    if (!currentQuery) {
+        statusBox.classList.remove("hidden");
+        statusBox.innerHTML = "<strong>Start exploring</strong>Enter a name, crop, topic, or group.";
+        resultsContainer.innerHTML = "";
+        resultCount.textContent = "";
+        return;
+    }
+
+    if (searchController) searchController.abort();
+    searchController = new AbortController();
+
+    statusBox.classList.remove("hidden");
+    statusBox.innerHTML = "<strong>Searching...</strong>Finding relevant results.";
+    resultsContainer.innerHTML = "";
+    resultCount.textContent = "";
+
+    try {
+        const params = new URLSearchParams({ q: currentQuery });
+
+        if (activeType !== "all") {
+            params.set("type", activeType);
+        }
+
+        const response = await fetch(`${API}/search?${params.toString()}`, {
+            credentials: "include",
+            signal: searchController.signal
+        });
+
+        if (!response.ok) {
+            throw new Error("Search failed. Check that the backend search endpoint is running.");
+        }
+
+        const data = await response.json();
+        renderResults(data);
+    } catch (error) {
+        if (error.name === "AbortError") return;
+
+        statusBox.classList.remove("hidden");
+        statusBox.innerHTML = `<strong>Unable to search</strong>${escapeHTML(error.message)}`;
+        resultsContainer.innerHTML = "";
+    }
+}
+
+searchForm.addEventListener("submit", event => {
+    event.preventDefault();
+    performSearch();
+});
+
+tabs.addEventListener("click", event => {
+    const button = event.target.closest("[data-type]");
+    if (!button) return;
+
+    activeType = button.dataset.type;
+
+    tabs.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.toggle("active", tab === button);
+    });
+
+    resultsTitle.textContent = activeType === "all"
+        ? "Search results"
+        : `${activeType.charAt(0).toUpperCase()}${activeType.slice(1)} results`;
+
+    if (currentQuery) performSearch();
+});
+
+resultsContainer.addEventListener("click", event => {
+    const button = event.target.closest("[data-url]");
+    if (!button) return;
+
+    const url = button.dataset.url;
+    if (url) window.location.href = url;
+});
+
+const initialQuery = new URLSearchParams(window.location.search).get("q");
+
+if (initialQuery) {
+    searchInput.value = initialQuery;
+    performSearch();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management | AgroVerse AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f8fafc;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: #ecfdf5;
+            color: #047857;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            white-space: nowrap;
+        }
+
+        td {
+            color: #334155;
+            font-size: 13px;
+        }
+
+        .status-badge,
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .role-admin {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .role-farmer {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .role-buyer {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .action-btn {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            transition: .2s;
+            white-space: nowrap;
+        }
+
+        .action-btn:hover {
+            background: #f1f5f9;
+        }
+
+        .primary-btn {
+            background: #047857;
+            color: white;
+            border-radius: 9px;
+            padding: 10px 15px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .primary-btn:hover {
+            background: #065f46;
+        }
+
+        .danger-btn {
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+
+        .success-btn {
+            color: #047857;
+            border-color: #a7f3d0;
+        }
+
+        .overlay {
+            background: rgba(15, 23, 42, .55);
+            backdrop-filter: blur(3px);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-slate-800">
+    <div class="flex min-h-screen">
+        <aside class="sidebar fixed inset-y-0 left-0 z-20 flex w-64 flex-col border-r border-slate-200 bg-white px-5 py-6">
+            <a href="/admin/index.html" class="mb-9 flex items-center gap-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-700 text-xl text-white">🌱</div>
+                <div>
+                    <div class="text-lg font-extrabold tracking-tight text-slate-900">AgroVerse</div>
+                    <div class="text-xs font-medium text-slate-500">AI Administration</div>
+                </div>
+            </a>
+
+            <div class="mb-3 px-3 text-[10px] font-extrabold uppercase tracking-[.15em] text-slate-400">Workspace</div>
+
+            <nav class="space-y-1">
+                <a href="/admin/index.html" class="sidebar-link"><span>▦</span> Dashboard</a>
+                <a href="/admin/users.html" class="sidebar-link active"><span>♙</span> User Management</a>
+                <a href="/admin/products.html" class="sidebar-link"><span>▣</span> Products</a>
+                <a href="/admin/orders.html" class="sidebar-link"><span>▤</span> Orders</a>
+                <a href="/admin/reports.html" class="sidebar-link"><span>▥</span> Reports</a>
+                <a href="/admin/ai-dashboard.html" class="sidebar-link"><span>✧</span> AI Dashboard</a>
+            </nav>
+
+            <div class="mt-auto border-t border-slate-100 pt-5">
+                <a href="/login.html" id="logoutLink" class="sidebar-link text-red-600 hover:bg-red-50 hover:text-red-700">
+                    <span>↪</span> Logout
+                </a>
+            </div>
+        </aside>
+
+        <main class="min-w-0 flex-1 md:ml-64">
+            <header class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/95 px-5 py-4 backdrop-blur md:px-8">
+                <div>
+                    <h1 class="text-lg font-extrabold text-slate-900">User Management</h1>
+                    <p class="mt-1 text-xs text-slate-500">Manage registered users and account status</p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button id="refreshBtn" class="action-btn">↻ Refresh</button>
+                    <div class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-800" id="adminAvatar">A</div>
+                </div>
+            </header>
+
+            <section class="space-y-6 p-5 md:p-8">
+                <div id="errorBox" class="hidden rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"></div>
+                <div id="successBox" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"></div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-semibold text-slate-500">Total Users</span>
+                            <span class="rounded-lg bg-blue-50 p-2 text-blue-700">♙</span>
+                        </div>
+                        <div id="totalUsers" class="mt-4 text-3xl font-extrabold">—</div>
+                        <p class="mt-2 text-xs text-slate-400">All registered accounts</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-semibold text-slate-500">Active Users</span>
+                            <span class="rounded-lg bg-emerald-50 p-2 text-emerald-700">✓</span>
+                        </div>
+                        <div id="activeUsers" class="mt-4 text-3xl font-extrabold">—</div>
+                        <p class="mt-2 text-xs text-slate-400">Currently active accounts</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-semibold text-slate-500">Farmers</span>
+                            <span class="rounded-lg bg-green-50 p-2 text-green-700">🌾</span>
+                        </div>
+                        <div id="farmerUsers" class="mt-4 text-3xl font-extrabold">—</div>
+                        <p class="mt-2 text-xs text-slate-400">Registered farmer accounts</p>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-semibold text-slate-500">Buyers</span>
+                            <span class="rounded-lg bg-amber-50 p-2 text-amber-700">🛒</span>
+                        </div>
+                        <div id="buyerUsers" class="mt-4 text-3xl font-extrabold">—</div>
+                        <p class="mt-2 text-xs text-slate-400">Registered buyer accounts</p>
+                    </div>
+                </div>
+
+                <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                    <div class="flex flex-col gap-4 border-b border-slate-100 p-5 lg:flex-row lg:items-center lg:justify-between">
+                        <div>
+                            <h2 class="font-extrabold text-slate-900">Registered Accounts</h2>
+                            <p id="resultCount" class="mt-1 text-xs text-slate-500">Loading users...</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            <input id="searchInput" type="search" placeholder="Search name, email, phone..." class="rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100">
+
+                            <select id="roleFilter" class="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-600">
+                                <option value="all">All roles</option>
+                                <option value="admin">Admin</option>
+                                <option value="farmer">Farmer</option>
+                                <option value="buyer">Buyer</option>
+                            </select>
+
+                            <select id="statusFilter" class="rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-600">
+                                <option value="all">All statuses</option>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="w-full border-collapse text-left">
+                            <thead>
+                                <tr>
+                                    <th class="px-5 py-4">User</th>
+                                    <th class="px-5 py-4">Contact</th>
+                                    <th class="px-5 py-4">Role</th>
+                                    <th class="px-5 py-4">Status</th>
+                                    <th class="px-5 py-4">Joined</th>
+                                    <th class="px-5 py-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTable">
+                                <tr>
+                                    <td colspan="6" class="px-5 py-12 text-center text-slate-500">Loading users...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex flex-col gap-3 border-t border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                        <p id="pageInfo" class="text-xs text-slate-500"></p>
+                        <div class="flex gap-2">
+                            <button id="prevBtn" class="action-btn" disabled>Previous</button>
+                            <button id="nextBtn" class="action-btn" disabled>Next</button>
+                        </div>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <div id="userModal" class="overlay fixed inset-0 z-30 hidden items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
+            <div class="flex items-start justify-between">
+                <div>
+                    <h2 class="text-lg font-extrabold">User Details</h2>
+                    <p class="mt-1 text-sm text-slate-500">Account information from the database</p>
+                </div>
+                <button id="closeModal" class="action-btn">✕</button>
+            </div>
+            <div id="userDetails" class="mt-6 space-y-4"></div>
+            <div class="mt-6 flex justify-end">
+                <button id="modalCloseBtn" class="primary-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "/admin/users";
+        const PAGE_SIZE = 10;
+
+        let allUsers = [];
+        let currentPage = 1;
+        let requestInProgress = false;
+
+        const elements = {
+            table: document.getElementById("usersTable"),
+            search: document.getElementById("searchInput"),
+            role: document.getElementById("roleFilter"),
+            status: document.getElementById("statusFilter"),
+            resultCount: document.getElementById("resultCount"),
+            pageInfo: document.getElementById("pageInfo"),
+            prev: document.getElementById("prevBtn"),
+            next: document.getElementById("nextBtn"),
+            error: document.getElementById("errorBox"),
+            success: document.getElementById("successBox"),
+            modal: document.getElementById("userModal"),
+            details: document.getElementById("userDetails")
+        };
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        function normalizeRole(user) {
+            return String(user.role ?? "unknown").toLowerCase();
+        }
+
+        function normalizeStatus(user) {
+            const active = user.is_active ?? user.active;
+
+            if (typeof active === "boolean") {
+                return active ? "active" : "inactive";
+            }
+
+            return String(user.status ?? "unknown").toLowerCase();
+        }
+
+        function displayName(user) {
+            return user.full_name || user.name || user.username || "Unnamed user";
+        }
+
+        function displayInitial(user) {
+            return displayName(user).trim().charAt(0).toUpperCase() || "?";
+        }
+
+        function formatDate(value) {
+            if (!value) return "—";
+
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return "—";
+            }
+
+            return date.toLocaleDateString(undefined, {
+                year: "numeric",
+                month: "short",
+                day: "numeric"
+            });
+        }
+
+        function roleClass(role) {
+            const classes = {
+                admin: "role-admin",
+                farmer: "role-farmer",
+                buyer: "role-buyer"
+            };
+
+            return classes[role] || "bg-slate-100 text-slate-600";
+        }
+
+        function statusClass(status) {
+            if (status === "active") return "status-active";
+            if (status === "inactive") return "status-inactive";
+            return "bg-slate-100 text-slate-600";
+        }
+
+        function showError(message) {
+            elements.error.textContent = message;
+            elements.error.classList.remove("hidden");
+            elements.success.classList.add("hidden");
+        }
+
+        function showSuccess(message) {
+            elements.success.textContent = message;
+            elements.success.classList.remove("hidden");
+            elements.error.classList.add("hidden");
+
+            window.setTimeout(() => {
+                elements.success.classList.add("hidden");
+            }, 3500);
+        }
+
+        function clearMessages() {
+            elements.error.classList.add("hidden");
+            elements.success.classList.add("hidden");
+        }
+
+        async function apiRequest(url, options = {}) {
+            const response = await fetch(url, {
+                credentials: "include",
+                ...options,
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(options.headers || {})
+                }
+            });
+
+            if (response.status === 401) {
+                throw new Error("Your session has expired. Please log in again.");
+            }
+
+            if (response.status === 403) {
+                throw new Error("You do not have permission to manage users.");
+            }
+
+            if (!response.ok) {
+                let message = `Request failed (${response.status}).`;
+
+                try {
+                    const body = await response.json();
+                    message = body.detail || body.message || message;
+                } catch {}
+
+                throw new Error(message);
+            }
+
+            if (response.status === 204) return null;
+
+            const contentType = response.headers.get("content-type") || "";
+
+            if (contentType.includes("application/json")) {
+                return response.json();
+            }
+
+            return null;
+        }
+
+        function extractUsers(data) {
+            if (Array.isArray(data)) return data;
+            if (Array.isArray(data?.users)) return data.users;
+            if (Array.isArray(data?.data)) return data.data;
+            return [];
+        }
+
+        async function loadUsers() {
+            if (requestInProgress) return;
+
+            requestInProgress = true;
+            clearMessages();
+            elements.table.innerHTML = `
+                <tr>
+                    <td colspan="6" class="px-5 py-12 text-center text-slate-500">
+                        Loading users...
+                    </td>
+                </tr>
+            `;
+
+            try {
+                const data = await apiRequest(API_BASE);
+                allUsers = extractUsers(data);
+                currentPage = 1;
+                updateStatistics();
+                renderUsers();
+            } catch (error) {
+                allUsers = [];
+                updateStatistics();
+                elements.table.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-5 py-12 text-center text-red-600">
+                            ${escapeHTML(error.message)}
+                        </td>
+                    </tr>
+                `;
+                elements.resultCount.textContent = "Unable to load users";
+                elements.pageInfo.textContent = "";
+                showError(
+                    error.message.includes("Failed to fetch")
+                        ? "Cannot connect to the server. Check that the FastAPI backend is running."
+                        : error.message
+                );
+            } finally {
+                requestInProgress = false;
+            }
+        }
+
+        function updateStatistics() {
+            document.getElementById("totalUsers").textContent = allUsers.length;
+
+            document.getElementById("activeUsers").textContent =
+                allUsers.filter(user => normalizeStatus(user) === "active").length;
+
+            document.getElementById("farmerUsers").textContent =
+                allUsers.filter(user => normalizeRole(user) === "farmer").length;
+
+            document.getElementById("buyerUsers").textContent =
+                allUsers.filter(user => normalizeRole(user) === "buyer").length;
+        }
+
+        function getFilteredUsers() {
+            const query = elements.search.value.trim().toLowerCase();
+            const role = elements.role.value;
+            const status = elements.status.value;
+
+            return allUsers.filter(user => {
+                const matchesSearch = [
+                    displayName(user),
+                    user.email,
+                    user.phone,
+                    user.id
+                ].some(value => String(value ?? "").toLowerCase().includes(query));
+
+                const matchesRole = role === "all" || normalizeRole(user) === role;
+                const matchesStatus = status === "all" || normalizeStatus(user) === status;
+
+                return matchesSearch && matchesRole && matchesStatus;
+            });
+        }
+
+        function renderUsers() {
+            const filteredUsers = getFilteredUsers();
+            const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
+
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const start = (currentPage - 1) * PAGE_SIZE;
+            const visibleUsers = filteredUsers.slice(start, start + PAGE_SIZE);
+
+            elements.resultCount.textContent =
+                `${filteredUsers.length} matching user${filteredUsers.length === 1 ? "" : "s"}`;
+
+            elements.pageInfo.textContent = filteredUsers.length
+                ? `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, filteredUsers.length)} of ${filteredUsers.length}`
+                : "No users to display";
+
+            elements.prev.disabled = currentPage <= 1;
+            elements.next.disabled = currentPage >= totalPages;
+
+            if (!visibleUsers.length) {
+                elements.table.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-5 py-12 text-center text-slate-500">
+                            No users match your search or filters.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            elements.table.innerHTML = visibleUsers.map(user => {
+                const role = normalizeRole(user);
+                const status = normalizeStatus(user);
+                const userId = escapeHTML(user.id);
+                const name = escapeHTML(displayName(user));
+                const email = escapeHTML(user.email || "—");
+                const phone = escapeHTML(user.phone || "—");
+                const joined = formatDate(user.created_at || user.createdAt);
+                const roleLabel = role.charAt(0).toUpperCase() + role.slice(1);
+                const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+                const isActive = status === "active";
+
+                return `
+                    <tr class="border-t border-slate-100 hover:bg-slate-50/70">
+                        <td class="px-5 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-800">
+                                    ${escapeHTML(displayInitial(user))}
+                                </div>
+                                <div>
+                                    <div class="font-bold text-slate-800">${name}</div>
+                                    <div class="mt-1 text-xs text-slate-400">ID: ${userId}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-5 py-4">
+                            <div>${email}</div>
+                            <div class="mt-1 text-xs text-slate-400">${phone}</div>
+                        </td>
+                        <td class="px-5 py-4">
+                            <span class="role-badge ${roleClass(role)}">${escapeHTML(roleLabel)}</span>
+                        </td>
+                        <td class="px-5 py-4">
+                            <span class="status-badge ${statusClass(status)}">${escapeHTML(statusLabel)}</span>
+                        </td>
+                        <td class="whitespace-nowrap px-5 py-4">${escapeHTML(joined)}</td>
+                        <td class="px-5 py-4">
+                            <div class="flex items-center gap-2">
+                                <button class="action-btn" data-action="view" data-id="${userId}">View</button>
+                                <button
+                                    class="action-btn ${isActive ? "danger-btn" : "success-btn"}"
+                                    data-action="toggle"
+                                    data-id="${userId}"
+                                    ${status === "unknown" ? "disabled" : ""}
+                                >
+                                    ${isActive ? "Deactivate" : "Activate"}
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function openUserDetails(user) {
+            const fields = [
+                ["User ID", user.id],
+                ["Full Name", displayName(user)],
+                ["Email", user.email],
+                ["Phone", user.phone],
+                ["Role", user.role],
+                ["Status", normalizeStatus(user)],
+                ["Email Verified", user.is_email_verified == null ? "—" : user.is_email_verified ? "Yes" : "No"],
+                ["Phone Verified", user.is_phone_verified == null ? "—" : user.is_phone_verified ? "Yes" : "No"],
+                ["Registered On", formatDate(user.created_at || user.createdAt)]
+            ];
+
+            elements.details.innerHTML = fields.map(([label, value]) => `
+                <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+                    <span class="text-sm text-slate-500">${escapeHTML(label)}</span>
+                    <span class="break-all text-right text-sm font-semibold text-slate-800">${escapeHTML(value ?? "—")}</span>
+                </div>
+            `).join("");
+
+            elements.modal.classList.remove("hidden");
+            elements.modal.classList.add("flex");
+        }
+
+        function closeUserDetails() {
+            elements.modal.classList.add("hidden");
+            elements.modal.classList.remove("flex");
+        }
+
+        async function toggleUserStatus(user) {
+            const currentStatus = normalizeStatus(user);
+
+            if (currentStatus !== "active" && currentStatus !== "inactive") {
+                showError("This user's status is unknown, so it cannot be changed.");
+                return;
+            }
+
+            const nextStatus = currentStatus === "active" ? "inactive" : "active";
+            const actionLabel = nextStatus === "active" ? "activate" : "deactivate";
+
+            if (!window.confirm(`Are you sure you want to ${actionLabel} ${displayName(user)}?`)) {
+                return;
+            }
+
+            try {
+                const updated = await apiRequest(`${API_BASE}/${encodeURIComponent(user.id)}/status`, {
+                    method: "PATCH",
+                    body: JSON.stringify({ is_active: nextStatus === "active" })
+                });
+
+                if (updated && typeof updated === "object") {
+                    const updatedUser = updated.user || updated;
+                    allUsers = allUsers.map(item =>
+                        String(item.id) === String(user.id)
+                            ? { ...item, ...updatedUser, is_active: updatedUser.is_active ?? (nextStatus === "active") }
+                            : item
+                    );
+                } else {
+                    allUsers = allUsers.map(item =>
+                        String(item.id) === String(user.id)
+                            ? { ...item, is_active: nextStatus === "active", status: nextStatus }
+                            : item
+                    );
+                }
+
+                updateStatistics();
+                renderUsers();
+                showSuccess(`User ${actionLabel}d successfully.`);
+            } catch (error) {
+                showError(
+                    error.message.includes("404")
+                        ? "The backend status-update endpoint is not implemented yet. Add PATCH /admin/users/{user_id}/status to enable this action."
+                        : error.message
+                );
+            }
+        }
+
+        elements.table.addEventListener("click", async event => {
+            const button = event.target.closest("button[data-action]");
+            if (!button) return;
+
+            const user = allUsers.find(item => String(item.id) === button.dataset.id);
+            if (!user) return;
+
+            if (button.dataset.action === "view") {
+                openUserDetails(user);
+            }
+
+            if (button.dataset.action === "toggle") {
+                button.disabled = true;
+
+                try {
+                    await toggleUserStatus(user);
+                } finally {
+                    button.disabled = false;
+                }
+            }
+        });
+
+        elements.search.addEventListener("input", () => {
+            currentPage = 1;
+            renderUsers();
+        });
+
+        elements.role.addEventListener("change", () => {
+            currentPage = 1;
+            renderUsers();
+        });
+
+        elements.status.addEventListener("change", () => {
+            currentPage = 1;
+            renderUsers();
+        });
+
+        elements.prev.addEventListener("click", () => {
+            if (currentPage > 1) {
+                currentPage--;
+                renderUsers();
+            }
+        });
+
+        elements.next.addEventListener("click", () => {
+            const totalPages = Math.max(1, Math.ceil(getFilteredUsers().length / PAGE_SIZE));
+
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderUsers();
+            }
+        });
+
+        document.getElementById("refreshBtn").addEventListener("click", loadUsers);
+        document.getElementById("closeModal").addEventListener("click", closeUserDetails);
+        document.getElementById("modalCloseBtn").addEventListener("click", closeUserDetails);
+
+        elements.modal.addEventListener("click", event => {
+            if (event.target === elements.modal) closeUserDetails();
+        });
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") closeUserDetails();
+        });
+
+        document.getElementById("logoutLink").addEventListener("click", async event => {
+            event.preventDefault();
+
+            try {
+                await fetch("/logout", {
+                    method: "POST",
+                    credentials: "include"
+                });
+            } catch {}
+
+            window.location.href = "/login.html";
+        });
+
+        loadUsers();
+    </script>
+</body>
+</html>

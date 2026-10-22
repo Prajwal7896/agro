@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reviews & Support | AgroVerse AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, sans-serif;
+      background: #f6f8f7;
+      color: #17211c;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #e5ebe7;
+      border-radius: 16px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-open {
+      color: #b45309;
+      background: #fef3c7;
+    }
+
+    .status-progress {
+      color: #1d4ed8;
+      background: #dbeafe;
+    }
+
+    .status-resolved {
+      color: #047857;
+      background: #d1fae5;
+    }
+
+    .filter-btn {
+      border: 1px solid #e2e8e4;
+      background: #fff;
+      padding: 8px 13px;
+      border-radius: 9px;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .filter-btn.active {
+      background: #047857;
+      border-color: #047857;
+      color: white;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border: 1px solid #dfe7e1;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fff;
+      color: #334155;
+    }
+
+    .action-btn:hover {
+      background: #f0fdf4;
+      border-color: #a7f3d0;
+    }
+
+    #sidebar {
+      width: 250px;
+    }
+
+    .notice {
+      display: none;
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .notice.show {
+      display: block;
+    }
+
+    .notice-error {
+      color: #991b1b;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+    }
+
+    .notice-success {
+      color: #065f46;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+    }
+
+    .notice-info {
+      color: #1e40af;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+
+    .status-select:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #d1fae5;
+      border-top-color: #047857;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media(max-width: 900px) {
+      #sidebar {
+        display: none;
+      }
+
+      #sidebar.mobile-open {
+        display: block;
+        position: fixed;
+        inset: 65px 0 0;
+        z-index: 50;
+        width: 280px;
+        overflow-y: auto;
+        box-shadow: 0 15px 30px #0002;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 md:px-6 sticky top-0 z-40">
+    <div class="flex items-center gap-3">
+      <button id="menuButton" class="p-2 rounded-lg hover:bg-gray-100 lg:hidden" aria-label="Toggle navigation">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+
+      <a href="../dash.html" class="flex items-center gap-2 no-underline text-inherit">
+        <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white grid place-items-center">
+          <i data-lucide="sprout" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="font-extrabold text-sm tracking-tight">AgroVerse AI</div>
+          <div class="text-xs text-gray-500">Admin workspace</div>
+        </div>
+      </a>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <span class="hidden sm:inline-flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-full">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        Admin
+      </span>
+
+      <a href="../../index.html" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 text-xs font-bold hover:bg-gray-50 no-underline text-gray-700">
+        <i data-lucide="house" class="w-4 h-4"></i>
+        <span>Home</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="flex min-h-[calc(100vh-64px)]">
+    <aside id="sidebar" class="bg-white border-r border-gray-200 p-4 shrink-0">
+      <div class="text-[10px] font-extrabold text-gray-400 uppercase tracking-[0.18em] px-3 mb-3">
+        Workspace
+      </div>
+
+      <nav class="space-y-1">
+        <a href="../dash.html#overview" class="nav-link">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          Dashboard
+        </a>
+
+        <a href="users.html" class="nav-link">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          Users & accounts
+        </a>
+
+        <a href="reviews.html" class="nav-link active">
+          <i data-lucide="message-square" class="w-4 h-4"></i>
+          Reviews & support
+        </a>
+
+        <a href="reports.html" class="nav-link">
+          <i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i>
+          Reports & audit
+        </a>
+
+        <a href="../products.html" class="nav-link">
+          <i data-lucide="package" class="w-4 h-4"></i>
+          Products
+        </a>
+
+        <a href="../marketplace/inventory.html" class="nav-link">
+          <i data-lucide="warehouse" class="w-4 h-4"></i>
+          Inventory
+        </a>
+
+        <a href="../orders/orders.html" class="nav-link">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+          Orders
+        </a>
+
+        <a href="../profile.html" class="nav-link">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          Profile & settings
+        </a>
+      </nav>
+
+      <div class="mt-8 p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+        <i data-lucide="headset" class="w-5 h-5 text-emerald-700 mb-2"></i>
+        <div class="text-sm font-bold text-emerald-900">Support center</div>
+        <p class="text-xs text-emerald-800 leading-5 mt-1">
+          Manage customer feedback and track complaints in one place.
+        </p>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 p-4 md:p-7 lg:p-8">
+      <div class="max-w-7xl mx-auto space-y-6">
+
+        <section class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2">
+              Platform management
+            </div>
+            <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">
+              Reviews & Support
+            </h1>
+            <p class="text-sm text-gray-500 mt-2">
+              Manage customer reviews, complaints and support requests.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="refreshButton" class="inline-flex items-center justify-center gap-2 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 rounded-xl px-4 py-3 text-sm font-bold">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              Refresh
+            </button>
+
+            <button id="exportButton" class="inline-flex items-center justify-center gap-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl px-4 py-3 text-sm font-bold">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Export CSV
+            </button>
+          </div>
+        </section>
+
+        <div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="panel p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-gray-500 font-medium">Total feedback</span>
+              <span class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 grid place-items-center">
+                <i data-lucide="messages-square" class="w-5 h-5"></i>
+              </span>
+            </div>
+            <div id="totalCount" class="text-3xl font-extrabold mt-4">—</div>
+            <div class="text-xs text-gray-500 mt-1">Reviews and complaints</div>
+          </div>
+
+          <div class="panel p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-gray-500 font-medium">Open cases</span>
+              <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 grid place-items-center">
+                <i data-lucide="clock-3" class="w-5 h-5"></i>
+              </span>
+            </div>
+            <div id="openCount" class="text-3xl font-extrabold mt-4">—</div>
+            <div class="text-xs text-gray-500 mt-1">Awaiting action</div>
+          </div>
+
+          <div class="panel p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-gray-500 font-medium">In progress</span>
+              <span class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 grid place-items-center">
+                <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+              </span>
+            </div>
+            <div id="progressCount" class="text-3xl font-extrabold mt-4">—</div>
+            <div class="text-xs text-gray-500 mt-1">Being handled</div>
+          </div>
+
+          <div class="panel p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-gray-500 font-medium">Resolved</span>
+              <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 grid place-items-center">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+              </span>
+            </div>
+            <div id="resolvedCount" class="text-3xl font-extrabold mt-4">—</div>
+            <div class="text-xs text-gray-500 mt-1">Completed cases</div>
+          </div>
+        </section>
+
+        <section class="panel p-4 md:p-5">
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            <div>
+              <h2 class="font-extrabold text-lg">Feedback inbox</h2>
+              <p class="text-xs text-gray-500 mt-1">
+                Search, filter and update feedback status.
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input
+                  id="searchInput"
+                  type="search"
+                  placeholder="Search feedback..."
+                  class="w-full sm:w-64 border border-gray-200 rounded-xl py-2.5 pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-emerald-100 focus:border-emerald-500"
+                >
+              </div>
+
+              <select id="typeFilter" class="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white outline-none">
+                <option value="all">All types</option>
+                <option value="Review">Reviews</option>
+                <option value="Complaint">Complaints</option>
+                <option value="Support">Support requests</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mt-5" id="statusFilters">
+            <button class="filter-btn active" data-status="all">All statuses</button>
+            <button class="filter-btn" data-status="Open">Open</button>
+            <button class="filter-btn" data-status="In Progress">In progress</button>
+            <button class="filter-btn" data-status="Resolved">Resolved</button>
+          </div>
+
+          <div class="overflow-x-auto mt-5">
+            <table class="w-full text-left min-w-[900px]">
+              <thead>
+                <tr class="text-[11px] uppercase tracking-wider text-gray-400 border-b border-gray-100">
+                  <th class="py-3 px-3 font-bold">Customer / ID</th>
+                  <th class="py-3 px-3 font-bold">Feedback</th>
+                  <th class="py-3 px-3 font-bold">Type</th>
+                  <th class="py-3 px-3 font-bold">Rating</th>
+                  <th class="py-3 px-3 font-bold">Date</th>
+                  <th class="py-3 px-3 font-bold">Status</th>
+                  <th class="py-3 px-3 font-bold">Action</th>
+                </tr>
+              </thead>
+              <tbody id="feedbackTable"></tbody>
+            </table>
+          </div>
+
+          <div id="loadingState" class="text-center py-12">
+            <div class="spinner"></div>
+            <p class="text-sm text-gray-500 mt-3">Loading feedback...</p>
+          </div>
+
+          <div id="emptyState" class="hidden text-center py-12">
+            <i data-lucide="inbox" class="w-9 h-9 mx-auto text-gray-300"></i>
+            <p class="font-bold text-gray-600 mt-3">No feedback found</p>
+            <p class="text-sm text-gray-400 mt-1">
+              Try changing your search or filters.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row justify-between gap-2 mt-4 pt-4 border-t border-gray-100 text-xs text-gray-500">
+            <span id="resultsText">Loading records...</span>
+            <span id="lastUpdated">Connecting to backend...</span>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const API_URL = "/admin/reviews";
+    const STATS_URL = "/admin/reviews/stats";
+    const ALLOWED_STATUSES = ["Open", "In Progress", "Resolved"];
+
+    let feedback = [];
+    let activeStatus = "all";
+    let isLoading = false;
+
+    const escapeHTML = value =>
+      String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+
+    function showNotice(message, type = "info") {
+      const notice = document.getElementById("notice");
+      notice.className = `notice show notice-${type}`;
+      notice.textContent = message;
+    }
+
+    function hideNotice() {
+      const notice = document.getElementById("notice");
+      notice.className = "notice";
+      notice.textContent = "";
+    }
+
+    async function apiRequest(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: {
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...options.headers
+        }
+      });
+
+      if (!response.ok) {
+        let message = `Request failed (${response.status})`;
+
+        try {
+          const data = await response.json();
+          message = data.detail || data.message || message;
+        } catch {
+          // Use the HTTP status message when the response is not JSON.
+        }
+
+        if (response.status === 401) {
+          throw new Error("Authentication required. Sign in and try again.");
+        }
+
+        if (response.status === 403) {
+          throw new Error("Admin access required. Check your account role.");
+        }
+
+        throw new Error(message);
+      }
+
+      if (response.status === 204) return null;
+      return response.json();
+    }
+
+    function statusClass(status) {
+      if (status === "Resolved") return "status-resolved";
+      if (status === "In Progress") return "status-progress";
+      return "status-open";
+    }
+
+    function formatDate(value) {
+      if (!value) return "—";
+
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) {
+        return String(value);
+      }
+
+      return date.toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function updateMetrics(stats = null) {
+      const counts = stats || {
+        total: feedback.length,
+        open: feedback.filter(item => item.status === "Open").length,
+        in_progress: feedback.filter(item => item.status === "In Progress").length,
+        resolved: feedback.filter(item => item.status === "Resolved").length
+      };
+
+      document.getElementById("totalCount").textContent = counts.total ?? 0;
+      document.getElementById("openCount").textContent = counts.open ?? 0;
+      document.getElementById("progressCount").textContent = counts.in_progress ?? 0;
+      document.getElementById("resolvedCount").textContent = counts.resolved ?? 0;
+    }
+
+    function getFilteredFeedback() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const type = document.getElementById("typeFilter").value;
+
+      return feedback.filter(item => {
+        const matchesQuery = [
+          item.id,
+          item.customer,
+          item.email,
+          item.subject,
+          item.message,
+          item.type
+        ].some(value => String(value ?? "").toLowerCase().includes(query));
+
+        const matchesStatus =
+          activeStatus === "all" || item.status === activeStatus;
+
+        const matchesType =
+          type === "all" || item.type === type;
+
+        return matchesQuery && matchesStatus && matchesType;
+      });
+    }
+
+    function renderFeedback() {
+      const filtered = getFilteredFeedback();
+      const table = document.getElementById("feedbackTable");
+      const emptyState = document.getElementById("emptyState");
+      const loadingState = document.getElementById("loadingState");
+
+      loadingState.classList.add("hidden");
+
+      table.innerHTML = filtered.map(item => {
+        const rating = Number(item.rating);
+        const hasRating = Number.isFinite(rating) && rating >= 1 && rating <= 5;
+        const stars = hasRating
+          ? "★".repeat(rating) + "☆".repeat(5 - rating)
+          : "—";
+
+        const statusOptions = ALLOWED_STATUSES.map(status => `
+          <option value="${escapeHTML(status)}"
+            ${item.status === status ? "selected" : ""}>
+            ${escapeHTML(status)}
+          </option>
+        `).join("");
+
+        return `
+          <tr class="border-b border-gray-50 hover:bg-gray-50/70 align-top">
+            <td class="py-4 px-3">
+              <div class="font-bold text-sm">${escapeHTML(item.customer)}</div>
+              <div class="text-xs text-gray-400 mt-1">#${escapeHTML(item.id)}</div>
+              <div class="text-xs text-gray-400 mt-1 break-all">${escapeHTML(item.email)}</div>
+            </td>
+
+            <td class="py-4 px-3 max-w-xs">
+              <div class="font-semibold text-sm">${escapeHTML(item.subject)}</div>
+              <div class="text-xs text-gray-500 mt-1 leading-5 break-words">${escapeHTML(item.message)}</div>
+            </td>
+
+            <td class="py-4 px-3">
+              <span class="text-xs font-semibold text-gray-600">${escapeHTML(item.type)}</span>
+            </td>
+
+            <td class="py-4 px-3 whitespace-nowrap">
+              <span class="text-amber-500 text-sm">${stars}</span>
+              <span class="text-xs text-gray-400">${hasRating ? `(${rating}/5)` : ""}</span>
+            </td>
+
+            <td class="py-4 px-3 text-xs text-gray-500 whitespace-nowrap">
+              ${escapeHTML(formatDate(item.date))}
+            </td>
+
+            <td class="py-4 px-3">
+              <span class="status ${statusClass(item.status)}">${escapeHTML(item.status)}</span>
+            </td>
+
+            <td class="py-4 px-3">
+              <select
+                aria-label="Update status for feedback ${escapeHTML(item.id)}"
+                class="status-select border border-gray-200 rounded-lg px-2 py-2 text-xs bg-white"
+                data-id="${escapeHTML(item.id)}"
+              >
+                ${statusOptions}
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      emptyState.classList.toggle("hidden", filtered.length !== 0);
+
+      document.getElementById("resultsText").textContent =
+        `Showing ${filtered.length} of ${feedback.length} records`;
+
+      lucide.createIcons();
+    }
+
+    async function loadFeedback() {
+      if (isLoading) return;
+
+      isLoading = true;
+      hideNotice();
+
+      const table = document.getElementById("feedbackTable");
+      const loadingState = document.getElementById("loadingState");
+      const emptyState = document.getElementById("emptyState");
+
+      loadingState.classList.remove("hidden");
+      emptyState.classList.add("hidden");
+      table.innerHTML = "";
+      document.getElementById("resultsText").textContent = "Loading records...";
+
+      try {
+        const records = await apiRequest(API_URL);
+
+        if (!Array.isArray(records)) {
+          throw new Error("The reviews API returned an unexpected response.");
+        }
+
+        feedback = records;
+
+        try {
+          const stats = await apiRequest(STATS_URL);
+          updateMetrics(stats);
+        } catch {
+          updateMetrics();
+        }
+
+        renderFeedback();
+
+        document.getElementById("lastUpdated").textContent =
+          `Last updated: ${new Date().toLocaleTimeString()}`;
+      } catch (error) {
+        loadingState.classList.add("hidden");
+        table.innerHTML = "";
+        emptyState.classList.add("hidden");
+
+        document.getElementById("totalCount").textContent = "—";
+        document.getElementById("openCount").textContent = "—";
+        document.getElementById("progressCount").textContent = "—";
+        document.getElementById("resolvedCount").textContent = "—";
+        document.getElementById("resultsText").textContent = "Unable to load records";
+        document.getElementById("lastUpdated").textContent = "Connection failed";
+
+        showNotice(
+          `${error.message} Verify that the backend is running, the router is registered, and the admin session is valid.`,
+          "error"
+        );
+      } finally {
+        isLoading = false;
+        lucide.createIcons();
+      }
+    }
+
+    async function updateFeedbackStatus(select) {
+      const id = select.dataset.id;
+      const newStatus = select.value;
+      const item = feedback.find(entry => String(entry.id) === String(id));
+
+      if (!item || !ALLOWED_STATUSES.includes(newStatus)) {
+        showNotice("Invalid feedback status.", "error");
+        renderFeedback();
+        return;
+      }
+
+      const previousStatus = item.status;
+      if (previousStatus === newStatus) return;
+
+      select.disabled = true;
+      hideNotice();
+
+      try {
+        const updated = await apiRequest(
+          `${API_URL}/${encodeURIComponent(id)}/status`,
+          {
+            method: "PATCH",
+            body: JSON.stringify({ status: newStatus })
+          }
+        );
+
+        if (updated && updated.id !== undefined) {
+          const index = feedback.findIndex(
+            entry => String(entry.id) === String(updated.id)
+          );
+
+          if (index !== -1) {
+            feedback[index] = updated;
+          }
+        } else {
+          item.status = newStatus;
+        }
+
+        updateMetrics();
+
+        showNotice("Feedback status updated successfully.", "success");
+        renderFeedback();
+      } catch (error) {
+        showNotice(error.message, "error");
+        renderFeedback();
+      }
+    }
+
+    function exportCSV() {
+      const records = getFilteredFeedback();
+
+      if (records.length === 0) {
+        showNotice("There are no records to export for the current filters.", "info");
+        return;
+      }
+
+      const columns = [
+        "id",
+        "customer",
+        "email",
+        "subject",
+        "message",
+        "type",
+        "rating",
+        "date",
+        "status"
+      ];
+
+      const csvCell = value => {
+        let text = String(value ?? "");
+
+        // Prevent spreadsheet formula execution for untrusted text.
+        if (/^[\s]*[=+\-@]/.test(text)) {
+          text = "'" + text;
+        }
+
+        return `"${text.replace(/"/g, '""')}"`;
+      };
+
+      const csv = [
+        columns.join(","),
+        ...records.map(item =>
+          columns.map(column => csvCell(item[column])).join(",")
+        )
+      ].join("\r\n");
+
+      const blob = new Blob(["\uFEFF" + csv], {
+        type: "text/csv;charset=utf-8;"
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "agroverse-feedback.csv";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderFeedback);
+    document.getElementById("typeFilter").addEventListener("change", renderFeedback);
+
+    document.getElementById("statusFilters").addEventListener("click", event => {
+      const button = event.target.closest("button[data-status]");
+      if (!button) return;
+
+      activeStatus = button.dataset.status;
+
+      document.querySelectorAll("#statusFilters .filter-btn").forEach(btn => {
+        btn.classList.toggle("active", btn === button);
+      });
+
+      renderFeedback();
+    });
+
+    document.getElementById("feedbackTable").addEventListener("change", event => {
+      if (!event.target.matches(".status-select")) return;
+      updateFeedbackStatus(event.target);
+    });
+
+    document.getElementById("exportButton").addEventListener("click", exportCSV);
+    document.getElementById("refreshButton").addEventListener("click", loadFeedback);
+
+    document.getElementById("menuButton").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("mobile-open");
+    });
+
+    document.addEventListener("click", event => {
+      const sidebar = document.getElementById("sidebar");
+      const menuButton = document.getElementById("menuButton");
+
+      if (
+        window.innerWidth <= 900 &&
+        sidebar.classList.contains("mobile-open") &&
+        !sidebar.contains(event.target) &&
+        !menuButton.contains(event.target)
+      ) {
+        sidebar.classList.remove("mobile-open");
+      }
+    });
+
+    lucide.createIcons();
+    loadFeedback();
+  </script>
+</body>
+</html>

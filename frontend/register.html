@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Farmer Marketplace</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 25px 15px;
+            background: linear-gradient(135deg, #064e3b, #16a34a, #bef264);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: #ffffff;
+            padding: 32px;
+            border-radius: 18px;
+            border-top: 6px solid #f97316;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .icon {
+            text-align: center;
+            font-size: 42px;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #166534;
+            font-size: 29px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 22px;
+        }
+
+        .field-label {
+            display: block;
+            margin-top: 12px;
+            margin-bottom: 5px;
+            color: #334155;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background: #f8fafc;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: #16a34a;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 22px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            background: linear-gradient(90deg, #15803d, #22c55e);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .register-btn:hover {
+            background: linear-gradient(90deg, #166534, #15803d);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(22, 163, 74, 0.25);
+        }
+
+        .register-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #message {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .links {
+            margin-top: 22px;
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .links a {
+            color: #15803d;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .links a:hover {
+            color: #f97316;
+            text-decoration: underline;
+        }
+
+        .footer {
+            margin-top: 22px;
+            text-align: center;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="icon">🌱</div>
+
+    <h1>Create Account</h1>
+    <p class="subtitle">Join the Farmer Marketplace community</p>
+
+    <form id="registerForm">
+
+        <label class="field-label" for="full_name">Full Name</label>
+        <input
+            type="text"
+            id="full_name"
+            placeholder="Enter your full name"
+            autocomplete="name"
+            required
+        >
+
+        <label class="field-label" for="email">Email Address</label>
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            required
+        >
+
+        <label class="field-label" for="phone">Mobile Number</label>
+        <input
+            type="tel"
+            id="phone"
+            placeholder="Enter your mobile number"
+            autocomplete="tel"
+            pattern="[0-9]{10}"
+            maxlength="10"
+            inputmode="numeric"
+            title="Enter a 10-digit mobile number"
+            required
+        >
+
+        <label class="field-label" for="role">Account Type</label>
+        <select id="role" required>
+            <option value="buyer">Buyer</option>
+            <option value="farmer">Farmer</option>
+        </select>
+
+        <label class="field-label" for="password">Password</label>
+        <input
+            type="password"
+            id="password"
+            placeholder="Create a password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+        >
+
+        <label class="field-label" for="confirm_password">Confirm Password</label>
+        <input
+            type="password"
+            id="confirm_password"
+            placeholder="Re-enter your password"
+            autocomplete="new-password"
+            minlength="8"
+            required
+        >
+
+        <button class="register-btn" type="submit">
+            Create Account
+        </button>
+
+    </form>
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <div class="links">
+        Already have an account?
+        <a href="/login.html">Login</a>
+    </div>
+
+    <div class="footer">
+        Growing Together 🌾
+    </div>
+
+</div>
+
+
+<script>
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+const button = document.querySelector(".register-btn");
+
+form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const full_name = document.getElementById("full_name").value.trim();
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    const phone = document.getElementById("phone").value.trim();
+    const role = document.getElementById("role").value;
+    const password = document.getElementById("password").value;
+    const confirm_password = document.getElementById("confirm_password").value;
+
+    message.style.color = "#dc2626";
+    message.textContent = "";
+
+    if (password !== confirm_password) {
+        message.textContent = "Passwords do not match.";
+        return;
+    }
+
+    if (password.length < 8) {
+        message.textContent = "Password must contain at least 8 characters.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Checking details...";
+
+    try {
+        const checkResponse = await fetch(
+            `/auth/check-user?email=${encodeURIComponent(email)}&phone=${encodeURIComponent(phone)}`
+        );
+
+        if (!checkResponse.ok) {
+            throw new Error("Could not check account details.");
+        }
+
+        const result = await checkResponse.json();
+
+        if (result.email_exists && result.phone_exists) {
+            message.textContent = "Both email and phone are already registered. Please log in.";
+            return;
+        }
+
+        if (result.email_exists) {
+            message.textContent = "This email is already registered. Please log in or use another email.";
+            return;
+        }
+
+        if (result.phone_exists) {
+            message.textContent = "This phone number is already registered. Please use another number.";
+            return;
+        }
+
+        button.textContent = "Creating Account...";
+
+        const response = await fetch("/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                full_name,
+                email,
+                phone,
+                role,
+                password
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            message.textContent =
+                typeof data.detail === "string"
+                    ? data.detail
+                    : "Registration failed.";
+            return;
+        }
+
+        message.style.color = "#15803d";
+        message.textContent = "Registration successful! Redirecting to login...";
+
+        setTimeout(() => {
+            window.location.replace("/login.html");
+        }, 1000);
+
+    } catch (error) {
+        message.textContent = error.message === "Could not check account details."
+            ? error.message
+            : "Unable to connect to the server. Please try again.";
+    } finally {
+        button.disabled = false;
+        button.textContent = "Create Account";
+    }
+});
+</script>
+
+
+</body>
+</html>

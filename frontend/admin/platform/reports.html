@@ -1,0 +1,705 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports & Analytics | AgroVerse AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#f6f8f7;font-family:Inter,sans-serif;color:#17211c}
+    .panel{background:#fff;border:1px solid #e5ebe7;border-radius:16px}
+    .nav-link{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:10px;color:#64748b;font-size:13px;font-weight:600;text-decoration:none}
+    .nav-link:hover,.nav-link.active{background:#ecfdf5;color:#047857}
+    .metric-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#ecfdf5;color:#047857}
+    .field{width:100%;padding:10px 12px;border:1px solid #e2e8e4;border-radius:10px;background:#fff;font-size:13px;outline:none}
+    .field:focus{border-color:#10b981;box-shadow:0 0 0 3px #d1fae5}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer}
+    .btn-primary{background:#047857;color:#fff;border:1px solid #047857}
+    .btn-primary:hover{background:#065f46}
+    .btn-secondary{background:#fff;border:1px solid #e2e8e4;color:#334155}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    #sidebar{width:250px;flex-shrink:0}
+    .chart-wrap{position:relative;height:290px;width:100%}
+    .metric-value{overflow-wrap:anywhere}
+    @media(max-width:1023px){#sidebar{display:none}#sidebar.mobile-open{display:block;position:fixed;inset:64px 0 0;z-index:50;width:280px;overflow-y:auto;box-shadow:0 15px 30px #0002}}
+  </style>
+</head>
+<body>
+<header class="h-16 bg-white border-b border-gray-200 px-4 md:px-6 flex items-center justify-between sticky top-0 z-40">
+  <div class="flex items-center gap-3">
+    <button id="menuButton" class="p-2 rounded-lg hover:bg-gray-100 lg:hidden" aria-label="Toggle navigation">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+    <a href="../dash.html" class="flex items-center gap-2 text-inherit no-underline">
+      <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white grid place-items-center"><i data-lucide="sprout" class="w-5 h-5"></i></div>
+      <div><div class="font-extrabold text-sm">AgroVerse AI</div><div class="text-xs text-gray-500">Admin workspace</div></div>
+    </a>
+  </div>
+  <div class="flex items-center gap-2">
+    <span class="hidden sm:inline-flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-full"><i data-lucide="shield-check" class="w-4 h-4"></i>Admin</span>
+    <a href="../../index.html" class="btn btn-secondary no-underline"><i data-lucide="house" class="w-4 h-4"></i>Home</a>
+  </div>
+</header>
+
+<div class="flex min-h-[calc(100vh-64px)]">
+  <aside id="sidebar" class="bg-white border-r border-gray-200 p-4">
+    <div class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest px-3 mb-3">Workspace</div>
+    <nav class="space-y-1">
+      <a href="../dash.html#overview" class="nav-link"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Dashboard</a>
+      <a href="users.html" class="nav-link"><i data-lucide="users" class="w-4 h-4"></i>Users & accounts</a>
+      <a href="reviews.html" class="nav-link"><i data-lucide="message-square" class="w-4 h-4"></i>Reviews & support</a>
+      <a href="reports.html" class="nav-link active"><i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i>Reports & analytics</a>
+      <a href="../products.html" class="nav-link"><i data-lucide="package" class="w-4 h-4"></i>Products</a>
+      <a href="../marketplace/inventory.html" class="nav-link"><i data-lucide="warehouse" class="w-4 h-4"></i>Inventory</a>
+      <a href="../orders/orders.html" class="nav-link"><i data-lucide="shopping-cart" class="w-4 h-4"></i>Orders</a>
+      <a href="../profile.html" class="nav-link"><i data-lucide="settings" class="w-4 h-4"></i>Profile & settings</a>
+    </nav>
+  </aside>
+
+  <main class="flex-1 min-w-0 p-4 md:p-7 lg:p-8">
+    <div class="max-w-7xl mx-auto space-y-6">
+
+      <section class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold text-emerald-700 uppercase tracking-wider mb-2">Business intelligence</p>
+          <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Reports & Analytics</h1>
+          <p class="text-sm text-gray-500 mt-2">Monitor revenue, sales, inventory, payments and marketplace growth.</p>
+        </div>
+        <button id="refreshButton" class="btn btn-primary"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh reports</button>
+      </section>
+
+      <div id="pageMessage" class="hidden rounded-xl border p-4 text-sm" role="status" aria-live="polite"></div>
+
+      <section class="panel p-4 md:p-5">
+        <div class="flex items-center gap-2 mb-4">
+          <i data-lucide="calendar-range" class="w-5 h-5 text-emerald-700"></i>
+          <h2 class="font-bold">Report filters</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label for="startDate" class="block text-xs font-bold text-gray-600 mb-2">Sales start date</label>
+            <input id="startDate" type="date" class="field">
+          </div>
+          <div>
+            <label for="endDate" class="block text-xs font-bold text-gray-600 mb-2">Sales end date</label>
+            <input id="endDate" type="date" class="field">
+          </div>
+          <div>
+            <label for="reportType" class="block text-xs font-bold text-gray-600 mb-2">Table report</label>
+            <select id="reportType" class="field">
+              <option value="sales">Sales trend</option>
+              <option value="products">Top-selling products</option>
+              <option value="categories">Categories</option>
+              <option value="orders">Order statuses</option>
+              <option value="payments">Payments</option>
+              <option value="inventory">Inventory</option>
+              <option value="farmers">Farmer performance</option>
+              <option value="feedback">Customer feedback</option>
+              <option value="users">User growth</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button id="applyFilters" class="btn btn-primary w-full"><i data-lucide="filter" class="w-4 h-4"></i>Apply filters</button>
+          </div>
+        </div>
+        <p class="text-xs text-gray-400 mt-3">Date filters apply to the sales chart and sales table. Other analytics use the reporting range provided by their endpoints.</p>
+      </section>
+
+      <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <article class="panel p-5">
+          <div class="flex justify-between items-center"><span class="text-sm text-gray-500">Total orders</span><span class="metric-icon"><i data-lucide="shopping-bag" class="w-5 h-5"></i></span></div>
+          <div id="totalOrders" class="metric-value text-3xl font-extrabold mt-4">—</div>
+          <p class="text-xs text-gray-500 mt-1">All recorded orders</p>
+        </article>
+        <article class="panel p-5">
+          <div class="flex justify-between items-center"><span class="text-sm text-gray-500">Paid revenue</span><span class="metric-icon"><i data-lucide="indian-rupee" class="w-5 h-5"></i></span></div>
+          <div id="totalRevenue" class="metric-value text-3xl font-extrabold mt-4">—</div>
+          <p class="text-xs text-gray-500 mt-1">Revenue from paid orders</p>
+        </article>
+        <article class="panel p-5">
+          <div class="flex justify-between items-center"><span class="text-sm text-gray-500">Total products</span><span class="metric-icon"><i data-lucide="package" class="w-5 h-5"></i></span></div>
+          <div id="totalProducts" class="metric-value text-3xl font-extrabold mt-4">—</div>
+          <p class="text-xs text-gray-500 mt-1">Products in the catalogue</p>
+        </article>
+        <article class="panel p-5">
+          <div class="flex justify-between items-center"><span class="text-sm text-gray-500">Open feedback</span><span class="metric-icon"><i data-lucide="clipboard-list" class="w-5 h-5"></i></span></div>
+          <div id="pendingCases" class="metric-value text-3xl font-extrabold mt-4">—</div>
+          <p class="text-xs text-gray-500 mt-1">Open and in-progress cases</p>
+        </article>
+      </section>
+
+      <section class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <article class="panel p-4 md:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-5">
+            <div><h2 class="font-extrabold">Revenue trend</h2><p class="text-xs text-gray-500 mt-1">Paid sales by day</p></div>
+            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-lg">Sales</span>
+          </div>
+          <div class="chart-wrap"><canvas id="salesChart"></canvas></div>
+        </article>
+        <article class="panel p-4 md:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-5">
+            <div><h2 class="font-extrabold">Top-selling products</h2><p class="text-xs text-gray-500 mt-1">Ranked by units sold</p></div>
+            <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-3 py-2 rounded-lg">Demand</span>
+          </div>
+          <div class="chart-wrap"><canvas id="productsChart"></canvas></div>
+        </article>
+        <article class="panel p-4 md:p-5">
+          <div class="mb-5"><h2 class="font-extrabold">Category performance</h2><p class="text-xs text-gray-500 mt-1">Sales contribution by category</p></div>
+          <div class="chart-wrap"><canvas id="categoriesChart"></canvas></div>
+        </article>
+        <article class="panel p-4 md:p-5">
+          <div class="mb-5"><h2 class="font-extrabold">Order statuses</h2><p class="text-xs text-gray-500 mt-1">Current order distribution</p></div>
+          <div class="chart-wrap"><canvas id="ordersChart"></canvas></div>
+        </article>
+        <article class="panel p-4 md:p-5">
+          <div class="mb-5"><h2 class="font-extrabold">Payment performance</h2><p class="text-xs text-gray-500 mt-1">Payment outcomes and amounts</p></div>
+          <div class="chart-wrap"><canvas id="paymentsChart"></canvas></div>
+        </article>
+        <article class="panel p-4 md:p-5">
+          <div class="mb-5"><h2 class="font-extrabold">Inventory health</h2><p class="text-xs text-gray-500 mt-1">Availability and stock risk</p></div>
+          <div class="chart-wrap"><canvas id="inventoryChart"></canvas></div>
+        </article>
+        <article class="panel p-4 md:p-5">
+          <div class="mb-5"><h2 class="font-extrabold">Farmer performance</h2><p class="text-xs text-gray-500 mt-1">Paid sales by farmer</p></div>
+          <div class="chart-wrap"><canvas id="farmersChart"></canvas></div>
+        </article>
+        <article class="panel p-4 md:p-5">
+          <div class="mb-5"><h2 class="font-extrabold">Customer feedback</h2><p class="text-xs text-gray-500 mt-1">Feedback types and status distribution</p></div>
+          <div class="chart-wrap"><canvas id="feedbackChart"></canvas></div>
+          <div id="averageRating" class="text-sm font-bold text-gray-700 mt-4">Average rating: —</div>
+        </article>
+        <article class="panel p-4 md:p-5 xl:col-span-2">
+          <div class="mb-5"><h2 class="font-extrabold">Marketplace growth</h2><p class="text-xs text-gray-500 mt-1">New buyer and farmer registrations by month</p></div>
+          <div class="chart-wrap"><canvas id="usersChart"></canvas></div>
+        </article>
+      </section>
+
+      <section class="panel p-4 md:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div><h2 id="tableTitle" class="font-extrabold text-lg">Sales records</h2><p id="tableDescription" class="text-xs text-gray-500 mt-1">Data returned by the reports API.</p></div>
+          <button id="exportButton" class="btn btn-secondary" disabled><i data-lucide="download" class="w-4 h-4"></i>Export CSV</button>
+        </div>
+        <div class="relative mb-4">
+          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="searchInput" type="search" class="field pl-9" placeholder="Search report records..." disabled>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[650px] text-left">
+            <thead><tr id="tableHead" class="border-b border-gray-100 text-[11px] uppercase tracking-wider text-gray-400"></tr></thead>
+            <tbody id="reportRows"></tbody>
+          </table>
+        </div>
+        <div id="emptyState" class="hidden text-center py-10">
+          <i data-lucide="file-search" class="w-9 h-9 mx-auto text-gray-300"></i>
+          <p id="emptyTitle" class="font-bold text-gray-600 mt-3">No report records</p>
+          <p id="emptyDescription" class="text-sm text-gray-400 mt-1">Records will appear when the API returns data.</p>
+        </div>
+        <p id="recordCount" class="text-xs text-gray-500 mt-4 pt-4 border-t border-gray-100">Waiting for report data.</p>
+      </section>
+
+      <p class="text-xs text-gray-400 text-center pb-3">AgroVerse AI · Analytics are calculated from available database records.</p>
+    </div>
+  </main>
+</div>
+
+<script>
+  const API_BASE = "/admin/reports";
+
+  const state = {
+    data: {},
+    charts: {},
+    records: [],
+    columns: [],
+    loading: false
+  };
+
+  const $ = id => document.getElementById(id);
+
+  const metricElements = {
+    orders: $("totalOrders"),
+    revenue: $("totalRevenue"),
+    products: $("totalProducts"),
+    feedback: $("pendingCases")
+  };
+
+  const reportConfig = {
+    sales: { title: "Sales records", description: "Daily paid revenue and order counts.", columns: ["date", "orders", "revenue"] },
+    products: { title: "Top-selling products", description: "Products ranked by units sold.", columns: ["product_id", "product_name", "units_sold", "sales_value"] },
+    categories: { title: "Category performance", description: "Sales and products grouped by category.", columns: ["category_id", "category_name", "product_count", "sales_value", "units_sold"] },
+    orders: { title: "Order status records", description: "Orders grouped by current status.", columns: ["status", "count"] },
+    payments: { title: "Payment records", description: "Payments grouped by status.", columns: ["status", "count", "amount"] },
+    inventory: { title: "Inventory summary", description: "Current stock health indicators.", columns: ["metric", "count"] },
+    farmers: { title: "Farmer performance", description: "Farmer sales and product performance.", columns: ["farmer_id", "farmer_name", "product_count", "units_sold", "sales_value"] },
+    feedback: { title: "Customer feedback records", description: "Feedback counts by type and status.", columns: ["group", "name", "count"] },
+    users: { title: "Marketplace growth records", description: "New registrations by month and role.", columns: ["month", "role", "count"] }
+  };
+
+  const endpointPaths = {
+    overview: "/overview",
+    sales: "/sales?days=365",
+    products: "/products/top-selling?limit=10",
+    categories: "/categories",
+    orders: "/orders/status",
+    payments: "/payments",
+    inventory: "/inventory",
+    farmers: "/farmers?limit=10",
+    feedback: "/feedback",
+    users: "/users/growth?months=12"
+  };
+
+  function showMessage(message, type = "info") {
+    const element = $("pageMessage");
+    const styles = {
+      info: "bg-blue-50 border-blue-100 text-blue-800",
+      error: "bg-red-50 border-red-100 text-red-700",
+      success: "bg-emerald-50 border-emerald-100 text-emerald-800"
+    };
+    element.textContent = message;
+    element.className = "rounded-xl border p-4 text-sm " + styles[type];
+  }
+
+  function clearMessage() {
+    $("pageMessage").className = "hidden";
+    $("pageMessage").textContent = "";
+  }
+
+  function formatNumber(value) {
+    const number = Number(value);
+    return Number.isFinite(number) ? new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(number) : "—";
+  }
+
+  function formatCurrency(value) {
+    const number = Number(value);
+    return Number.isFinite(number)
+      ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(number)
+      : "—";
+  }
+
+  function displayValue(value) {
+    if (value === null || value === undefined || value === "") return "—";
+    if (typeof value === "object") return JSON.stringify(value);
+    return String(value);
+  }
+
+  async function fetchJSON(path) {
+    const response = await fetch(API_BASE + path, {
+      credentials: "same-origin",
+      headers: { Accept: "application/json" }
+    });
+
+    if (response.status === 401 || response.status === 403) {
+      throw new Error("Admin access required. Sign in with an account whose role is admin.");
+    }
+
+    if (!response.ok) {
+      throw new Error("API request failed: " + path + " (" + response.status + ")");
+    }
+
+    return response.json();
+  }
+
+  function chartOptions(horizontal = false) {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      indexAxis: horizontal ? "y" : "x",
+      interaction: { intersect: false, mode: "index" },
+      plugins: {
+        legend: { display: true, position: "bottom", labels: { usePointStyle: true, boxWidth: 8, padding: 18 } }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: "#64748b", maxRotation: 35 } },
+        y: { beginAtZero: true, grid: { color: "#edf2ef" }, ticks: { color: "#64748b" } }
+      }
+    };
+  }
+
+  function drawChart(id, type, labels, datasets, horizontal = false, extraOptions = {}) {
+    const canvas = $(id);
+    if (!canvas || !window.Chart) return;
+
+    if (state.charts[id]) state.charts[id].destroy();
+
+    const options = chartOptions(horizontal);
+    Object.assign(options, extraOptions);
+
+    state.charts[id] = new Chart(canvas, {
+      type,
+      data: { labels, datasets },
+      options
+    });
+  }
+
+  function filterSalesByDates(rows) {
+    const start = $("startDate").value;
+    const end = $("endDate").value;
+
+    return rows.filter(row => {
+      const date = String(row.date || "");
+      return (!start || date >= start) && (!end || date <= end);
+    });
+  }
+
+  function renderSalesChart() {
+    const sales = state.data.sales?.data || [];
+    const rows = filterSalesByDates(sales);
+
+    drawChart(
+      "salesChart",
+      "line",
+      rows.map(row => row.date),
+      [
+        {
+          label: "Paid revenue (₹)",
+          data: rows.map(row => Number(row.revenue || 0)),
+          borderColor: "#059669",
+          backgroundColor: "rgba(5,150,105,.10)",
+          fill: true,
+          tension: .3
+        },
+        {
+          label: "Orders",
+          data: rows.map(row => Number(row.orders || 0)),
+          borderColor: "#2563eb",
+          backgroundColor: "rgba(37,99,235,.08)",
+          tension: .3,
+          yAxisID: "y1"
+        }
+      ],
+      false,
+      {
+        scales: {
+          x: { grid: { display: false }, ticks: { color: "#64748b", maxTicksLimit: 8 } },
+          y: { beginAtZero: true, position: "left", grid: { color: "#edf2ef" }, ticks: { color: "#64748b" } },
+          y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, ticks: { color: "#64748b", precision: 0 } }
+        }
+      }
+    );
+  }
+
+  function renderAllCharts() {
+    renderSalesChart();
+
+    const products = state.data.products?.data || [];
+    drawChart(
+      "productsChart",
+      "bar",
+      products.map(row => row.product_name),
+      [{ label: "Units sold", data: products.map(row => Number(row.units_sold || 0)), backgroundColor: "#3b82f6", borderRadius: 5 }],
+      true
+    );
+
+    const categories = state.data.categories?.data || [];
+    drawChart(
+      "categoriesChart",
+      "doughnut",
+      categories.map(row => row.category_name),
+      [{ label: "Sales value", data: categories.map(row => Number(row.sales_value || 0)), backgroundColor: ["#059669", "#3b82f6", "#f59e0b", "#8b5cf6", "#ef4444", "#14b8a6", "#64748b"] }],
+      false,
+      { plugins: { legend: { display: true, position: "bottom" } } }
+    );
+
+    const orders = state.data.orders?.data || [];
+    drawChart(
+      "ordersChart",
+      "doughnut",
+      orders.map(row => row.status),
+      [{ label: "Orders", data: orders.map(row => Number(row.count || 0)), backgroundColor: ["#059669", "#3b82f6", "#f59e0b", "#8b5cf6", "#ef4444", "#64748b"] }],
+      false,
+      { plugins: { legend: { display: true, position: "bottom" } } }
+    );
+
+    const payments = state.data.payments?.data || [];
+    drawChart(
+      "paymentsChart",
+      "bar",
+      payments.map(row => row.status),
+      [
+        { label: "Payment count", data: payments.map(row => Number(row.count || 0)), backgroundColor: "#0d9488", borderRadius: 5 },
+        { label: "Amount (₹)", data: payments.map(row => Number(row.amount || 0)), backgroundColor: "#60a5fa", borderRadius: 5 }
+      ]
+    );
+
+    const inventory = state.data.inventory || {};
+    const inventoryLabels = ["Available", "Low stock", "Out of stock", "Expiring within 30 days"];
+    const inventoryValues = [
+      inventory.available_products || 0,
+      inventory.low_stock_products || 0,
+      inventory.out_of_stock_products || 0,
+      inventory.expiring_within_30_days || 0
+    ];
+    drawChart(
+      "inventoryChart",
+      "bar",
+      inventoryLabels,
+      [{ label: "Products", data: inventoryValues, backgroundColor: ["#059669", "#f59e0b", "#ef4444", "#8b5cf6"], borderRadius: 5 }]
+    );
+
+    const farmers = state.data.farmers?.data || [];
+    drawChart(
+      "farmersChart",
+      "bar",
+      farmers.map(row => row.farmer_name),
+      [{ label: "Paid sales value (₹)", data: farmers.map(row => Number(row.sales_value || 0)), backgroundColor: "#0d9488", borderRadius: 5 }],
+      true
+    );
+
+    const feedback = state.data.feedback || {};
+    const feedbackTypes = feedback.by_type || [];
+    const feedbackStatuses = feedback.by_status || [];
+    $("averageRating").textContent = "Average rating: " +
+      (feedback.average_rating === null || feedback.average_rating === undefined ? "Not yet rated" : Number(feedback.average_rating).toFixed(2) + " / 5");
+
+    drawChart(
+      "feedbackChart",
+      "bar",
+      [...feedbackTypes.map(row => row.type), ...feedbackStatuses.map(row => row.status)],
+      [{
+        label: "Feedback count",
+        data: [...feedbackTypes.map(row => Number(row.count || 0)), ...feedbackStatuses.map(row => Number(row.count || 0))],
+        backgroundColor: [...feedbackTypes.map(() => "#3b82f6"), ...feedbackStatuses.map(() => "#059669")],
+        borderRadius: 5
+      }]
+    );
+
+    const users = state.data.users?.data || [];
+    const months = [...new Set(users.map(row => row.month).filter(Boolean))].sort();
+    const roles = [...new Set(users.map(row => row.role).filter(Boolean))];
+
+    drawChart(
+      "usersChart",
+      "line",
+      months,
+      roles.map((role, index) => ({
+        label: role,
+        data: months.map(month => {
+          const row = users.find(
+            item => item.month === month && item.role === role
+          );
+          return Number(row?.count || 0);
+        }),
+        borderColor: ["#059669", "#3b82f6", "#f59e0b"][index % 3],
+        tension: 0.3
+      }))
+    );
+  }
+
+  function updateMetrics(data) {
+    metricElements.orders.textContent = formatNumber(data.total_orders);
+    metricElements.revenue.textContent = formatCurrency(data.paid_revenue);
+    metricElements.products.textContent = formatNumber(data.total_products);
+    metricElements.feedback.textContent = formatNumber(data.open_feedback);
+  }
+
+  function makeRecords(type) {
+    const data = state.data;
+
+    if (type === "sales") {
+      return filterSalesByDates(data.sales?.data || []);
+    }
+
+    if (type === "products") return data.products?.data || [];
+    if (type === "categories") return data.categories?.data || [];
+    if (type === "orders") return data.orders?.data || [];
+    if (type === "payments") return data.payments?.data || [];
+    if (type === "farmers") return data.farmers?.data || [];
+    if (type === "users") return data.users?.data || [];
+
+    if (type === "inventory") {
+      const inventory = data.inventory || {};
+      return [
+        { metric: "Total products", count: inventory.total_products },
+        { metric: "Available products", count: inventory.available_products },
+        { metric: "Low-stock products", count: inventory.low_stock_products },
+        { metric: "Out-of-stock products", count: inventory.out_of_stock_products },
+        { metric: "Expiring within 30 days", count: inventory.expiring_within_30_days }
+      ];
+    }
+
+    if (type === "feedback") {
+      const feedback = data.feedback || {};
+      return [
+        ...(feedback.by_type || []).map(row => ({ group: "Type", name: row.type, count: row.count })),
+        ...(feedback.by_status || []).map(row => ({ group: "Status", name: row.status, count: row.count }))
+      ];
+    }
+
+    return [];
+  }
+
+  function renderTable() {
+    const type = $("reportType").value;
+    const config = reportConfig[type];
+    const query = $("searchInput").value.trim().toLowerCase();
+
+    state.records = makeRecords(type);
+    state.columns = config.columns.filter(column =>
+      state.records.some(record => Object.prototype.hasOwnProperty.call(record, column))
+    );
+
+    if (!state.columns.length && state.records.length) {
+      state.columns = [...new Set(state.records.flatMap(record => Object.keys(record)))];
+    }
+
+    const rows = state.records.filter(record =>
+      Object.values(record).some(value => displayValue(value).toLowerCase().includes(query))
+    );
+
+    $("tableTitle").textContent = config.title;
+    $("tableDescription").textContent = config.description;
+
+    $("tableHead").innerHTML = state.columns.map(column =>
+      `<th class="py-3 px-3 font-bold whitespace-nowrap">${escapeHTML(column.replaceAll("_", " "))}</th>`
+    ).join("");
+
+    $("reportRows").innerHTML = rows.map(record =>
+      `<tr class="border-b border-gray-50 hover:bg-gray-50/70">${state.columns.map(column => {
+        let value = record[column];
+        if (["revenue", "sales_value", "amount"].includes(column) && value !== null && value !== undefined) value = formatCurrency(value);
+        else if (typeof value === "number") value = formatNumber(value);
+        return `<td class="py-3 px-3 text-sm text-gray-600 align-top">${escapeHTML(displayValue(value))}</td>`;
+      }).join("")}</tr>`
+    ).join("");
+
+    const hasRows = rows.length > 0;
+    $("emptyState").classList.toggle("hidden", hasRows);
+    $("tableHead").parentElement.parentElement.classList.toggle("hidden", !hasRows);
+
+    if (!hasRows) {
+      $("emptyTitle").textContent = state.records.length ? "No matching records" : "No report records";
+      $("emptyDescription").textContent = state.records.length
+        ? "Try a different search term."
+        : "No records were returned for this report.";
+    }
+
+    $("recordCount").textContent = `Showing ${rows.length} of ${state.records.length} records`;
+    $("exportButton").disabled = rows.length === 0;
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[character]);
+  }
+
+  function exportCSV() {
+    const type = $("reportType").value;
+    const query = $("searchInput").value.trim().toLowerCase();
+    const records = makeRecords(type).filter(record =>
+      Object.values(record).some(value => displayValue(value).toLowerCase().includes(query))
+    );
+
+    if (!records.length) return;
+
+    const columns = [...new Set(records.flatMap(record => Object.keys(record)))];
+    const cell = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
+
+    const csv = [
+      columns.map(cell).join(","),
+      ...records.map(record => columns.map(column => cell(record[column])).join(","))
+    ].join("\r\n");
+
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `agroverse-${type}-report.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  async function loadReports() {
+    if (state.loading) return;
+
+    state.loading = true;
+    $("refreshButton").disabled = true;
+    $("applyFilters").disabled = true;
+    $("recordCount").textContent = "Loading report data...";
+    clearMessage();
+
+    try {
+      const results = await Promise.allSettled(
+        Object.entries(endpointPaths).map(async ([key, path]) => [key, await fetchJSON(path)])
+      );
+
+      const errors = [];
+      const nextData = {};
+
+      results.forEach((result, index) => {
+        const key = Object.keys(endpointPaths)[index];
+        if (result.status === "fulfilled") {
+          nextData[result.value[0]] = result.value[1];
+        } else {
+          errors.push(`${key}: ${result.reason?.message || "Request failed"}`);
+        }
+      });
+
+      state.data = nextData;
+      updateMetrics(state.data.overview || {});
+      renderAllCharts();
+      renderTable();
+
+      if (errors.length) {
+        showMessage("Some reports could not be loaded. " + errors.join(" | "), "error");
+      } else {
+        showMessage("Analytics refreshed successfully.", "success");
+      }
+
+      lucide.createIcons();
+    } catch (error) {
+      showMessage(error.message || "Unable to load analytics.", "error");
+    } finally {
+      state.loading = false;
+      $("refreshButton").disabled = false;
+      $("applyFilters").disabled = false;
+    }
+  }
+
+  $("menuButton").addEventListener("click", () => {
+    $("sidebar").classList.toggle("mobile-open");
+  });
+
+  $("refreshButton").addEventListener("click", loadReports);
+  $("applyFilters").addEventListener("click", () => {
+    renderSalesChart();
+    renderTable();
+  });
+  $("reportType").addEventListener("change", () => {
+    $("searchInput").value = "";
+    renderTable();
+  });
+  $("searchInput").addEventListener("input", renderTable);
+  $("exportButton").addEventListener("click", exportCSV);
+
+  $("startDate").addEventListener("change", () => {
+    $("endDate").min = $("startDate").value;
+    if ($("endDate").value && $("endDate").value < $("startDate").value) {
+      $("endDate").value = "";
+    }
+  });
+
+  const today = new Date();
+  const end = today.toISOString().slice(0, 10);
+  const startDate = new Date(today);
+  startDate.setDate(startDate.getDate() - 29);
+
+  $("startDate").value = startDate.toISOString().slice(0, 10);
+  $("endDate").value = end;
+  $("endDate").min = $("startDate").value;
+
+  lucide.createIcons();
+  loadReports();
+</script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | AgroSage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-emerald-50 min-h-screen text-gray-800">
+
+    <nav class="bg-emerald-800 text-white p-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <a href="/user/browse.html" class="font-bold text-xl">
+                AgroSage
+            </a>
+
+            <a href="/user/browse.html"
+               class="bg-emerald-700 px-4 py-2 rounded-lg hover:bg-emerald-600">
+                ← Back to Marketplace
+            </a>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto p-5 md:p-8">
+
+        <div id="loading" class="text-center py-20">
+            Loading product details...
+        </div>
+
+        <div id="error" class="hidden text-center py-20">
+            <h2 class="text-2xl font-bold text-red-600">
+                Product not found
+            </h2>
+            <p class="mt-2 text-gray-600">
+                This product may have been removed or is unavailable.
+            </p>
+        </div>
+
+        <section id="productDetails"
+                 class="hidden grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <div>
+                <img id="productImage"
+                     src="https://placehold.co/600x450?text=Product"
+                     alt="Product image"
+                     class="w-full h-80 md:h-[450px] object-cover rounded-2xl shadow">
+
+                <div id="imageGallery" class="flex gap-3 mt-4 flex-wrap"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm p-6 md:p-8">
+
+                <p id="productCategory"
+                   class="text-emerald-700 font-semibold text-sm">
+                </p>
+
+                <h1 id="productName"
+                    class="text-3xl font-bold mt-2">
+                </h1>
+
+                <p id="productDescription"
+                   class="text-gray-600 mt-4 leading-7">
+                </p>
+
+                <div class="mt-6">
+                    <span id="productPrice"
+                          class="text-3xl font-bold text-emerald-700">
+                    </span>
+                </div>
+
+                <div class="mt-5 grid grid-cols-2 gap-4">
+
+                    <div class="bg-emerald-50 rounded-xl p-4">
+                        <p class="text-sm text-gray-500">Available Stock</p>
+                        <p id="productStock" class="font-semibold mt-1"></p>
+                    </div>
+
+                    <div class="bg-emerald-50 rounded-xl p-4">
+                        <p class="text-sm text-gray-500">Location</p>
+                        <p id="productLocation" class="font-semibold mt-1"></p>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <p class="text-sm text-gray-500">Harvest Date</p>
+                        <p id="harvestDate" class="font-semibold mt-1"></p>
+                    </div>
+
+                    <div class="bg-gray-50 rounded-xl p-4">
+                        <p class="text-sm text-gray-500">Expiry Date</p>
+                        <p id="expiryDate" class="font-semibold mt-1"></p>
+                    </div>
+
+                </div>
+
+                <div class="mt-5">
+                    <span id="organicBadge"
+                          class="hidden bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">
+                        Organic
+                    </span>
+
+                    <p class="mt-3 text-sm text-gray-500">
+                        Product ID: <span id="productId"></span>
+                    </p>
+
+                    <p class="mt-2 text-sm text-gray-500">
+                        Status: <span id="productStatus"></span>
+                    </p>
+                </div>
+
+                <div class="mt-7">
+                    <label for="quantity"
+                           class="block text-sm font-semibold mb-2">
+                        Quantity
+                    </label>
+
+                    <input id="quantity"
+                           type="number"
+                           min="1"
+                           value="1"
+                           class="border rounded-lg p-3 w-28"
+                           required>
+
+                    <button id="addToCartButton"
+                            class="ml-2 bg-emerald-600 text-white px-5 py-3 rounded-lg hover:bg-emerald-700">
+                        Add to Cart
+                    </button>
+                </div>
+
+                <p id="cartMessage" class="text-sm mt-3"></p>
+
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const API_BASE = "";
+
+        const params = new URLSearchParams(window.location.search);
+        const productId = params.get("id");
+
+        let currentProduct = null;
+
+        function setText(id, value) {
+            document.getElementById(id).textContent =
+                value === null || value === undefined || value === ""
+                    ? "Not provided"
+                    : String(value);
+        }
+
+        function formatDate(value) {
+            if (!value) return "Not provided";
+
+            const parts = String(value).split("-");
+
+            if (parts.length === 3) {
+                return `${Number(parts[2])}/${Number(parts[1])}/${parts[0]}`;
+            }
+
+            return String(value);
+        }
+
+        function getImageUrl(path) {
+            if (!path) {
+                return "https://placehold.co/600x450?text=No+Image";
+            }
+
+            if (/^https?:\/\//i.test(path)) {
+                return path;
+            }
+
+            return path.startsWith("/") ? path : `/${path}`;
+        }
+
+        async function loadProductDetails() {
+            const loading = document.getElementById("loading");
+            const error = document.getElementById("error");
+            const details = document.getElementById("productDetails");
+
+            if (!productId || !/^\d+$/.test(productId)) {
+                loading.classList.add("hidden");
+                error.classList.remove("hidden");
+                return;
+            }
+
+            try {
+                // This endpoint must be implemented in your FastAPI backend.
+                const response = await fetch(
+                    `${API_BASE}/store/products/${encodeURIComponent(productId)}`
+                );
+
+                if (!response.ok) {
+                    throw new Error(`Product request failed: ${response.status}`);
+                }
+
+                currentProduct = await response.json();
+
+                setText("productId", currentProduct.id);
+                setText("productName", currentProduct.name);
+                setText("productCategory", currentProduct.category);
+                setText("productDescription", currentProduct.description);
+                setText("productPrice", `₹${currentProduct.price ?? 0}`);
+                setText(
+                    "productStock",
+                    `${currentProduct.stock ?? 0} ${currentProduct.unit || ""}`.trim()
+                );
+                setText("productLocation", currentProduct.location);
+                setText("harvestDate", formatDate(currentProduct.harvest_date));
+                setText("expiryDate", formatDate(currentProduct.expiry_date));
+                setText("productStatus", currentProduct.status);
+
+                document.getElementById("organicBadge")
+                    .classList.toggle("hidden", !currentProduct.is_organic);
+
+                const images = Array.isArray(currentProduct.images)
+                    ? currentProduct.images
+                    : currentProduct.images
+                        ? [currentProduct.images]
+                        : [];
+
+                const mainImage = document.getElementById("productImage");
+                const gallery = document.getElementById("imageGallery");
+
+                mainImage.src = getImageUrl(images[0]);
+                mainImage.onerror = () => {
+                    mainImage.onerror = null;
+                    mainImage.src =
+                        "https://placehold.co/600x450?text=No+Image";
+                };
+
+                gallery.replaceChildren();
+
+                images.forEach(path => {
+                    const thumbnail = document.createElement("img");
+                    thumbnail.src = getImageUrl(path);
+                    thumbnail.alt = currentProduct.name || "Product image";
+                    thumbnail.className =
+                        "w-20 h-20 object-cover rounded-lg cursor-pointer border hover:border-emerald-600";
+
+                    thumbnail.addEventListener("click", () => {
+                        mainImage.src = thumbnail.src;
+                    });
+
+                    gallery.appendChild(thumbnail);
+                });
+
+                loading.classList.add("hidden");
+                details.classList.remove("hidden");
+
+            } catch (err) {
+                console.error("Unable to load product:", err);
+                loading.classList.add("hidden");
+                error.classList.remove("hidden");
+            }
+        }
+
+        document.getElementById("addToCartButton")
+            .addEventListener("click", async () => {
+                const quantityInput = document.getElementById("quantity");
+                const button = document.getElementById("addToCartButton");
+                const message = document.getElementById("cartMessage");
+
+                const quantity = Number(quantityInput.value);
+
+                if (!currentProduct) {
+                    message.textContent = "Product details are not loaded.";
+                    message.className = "text-sm mt-3 text-red-600";
+                    return;
+                }
+
+                if (!Number.isInteger(quantity) || quantity < 1) {
+                    message.textContent = "Enter a valid quantity.";
+                    message.className = "text-sm mt-3 text-red-600";
+                    return;
+                }
+
+                const availableStock = Number(
+                    currentProduct.stock ?? currentProduct.quantity ?? 0
+                );
+
+                if (quantity > availableStock) {
+                    message.textContent = "Requested quantity exceeds available stock.";
+                    message.className = "text-sm mt-3 text-red-600";
+                    return;
+                }
+
+                try {
+                    button.disabled = true;
+                    button.textContent = "Adding...";
+
+                    const response = await fetch("/cart/items", {
+                        method: "POST",
+                        credentials: "include",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            product_id: Number(currentProduct.id),
+                            quantity: quantity
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            data.detail || "Unable to add product to cart."
+                        );
+                    }
+
+                    message.textContent = "Product added to cart successfully!";
+                    message.className = "text-sm mt-3 text-emerald-700";
+
+                } catch (error) {
+                    console.error("Add to cart failed:", error);
+                    message.textContent = error.message || "Unable to connect to the server.";
+                    message.className = "text-sm mt-3 text-red-600";
+                } finally {
+                    button.disabled = false;
+                    button.textContent = "Add to Cart";
+                }
+            });
+
+        loadProductDetails();
+    </script>
+
+</body>
+</html>

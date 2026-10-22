@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | AgroVerse AI</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0b1020;
+            color: #eef2ff;
+        }
+
+        .container {
+            width: min(760px, 94%);
+            margin: 40px auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 26px;
+            margin: 0;
+        }
+
+        .button {
+            border: 0;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+
+        .notification {
+            padding: 18px;
+            margin-bottom: 12px;
+            background: #141c30;
+            border: 1px solid #28344d;
+            border-radius: 12px;
+        }
+
+        .notification p {
+            margin: 0 0 8px;
+            line-height: 1.5;
+        }
+
+        .notification small {
+            color: #94a3b8;
+        }
+
+        #message {
+            color: #94a3b8;
+            padding: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <h1>Notifications</h1>
+            <button class="button" id="refreshButton">Refresh</button>
+        </header>
+
+        <section id="notifications">
+            <p id="message">Loading notifications...</p>
+        </section>
+    </main>
+
+    <script>
+        const notifications = document.getElementById("notifications");
+        const message = document.getElementById("message");
+
+        async function loadNotifications() {
+            notifications.innerHTML = '<p id="message">Loading notifications...</p>';
+
+            try {
+                const response = await fetch("/social/notifications", {
+                    credentials: "include"
+                });
+
+                if (!response.ok) {
+                    throw new Error(
+                        response.status === 404
+                            ? "The notifications API route has not been registered."
+                            : `Request failed: ${response.status}`
+                    );
+                }
+
+                const data = await response.json();
+                const items = Array.isArray(data)
+                    ? data
+                    : data.notifications || data.items || [];
+
+                notifications.innerHTML = "";
+
+                if (!items.length) {
+                    notifications.innerHTML = '<p id="message">You have no notifications yet.</p>';
+                    return;
+                }
+
+                items.forEach(item => {
+                    const card = document.createElement("article");
+                    card.className = "notification";
+
+                    const text = document.createElement("p");
+                    text.textContent = item.message || item.content || "You have a new notification.";
+
+                    const time = document.createElement("small");
+                    time.textContent = item.created_at
+                        ? new Date(item.created_at).toLocaleString()
+                        : "";
+
+                    card.append(text, time);
+                    notifications.appendChild(card);
+                });
+            } catch (error) {
+                notifications.innerHTML = "";
+                const errorMessage = document.createElement("p");
+                errorMessage.id = "message";
+                errorMessage.textContent = error.message;
+                notifications.appendChild(errorMessage);
+            }
+        }
+
+        document.getElementById("refreshButton").addEventListener("click", loadNotifications);
+        loadNotifications();
+    </script>
+</body>
+</html>

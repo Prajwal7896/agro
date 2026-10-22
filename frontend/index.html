@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroAI | Intelligent Farming</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Outfit', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(16px); }
+        .gradient-scan { 
+            background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+            box-shadow: 0 20px 40px -10px rgba(6, 78, 59, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-900 min-h-screen">
+
+    <header class="fixed top-0 w-full z-40 glass border-b border-stone-200/60 px-6 md:px-12 py-5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 gradient-scan rounded-2xl flex items-center justify-center shadow-xl">
+                <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+            </div>
+            <span class="font-bold text-2xl tracking-tight hidden sm:block text-emerald-950">AgroAI</span>
+        </div>
+
+        <div class="flex-1 max-w-2xl mx-6 md:mx-16">
+
+            <div class="relative">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search products, crops, fertilizers..."
+                    class="w-full pl-14 pr-6 py-4 bg-white border border-stone-200 rounded-full focus:ring-4 focus:ring-emerald-600/10 focus:border-emerald-600 outline-none">
+
+                <svg class="absolute left-5 top-4 w-6 h-6 text-stone-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24">
+
+                    <path stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/>
+                </svg>
+
+                <!-- Search Suggestions -->
+                <div id="searchSuggestions"
+                    class="hidden absolute left-0 right-0 top-full mt-2 bg-white rounded-3xl shadow-2xl border border-gray-200 overflow-hidden z-50 max-h-[550px] overflow-y-auto">
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="flex items-center gap-2">
+            <div class="relative">
+                <button onclick="toggleDropdown()" class="group flex items-center gap-3 hover:bg-stone-100 px-3 py-2 rounded-full transition-all border border-transparent hover:border-stone-200">
+                    <div id="profileInitials"
+                        class="w-10 h-10 rounded-full bg-emerald-900 text-emerald-50 flex items-center justify-center font-bold text-sm border-2 border-emerald-800">
+                        ?
+                    </div>
+                </button>
+                <div id="profileDropdown" class="hidden absolute right-0 top-16 w-56 bg-white rounded-3xl shadow-2xl border border-stone-100 p-3 animate-in fade-in slide-in-from-top-4">
+                    <button
+                        onclick="window.location.href='/profile.html'"
+                        class="w-full text-left px-4 py-3 hover:bg-emerald-50 rounded-2xl text-sm font-medium text-stone-700 transition-colors">
+                        View Profile
+                    </button>
+                    <button class="w-full text-left px-4 py-3 hover:bg-emerald-50 rounded-2xl text-sm font-medium text-stone-700 transition-colors">Orders</button>
+                    <button class="w-full text-left px-4 py-3 hover:bg-emerald-50 rounded-2xl text-sm font-medium text-stone-700 transition-colors">Settings</button>
+                    <button onclick="showLogoutModal()" class="w-full text-left px-4 py-3 text-red-600 hover:bg-red-50 rounded-2xl text-sm font-semibold flex items-center gap-2 mt-1 border-t border-stone-50">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-36 px-6 md:px-12 pb-16 max-w-6xl mx-auto">
+        <!-- Profile Section -->
+        
+        <section class="mt-4 p-2 bg-white rounded-[2rem] shadow-lg border border-stone-200/60 overflow-hidden">
+            <button
+                id="scanButton"
+                type="button"
+                onclick="triggerScan()"
+                class="w-full group relative flex flex-col items-center justify-center gap-8 py-24 lg:py-32 gradient-scan text-white rounded-[1.75rem] transition-all duration-300 hover:shadow-2xl">
+
+                <div class="p-8 lg:p-10 bg-white/10 backdrop-blur-md rounded-full group-hover:scale-110 transition-transform duration-300 border border-white/20">
+                    <svg class="w-20 h-20 lg:w-24 lg:h-24 text-emerald-50"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="1.2"
+                            d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="1.2"
+                            d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                </div>
+
+                <div class="text-center px-4">
+                    <span class="block text-4xl lg:text-6xl font-extrabold tracking-tight">
+                        Scan Crop Disease
+                    </span>
+                    <span class="text-emerald-100 mt-4 text-lg lg:text-xl block">
+                        Upload a leaf image for AI-powered disease detection
+                    </span>
+                </div>
+            </button>
+
+            <input
+                type="file"
+                id="fileInput"
+                class="hidden"
+                accept="image/jpeg,image/png,image/webp"
+            >
+        </section>
+
+        <section id="scanResult" class="hidden mt-8 bg-white rounded-3xl border border-stone-200 shadow-lg p-6 md:p-8">
+            <div class="flex items-center justify-between gap-4 mb-6">
+                <h2 class="text-2xl font-bold text-emerald-950">Scan Results</h2>
+                <button
+                    type="button"
+                    onclick="resetScan()"
+                    class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-semibold">
+                    Scan Again
+                </button>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <img id="scanPreview" class="w-full max-h-96 object-contain rounded-2xl bg-stone-50" alt="Uploaded crop leaf">
+                </div>
+
+                <div class="space-y-5">
+                    <div>
+                        <p class="text-sm text-stone-500 mb-1">Predicted disease</p>
+                        <h3 id="predictedDisease" class="text-2xl font-bold text-emerald-900">Waiting for prediction</h3>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-stone-600 font-medium">Model confidence</span>
+                            <span id="predictionConfidence" class="font-bold text-emerald-800">—</span>
+                        </div>
+                        <div class="w-full h-3 bg-stone-100 rounded-full overflow-hidden">
+                            <div id="confidenceBar" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width:0%"></div>
+                        </div>
+                    </div>
+
+                    <p id="predictionMessage" class="text-stone-600 leading-relaxed"></p>
+                    <p class="text-xs text-stone-400">AI predictions are estimates. Verify uncertain results with an agricultural expert.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-10">
+            <button
+                onclick="window.location.href='/admin/dash.html'"
+                class="bg-gradient-to-r from-orange-50 to-yellow-50 p-14 lg:p-16 rounded-[2rem] shadow-sm border border-orange-200 flex items-center justify-between hover:shadow-xl hover:border-orange-400 hover:-translate-y-2 transition-all duration-300 group">
+                <div class="flex items-center gap-10">
+                    <div class="p-7 bg-emerald-50 text-emerald-800 rounded-3xl group-hover:bg-emerald-100 group-hover:scale-110 transition-all duration-300">
+                        <svg class="w-14 h-14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                    </div>
+                    <div>
+                        <span class="text-3xl lg:text-4xl font-bold text-stone-900 block text-left">Shop Marketplace</span>
+                        <span class="text-stone-500 text-lg lg:text-xl">Seeds, tools & organic fertilizers</span>
+                    </div>
+                </div>
+                <div class="opacity-0 group-hover:opacity-100 transition-opacity p-3 bg-stone-100 rounded-full">
+                    <svg class="w-7 h-7 text-emerald-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </div>
+            </button>
+
+            <button
+                type="button"
+                onclick="window.location.href='/user/social/home.html'"
+                class="bg-gradient-to-r from-purple-50 to-pink-50 p-14 lg:p-16 rounded-[2rem] shadow-sm border border-purple-200 flex items-center justify-between hover:shadow-xl hover:border-purple-400 hover:-translate-y-2 transition-all duration-300 group">
+                <div class="flex items-center gap-10">
+                    <div class="p-7 bg-gradient-to-br from-purple-100 to-pink-100 text-purple-700 rounded-3xl group-hover:from-purple-200 group-hover:to-pink-200 group-hover:scale-110 transition-all duration-300">
+                        <svg class="w-14 h-14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"></path></svg>
+                    </div>
+                    <div>
+                        <span class="text-3xl lg:text-4xl font-bold text-stone-900 block text-left">Farmer Social</span>
+                        <span class="text-stone-500 text-lg lg:text-xl">Knowledge sharing & expert tips</span>
+                    </div>
+                </div>
+                <div class="opacity-0 group-hover:opacity-100 transition-opacity p-3 bg-stone-100 rounded-full">
+                    <svg class="w-7 h-7 text-emerald-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </div>
+            </button>
+        </section>
+    </main>
+
+    <div id="scanLoading" class="hidden fixed inset-0 bg-stone-50/95 backdrop-blur-md z-50 flex items-center justify-center flex-col gap-8">
+        <div class="relative w-24 h-24">
+            <div class="absolute inset-0 border-[6px] border-emerald-100 rounded-full"></div>
+            <div class="absolute inset-0 border-[6px] border-emerald-700 border-t-transparent rounded-full animate-spin"></div>
+        </div>
+        <p class="text-2xl font-semibold text-stone-900 animate-pulse" id="statusText">Analyzing crop image...</p>
+    </div>
+
+    <div id="logoutModal" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-md z-50 flex items-center justify-center px-6">
+        <div class="bg-white rounded-[2.5rem] p-10 max-w-sm w-full shadow-2xl border border-stone-100 animate-in zoom-in-95 duration-300">
+            <h3 class="text-3xl font-bold mb-4 text-stone-900">Logout</h3>
+            <p class="text-stone-600 mb-10 text-lg">Are you sure you want to exit your session?</p>
+            <div class="flex gap-4">
+                <button onclick="hideLogoutModal()" class="flex-1 py-4 bg-stone-100 hover:bg-stone-200 rounded-2xl font-semibold text-stone-800 transition-colors">Cancel</button>
+                <button onclick="confirmLogout()" class="flex-1 py-4 bg-emerald-900 hover:bg-emerald-800 text-white rounded-2xl font-semibold transition-colors shadow-xl shadow-emerald-900/20">Logout</button>
+            </div>
+        </div>
+    </div>
+    
+</body>
+
+<script>
+    const CROP_PREDICTION_API = "/api/crop-disease/predict";
+
+    const fileInput = document.getElementById("fileInput");
+    const scanLoading = document.getElementById("scanLoading");
+    const statusText = document.getElementById("statusText");
+    const scanResult = document.getElementById("scanResult");
+    const scanButton = document.getElementById("scanButton");
+    const scanPreview = document.getElementById("scanPreview");
+    const predictedDisease = document.getElementById("predictedDisease");
+    const predictionConfidence = document.getElementById("predictionConfidence");
+    const confidenceBar = document.getElementById("confidenceBar");
+    const predictionMessage = document.getElementById("predictionMessage");
+    const searchInput = document.getElementById("searchInput");
+    const suggestionBox = document.getElementById("searchSuggestions");
+
+    let allProducts = [];
+    let previewUrl = null;
+
+    function toggleDropdown() {
+        document.getElementById("profileDropdown")?.classList.toggle("hidden");
+    }
+
+    function showLogoutModal() {
+        document.getElementById("logoutModal")?.classList.remove("hidden");
+        document.getElementById("profileDropdown")?.classList.add("hidden");
+    }
+
+    function hideLogoutModal() {
+        document.getElementById("logoutModal")?.classList.add("hidden");
+    }
+
+    async function confirmLogout() {
+        try {
+            const response = await fetch("/auth/logout", {
+                method: "POST",
+                credentials: "include"
+            });
+
+            if (response.ok) {
+                window.location.href = "/login.html";
+            } else {
+                alert("Logout failed. Please try again.");
+            }
+        } catch (error) {
+            console.error("Logout error:", error);
+            alert("Unable to connect to the server.");
+        }
+    }
+
+    document.addEventListener("click", event => {
+        const dropdown = document.getElementById("profileDropdown");
+        const profileButton = event.target.closest(
+            'button[onclick="toggleDropdown()"]'
+        );
+
+        if (dropdown && !dropdown.contains(event.target) && !profileButton) {
+            dropdown.classList.add("hidden");
+        }
+
+        if (
+            suggestionBox &&
+            !event.target.closest("#searchInput") &&
+            !event.target.closest("#searchSuggestions")
+        ) {
+            suggestionBox.classList.add("hidden");
+        }
+    });
+
+    async function loadHomepageData() {
+        try {
+            const [profileResponse, productsResponse] = await Promise.all([
+                fetch("/auth/profile", { credentials: "include" }),
+                fetch("/store/products", { credentials: "include" })
+            ]);
+
+            if (profileResponse.status === 401) {
+                window.location.replace("/login.html");
+                return;
+            }
+
+            if (profileResponse.ok) {
+                const user = await profileResponse.json();
+                const initials = (user.full_name || "User")
+                    .trim()
+                    .split(/\s+/)
+                    .map(part => part[0])
+                    .join("")
+                    .slice(0, 2)
+                    .toUpperCase();
+
+                const profileInitials = document.getElementById("profileInitials");
+
+                if (profileInitials) {
+                    profileInitials.textContent = initials;
+                }
+            }
+
+            if (!productsResponse.ok) {
+                throw new Error("Could not load marketplace products.");
+            }
+
+            const data = await productsResponse.json();
+            allProducts = Array.isArray(data) ? data : [];
+            searchFromURL();
+        } catch (error) {
+            console.error("Homepage data error:", error);
+            allProducts = [];
+        }
+    }
+
+    function getProductImage(product) {
+        const firstImage = Array.isArray(product.images)
+            ? product.images[0]
+            : product.image;
+
+        if (typeof firstImage === "string") {
+            if (/^https?:\/\//i.test(firstImage) || firstImage.startsWith("/")) {
+                return firstImage;
+            }
+
+            return `/uploads/products/${firstImage}`;
+        }
+
+        if (firstImage && typeof firstImage === "object") {
+            return firstImage.image_url || firstImage.url || firstImage.path || "";
+        }
+
+        return "";
+    }
+
+    function searchProducts(keyword) {
+        const term = keyword.trim().toLowerCase();
+
+        if (!term) return [];
+
+        return allProducts.filter(product => {
+            const fields = [
+                product.name,
+                product.category,
+                product.description,
+                product.location,
+                product.state
+            ];
+
+            return fields
+                .filter(Boolean)
+                .join(" ")
+                .toLowerCase()
+                .includes(term);
+        });
+    }
+
+    function goToBrowse(keyword) {
+        window.location.href =
+            `/user/browse.html?search=${encodeURIComponent(keyword)}`;
+    }
+
+    function renderSearchSuggestions(keyword) {
+        if (!suggestionBox) return;
+
+        suggestionBox.replaceChildren();
+
+        if (!keyword.trim()) {
+            suggestionBox.classList.add("hidden");
+            return;
+        }
+
+        const results = searchProducts(keyword).slice(0, 8);
+
+        if (results.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "p-5 text-center text-gray-500";
+            empty.textContent = "No matching products found.";
+            suggestionBox.appendChild(empty);
+        }
+
+        results.forEach(product => {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className =
+                "w-full text-left hover:bg-gray-50 p-4 flex items-center justify-between border-b";
+
+            const details = document.createElement("div");
+            details.className = "flex gap-3 items-center";
+
+            const image = document.createElement("img");
+            image.alt = product.name || "Product";
+            image.className = "w-12 h-12 rounded-xl object-cover";
+
+            const imageUrl = getProductImage(product);
+
+            if (imageUrl) {
+                image.src = imageUrl;
+                image.onerror = () => image.remove();
+            } else {
+                image.remove();
+            }
+
+            const info = document.createElement("div");
+
+            const name = document.createElement("div");
+            name.className = "font-semibold";
+            name.textContent = product.name || "Unnamed product";
+
+            const meta = document.createElement("div");
+            meta.className = "text-sm text-gray-500";
+            meta.textContent = [
+                product.category,
+                product.location
+            ].filter(Boolean).join(" • ");
+
+            info.append(name, meta);
+            details.append(image, info);
+
+            const price = document.createElement("div");
+            price.className = "font-bold text-emerald-700";
+
+            const numericPrice = Number(product.price);
+
+            price.textContent =
+                product.price != null && Number.isFinite(numericPrice)
+                    ? `₹${numericPrice.toLocaleString("en-IN")}`
+                    : "Price unavailable";
+
+            item.append(details, price);
+
+            item.addEventListener("click", () => {
+                goToBrowse(product.name || keyword);
+            });
+
+            suggestionBox.appendChild(item);
+        });
+
+        suggestionBox.classList.remove("hidden");
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener("input", () => {
+            renderSearchSuggestions(searchInput.value);
+        });
+
+        searchInput.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                goToBrowse(searchInput.value);
+            }
+        });
+    }
+
+    function searchFromURL() {
+        const keyword = new URLSearchParams(window.location.search).get("search");
+
+        if (keyword && searchInput) {
+            searchInput.value = keyword;
+            renderSearchSuggestions(keyword);
+        }
+    }
+
+    function triggerScan() {
+        fileInput?.click();
+    }
+
+    function setScanLoading(isLoading) {
+        scanLoading?.classList.toggle("hidden", !isLoading);
+
+        if (statusText) {
+            statusText.textContent = isLoading
+                ? "Analyzing crop image..."
+                : "Analysis finished.";
+        }
+
+        if (scanButton) {
+            scanButton.disabled = isLoading;
+            scanButton.classList.toggle("opacity-60", isLoading);
+            scanButton.classList.toggle("cursor-not-allowed", isLoading);
+        }
+    }
+
+    function resetScan() {
+        scanResult?.classList.add("hidden");
+
+        if (fileInput) fileInput.value = "";
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+
+        scanPreview?.removeAttribute("src");
+
+        if (predictedDisease) predictedDisease.textContent = "Waiting for prediction";
+        if (predictionConfidence) predictionConfidence.textContent = "—";
+        if (confidenceBar) confidenceBar.style.width = "0%";
+        if (predictionMessage) predictionMessage.textContent = "";
+
+        setScanLoading(false);
+    }
+
+    function showScanError(message) {
+        scanResult?.classList.remove("hidden");
+
+        if (predictedDisease) {
+            predictedDisease.textContent = "Prediction unavailable";
+        }
+
+        if (predictionConfidence) predictionConfidence.textContent = "—";
+        if (confidenceBar) confidenceBar.style.width = "0%";
+
+        if (predictionMessage) {
+            predictionMessage.textContent = message;
+        }
+    }
+
+    function formatDiseaseName(name) {
+        return String(name)
+            .replace(/^grapes_/, "")
+            .replace(/^sugarcane_/, "")
+            .replace(/Grape___/g, "")
+            .replace(/Sugarcane___/g, "")
+            .replace(/___/g, " ")
+            .replace(/_/g, " ")
+            .trim();
+    }
+
+        
+        
+    async function predictCropDisease(file) {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await fetch("/api/crop-disease/predict", {
+            method: "POST",
+            credentials: "include",
+            body: formData
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail ||
+                data.message ||
+                `Prediction failed (${response.status}).`
+            );
+        }
+
+        const disease =
+            data.predicted_disease ||
+            data.class_name ||
+            data.disease;
+
+        const confidence = Number(data.confidence);
+
+        if (
+            typeof disease !== "string" ||
+            !disease.trim() ||
+            !Number.isFinite(confidence) ||
+            confidence < 0 ||
+            confidence > 100
+        ) {
+            throw new Error("Invalid prediction response from the API.");
+        }
+
+        const imageData = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error("Could not read the uploaded image."));
+            reader.readAsDataURL(file);
+        });
+
+        const result = {
+            crop: data.crop || "Unknown",
+            predicted_disease: disease,
+            class_name: data.class_name || disease,
+            confidence,
+            imageData
+        };
+
+        sessionStorage.setItem(
+            "cropPredictionResult",
+            JSON.stringify(result)
+        );
+
+        window.location.href = "/disease.html";
+    }
+
+
+
+    if (fileInput) {
+        fileInput.addEventListener("change", async () => {
+            const file = fileInput.files?.[0];
+
+            if (!file) return;
+
+            const allowedTypes = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+                alert("Upload a JPG, PNG, or WebP crop image.");
+                fileInput.value = "";
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                alert("Please upload an image smaller than 10 MB.");
+                fileInput.value = "";
+                return;
+            }
+
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+
+            previewUrl = URL.createObjectURL(file);
+
+            if (scanPreview) scanPreview.src = previewUrl;
+
+            scanResult?.classList.remove("hidden");
+
+            if (predictedDisease) {
+                predictedDisease.textContent = "Analyzing image...";
+            }
+
+            if (predictionConfidence) predictionConfidence.textContent = "—";
+            if (confidenceBar) confidenceBar.style.width = "0%";
+            if (predictionMessage) predictionMessage.textContent = "";
+
+            setScanLoading(true);
+
+                        
+            try {
+                await predictCropDisease(file);
+            } catch (error) {
+                console.error("Crop disease prediction error:", error);
+
+                showScanError(
+                    error.message || "Unable to analyze this image. Please try again."
+                );
+
+                setScanLoading(false);
+            }
+
+        });
+    }
+
+    loadHomepageData();
+</script>
+</html>

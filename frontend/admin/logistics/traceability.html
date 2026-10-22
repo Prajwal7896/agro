@@ -1,0 +1,602 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroVerse AI | Product Traceability</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{font-family:Inter,sans-serif}
+body{background:#f8fafc;color:#0f172a}
+.sidebar-link{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:10px;color:#64748b;font-size:13px;font-weight:500;transition:.2s}
+.sidebar-link:hover{background:#f1f5f9;color:#0f172a}
+.sidebar-link.active{background:#ecfdf5;color:#047857;font-weight:700}
+.sidebar-link svg{width:17px;height:17px}
+.metric-card,.panel{background:white;border:1px solid #e2e8f0;border-radius:16px}
+.metric-card{padding:20px}
+.field{width:100%;border:1px solid #e2e8f0;border-radius:10px;padding:11px 12px;background:white;font-size:13px;outline:none}
+.field:focus{border-color:#10b981;box-shadow:0 0 0 3px #10b98115}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;transition:.2s}
+.btn-primary{background:#059669;color:white}
+.btn-primary:hover{background:#047857}
+.btn-secondary{background:white;border:1px solid #e2e8f0;color:#475569}
+.btn-secondary:hover{background:#f8fafc}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{background:#f8fafc;color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;text-align:left;padding:14px 18px}
+td{padding:15px 18px;border-top:1px solid #f1f5f9;font-size:13px;color:#475569}
+tbody tr:hover{background:#fafdfb}
+.status{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:700}
+.status-good{background:#dcfce7;color:#166534}
+.status-progress{background:#dbeafe;color:#1d4ed8}
+.status-warning{background:#fef3c7;color:#92400e}
+.status-bad{background:#fee2e2;color:#991b1b}
+.status-unknown{background:#f1f5f9;color:#475569}
+.notice{padding:12px 14px;border-radius:10px;font-size:12px}
+.timeline-item{position:relative;padding:0 0 25px 30px}
+.timeline-item:not(:last-child):before{content:"";position:absolute;left:8px;top:19px;bottom:0;width:2px;background:#e2e8f0}
+.timeline-dot{position:absolute;left:0;top:4px;width:17px;height:17px;border-radius:50%;background:#d1fae5;border:4px solid #059669}
+@media(max-width:767px){.sidebar{display:none}.main-content{padding:18px}.metric-card{padding:15px}}
+</style>
+</head>
+<body>
+<div class="min-h-screen flex">
+<aside class="sidebar hidden md:flex w-64 bg-white border-r border-slate-200 flex-col fixed inset-y-0">
+  <div class="px-6 py-6 border-b border-slate-100">
+    <a href="../../index.html" class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="sprout"></i></div>
+      <div><div class="font-extrabold text-slate-900 tracking-tight">AgroVerse AI</div><div class="text-xs text-slate-400 mt-1">ADMIN CONSOLE</div></div>
+    </a>
+  </div>
+  <div class="px-4 pt-6 pb-2 text-[10px] font-bold tracking-widest text-slate-400">WORKSPACE</div>
+  <nav class="px-3 space-y-1">
+    <a href="../dash.html#overview" class="sidebar-link"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+    <a href="../platform/users.html" class="sidebar-link"><i data-lucide="users"></i>Users</a>
+    <a href="../platform/reviews.html" class="sidebar-link"><i data-lucide="message-square"></i>Reviews & Support</a>
+    <a href="../platform/reports.html" class="sidebar-link"><i data-lucide="chart-no-axes-combined"></i>Reports & Analytics</a>
+  </nav>
+  <div class="px-4 pt-7 pb-2 text-[10px] font-bold tracking-widest text-slate-400">COMMERCE</div>
+  <nav class="px-3 space-y-1">
+    <a href="../marketplace/farm.html" class="sidebar-link"><i data-lucide="tractor"></i>Farm Management</a>
+    <a href="../products.html" class="sidebar-link"><i data-lucide="package"></i>Products</a>
+    <a href="../marketplace/inventory.html" class="sidebar-link"><i data-lucide="boxes"></i>Inventory</a>
+    <a href="../orders/orders.html" class="sidebar-link"><i data-lucide="shopping-bag"></i>Orders</a>
+    <a href="../orders/payments.html" class="sidebar-link"><i data-lucide="credit-card"></i>Payments</a>
+    <a href="logistics.html" class="sidebar-link"><i data-lucide="truck"></i>Logistics</a>
+    <a href="traceability.html" class="sidebar-link active"><i data-lucide="route"></i>Traceability</a>
+  </nav>
+  <div class="px-4 pt-7 pb-2 text-[10px] font-bold tracking-widest text-slate-400">INTELLIGENCE</div>
+  <nav class="px-3 space-y-1">
+    <a href="../ai-dashboard.html" class="sidebar-link"><i data-lucide="brain-circuit"></i>AI Intelligence</a>
+    <a href="../profile.html" class="sidebar-link"><i data-lucide="settings"></i>Settings & Profile</a>
+  </nav>
+  <div class="mt-auto p-4 border-t border-slate-100">
+    <a href="../../index.html" class="sidebar-link"><i data-lucide="external-link"></i>View Website</a>
+  </div>
+</aside>
+
+<main class="main-content md:ml-64 flex-1 min-w-0 p-5 md:p-8">
+  <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div>
+      <div class="text-xs text-slate-400 mb-2">Commerce / Traceability</div>
+      <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Product Traceability</h1>
+      <p class="text-sm text-slate-500 mt-2">Inspect the recorded journey of agricultural products from source to destination.</p>
+    </div>
+    <button id="refreshBtn" class="btn btn-secondary"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh Data</button>
+  </header>
+
+  <div id="notice" class="hidden mb-6 notice"></div>
+
+  <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7">
+    <div class="metric-card">
+      <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Traceable Records</span><span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="scan-search" class="w-5 h-5"></i></span></div>
+      <div id="totalRecords" class="text-2xl font-extrabold mt-4">—</div>
+      <div class="text-xs text-slate-400 mt-1">Records returned by API</div>
+    </div>
+    <div class="metric-card">
+      <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Verified Records</span><span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="badge-check" class="w-5 h-5"></i></span></div>
+      <div id="verifiedRecords" class="text-2xl font-extrabold mt-4">—</div>
+      <div class="text-xs text-slate-400 mt-1">Based on explicit verification fields</div>
+    </div>
+    <div class="metric-card">
+      <div class="flex justify-between items-start"><span class="text-sm text-slate-500">In Progress</span><span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="git-branch" class="w-5 h-5"></i></span></div>
+      <div id="inProgress" class="text-2xl font-extrabold mt-4">—</div>
+      <div class="text-xs text-slate-400 mt-1">Based on recorded status values</div>
+    </div>
+    <div class="metric-card">
+      <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Flagged Records</span><span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="shield-alert" class="w-5 h-5"></i></span></div>
+      <div id="flaggedRecords" class="text-2xl font-extrabold mt-4">—</div>
+      <div class="text-xs text-slate-400 mt-1">Based on explicit flag fields</div>
+    </div>
+  </section>
+
+  <section class="panel p-5 md:p-6 mb-7">
+    <div class="flex items-center gap-3 mb-5">
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i data-lucide="search-check"></i></div>
+      <div><h2 class="font-bold text-lg">Trace a Product</h2><p class="text-xs text-slate-400 mt-1">Search by a batch, product, or tracking identifier available in your data.</p></div>
+    </div>
+    <form id="traceForm" class="flex flex-col sm:flex-row gap-3">
+      <input id="traceInput" class="field flex-1" type="search" placeholder="Enter batch ID, product ID, or tracking code" autocomplete="off">
+      <button class="btn btn-primary" type="submit"><i data-lucide="search" class="w-4 h-4"></i>Trace Product</button>
+      <button class="btn btn-secondary" type="button" id="clearTraceBtn">Clear</button>
+    </form>
+    <p id="traceHelp" class="text-xs text-slate-400 mt-3">Search uses records already returned by the configured API.</p>
+  </section>
+
+  <section id="traceResult" class="hidden panel p-5 md:p-6 mb-7">
+    <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-6">
+      <div><p class="text-xs text-slate-400 mb-1">Selected record</p><h2 id="traceTitle" class="text-lg font-extrabold break-all">—</h2></div>
+      <span id="traceStatus" class="status status-unknown">Unknown</span>
+    </div>
+    <div id="traceDetails" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mb-7"></div>
+    <div class="border-t border-slate-100 pt-6">
+      <h3 class="font-bold mb-5">Recorded Journey</h3>
+      <div id="timeline" class="max-w-2xl"></div>
+    </div>
+  </section>
+
+  <section class="panel overflow-hidden">
+    <div class="p-5 md:p-6 border-b border-slate-100">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div><h2 class="font-bold text-lg">Traceability Records</h2><p class="text-xs text-slate-400 mt-1">Review source, batch, verification, and journey details returned by the backend.</p></div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="searchInput" class="field sm:w-64" type="search" placeholder="Search traceability records">
+          <select id="statusFilter" class="field sm:w-48"><option value="">All statuses</option></select>
+          <button id="exportBtn" class="btn btn-secondary"><i data-lucide="download" class="w-4 h-4"></i>Export CSV</button>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="tableHead"><tr><th>Traceability Records</th></tr></thead>
+        <tbody id="recordBody"><tr><td class="py-12 text-center text-slate-400">Waiting for traceability data…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="p-4 md:px-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <span id="recordCount" class="text-xs text-slate-500">—</span>
+      <span id="dataSource" class="text-xs text-slate-400">API data not loaded</span>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+/*
+Configure the real traceability endpoint before this script runs:
+window.AGROVERSE_TRACEABILITY_API = "/your-existing-traceability-endpoint";
+
+Expected: a JSON array of records, or an object containing a records-like array.
+Actual field names are discovered from returned records. No sample records are generated.
+*/
+window.AGROVERSE_TRACEABILITY_API = "/api/admin/traceability";
+const API_URL = window.AGROVERSE_TRACEABILITY_API || "";
+let records = [];
+let filteredRecords = [];
+let statusField = null;
+let verificationField = null;
+let flagField = null;
+let identifierFields = [];
+let timelineField = null;
+let tableFields = [];
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function formatValue(value) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+function showNotice(message, type = "error") {
+  $("notice").textContent = message;
+  $("notice").className = "mb-6 notice " + (type === "success"
+    ? "bg-emerald-50 text-emerald-800 border border-emerald-100"
+    : "bg-rose-50 text-rose-800 border border-rose-100");
+}
+
+function hideNotice() {
+  $("notice").classList.add("hidden");
+}
+
+function getRecords(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (!payload || typeof payload !== "object") return [];
+  for (const key of ["traceability", "batches", "items", "records", "products", "data"]) {
+    if (Array.isArray(payload[key])) return payload[key];
+  }
+  return [];
+}
+
+function findField(data, candidates) {
+  for (const record of data) {
+    if (!record || typeof record !== "object") continue;
+    const key = Object.keys(record).find(k => candidates.includes(k.toLowerCase()));
+    if (key) return key;
+  }
+  return null;
+}
+
+function normalizeStatus(value) {
+  const status = String(value ?? "").trim().toLowerCase().replace(/[_-]+/g, " ");
+  if (["verified", "approved", "authentic", "complete", "completed"].includes(status)) return "verified";
+  if (["in progress", "processing", "in transit", "pending", "growing", "harvesting"].includes(status)) return "progress";
+  if (["flagged", "rejected", "invalid", "failed", "recalled", "disputed"].includes(status)) return "flagged";
+  return "unknown";
+}
+
+function getStatus(record) {
+  return statusField ? normalizeStatus(record[statusField]) : "unknown";
+}
+
+function statusBadge(record) {
+  const status = getStatus(record);
+  const labels = {
+    verified: ["Verified", "status-good"],
+    progress: ["In Progress", "status-progress"],
+    flagged: ["Flagged", "status-bad"],
+    unknown: ["Unknown", "status-unknown"]
+  };
+  const [label, cls] = labels[status];
+  return `<span class="status ${cls}">${label}</span>`;
+}
+
+function isExplicitTrue(value) {
+  return value === true || value === 1 ||
+    ["true", "yes", "verified", "approved", "1"].includes(String(value ?? "").trim().toLowerCase());
+}
+
+function isFlagged(record) {
+  if (flagField) return isExplicitTrue(record[flagField]);
+  return getStatus(record) === "flagged";
+}
+
+function renderMetrics() {
+  $("totalRecords").textContent = records.length.toLocaleString();
+
+  $("verifiedRecords").textContent = verificationField
+    ? records.filter(record => isExplicitTrue(record[verificationField])).length.toLocaleString()
+    : "—";
+
+  $("inProgress").textContent = statusField
+    ? records.filter(record => getStatus(record) === "progress").length.toLocaleString()
+    : "—";
+
+  $("flaggedRecords").textContent = (flagField || statusField)
+    ? records.filter(isFlagged).length.toLocaleString()
+    : "—";
+}
+
+function populateStatusFilter() {
+  const select = $("statusFilter");
+  const previous = select.value;
+  select.innerHTML = '<option value="">All statuses</option>';
+  if (!statusField) return;
+
+  const values = [...new Set(
+    records.map(record => String(record[statusField] ?? "").trim()).filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b));
+
+  values.forEach(value => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    select.appendChild(option);
+  });
+
+  if (values.includes(previous)) select.value = previous;
+}
+
+function getTableFields() {
+  const keys = [...new Set(records.flatMap(record => Object.keys(record)))];
+  const preferred = [
+    "id", "batch_id", "lot_id", "product_id", "product_name",
+    "name", "farm_id", "farm_name", "origin", "source",
+    "status", "verification_status", "verified", "destination",
+    "created_at", "updated_at"
+  ];
+  return [
+    ...preferred.filter(key => keys.some(k => k.toLowerCase() === key)),
+    ...keys.filter(key => !preferred.includes(key.toLowerCase()))
+  ].filter((key, index, arr) => arr.indexOf(key) === index);
+}
+
+function renderTable() {
+  const head = $("tableHead");
+  const body = $("recordBody");
+
+  if (!records.length) {
+    head.innerHTML = "<tr><th>Traceability Records</th></tr>";
+    body.innerHTML = '<tr><td class="py-12 text-center text-slate-400">No traceability records were returned by the API.</td></tr>';
+    $("recordCount").textContent = "0 records";
+    return;
+  }
+
+  tableFields = getTableFields();
+  head.innerHTML = `<tr>${tableFields.map(field =>
+    `<th>${escapeHTML(field.replace(/_/g, " "))}</th>`
+  ).join("")}${statusField ? "<th>Overview</th>" : ""}<th>Details</th></tr>`;
+
+  if (!filteredRecords.length) {
+    body.innerHTML = `<tr><td colspan="${tableFields.length + (statusField ? 2 : 1)}" class="py-12 text-center text-slate-400">No records match your search.</td></tr>`;
+    $("recordCount").textContent = "0 matching records";
+    return;
+  }
+
+  body.innerHTML = filteredRecords.map((record, index) => {
+    const actualIndex = records.indexOf(record);
+    return `<tr>
+      ${tableFields.map(field => {
+        const key = Object.keys(record).find(k => k.toLowerCase() === field.toLowerCase());
+        return `<td>${escapeHTML(formatValue(key ? record[key] : undefined))}</td>`;
+      }).join("")}
+      ${statusField ? `<td>${statusBadge(record)}</td>` : ""}
+      <td><button class="btn btn-secondary" data-trace-index="${actualIndex}" type="button">Inspect</button></td>
+    </tr>`;
+  }).join("");
+
+  $("recordCount").textContent =
+    `${filteredRecords.length.toLocaleString()} of ${records.length.toLocaleString()} records`;
+
+  body.querySelectorAll("[data-trace-index]").forEach(button => {
+    button.addEventListener("click", () => {
+      const record = records[Number(button.dataset.traceIndex)];
+      if (record) displayTrace(record);
+    });
+  });
+}
+
+function applyFilters() {
+  const query = $("searchInput").value.trim().toLowerCase();
+  const status = $("statusFilter").value;
+
+  filteredRecords = records.filter(record => {
+    const matchesSearch = !query || Object.values(record).some(value =>
+      formatValue(value).toLowerCase().includes(query)
+    );
+    const matchesStatus = !status || String(record[statusField] ?? "").trim() === status;
+    return matchesSearch && matchesStatus;
+  });
+
+  renderTable();
+}
+
+function getIdentifier(record) {
+  for (const key of identifierFields) {
+    if (record[key] !== null && record[key] !== undefined && record[key] !== "") {
+      return String(record[key]);
+    }
+  }
+  return "Traceability record";
+}
+
+function displayTrace(record) {
+  $("traceResult").classList.remove("hidden");
+
+  const titleField = findField([record], [
+    "batch_id", "lot_id", "product_id", "tracking_id", "id", "product_name", "name"
+  ]);
+
+  $("traceTitle").textContent = titleField
+    ? formatValue(record[titleField])
+    : getIdentifier(record);
+
+  $("traceStatus").outerHTML = `<span id="traceStatus" class="status ${
+    getStatus(record) === "verified" ? "status-good" :
+    getStatus(record) === "progress" ? "status-progress" :
+    getStatus(record) === "flagged" ? "status-bad" : "status-unknown"
+  }">${escapeHTML(statusField ? formatValue(record[statusField]) : "Status unavailable")}</span>`;
+
+  const detailEntries = Object.entries(record).filter(([key, value]) =>
+    key !== timelineField && value !== null && value !== undefined && typeof value !== "object"
+  );
+
+  $("traceDetails").innerHTML = detailEntries.map(([key, value]) => `
+    <div class="bg-slate-50 rounded-xl p-4 min-w-0">
+      <div class="text-xs text-slate-400 mb-2">${escapeHTML(key.replace(/_/g, " "))}</div>
+      <div class="text-sm font-semibold text-slate-800 break-words">${escapeHTML(formatValue(value))}</div>
+    </div>
+  `).join("");
+
+  renderTimeline(record);
+  $("traceResult").scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+function renderTimeline(record) {
+  const timeline = $("timeline");
+  let events = [];
+
+  if (timelineField && Array.isArray(record[timelineField])) {
+    events = record[timelineField];
+  } else {
+    const eventFields = [
+      "created_at", "harvest_date", "processing_date",
+      "dispatch_date", "shipment_date", "delivery_date", "updated_at"
+    ];
+
+    events = eventFields
+      .filter(field => record[field] !== undefined && record[field] !== null && record[field] !== "")
+      .map(field => ({event: field.replace(/_/g, " "), date: record[field]}));
+  }
+
+  if (!events.length) {
+    timeline.innerHTML = '<p class="text-sm text-slate-400">No journey events are recorded for this item.</p>';
+    return;
+  }
+
+  timeline.innerHTML = events.map(event => {
+    if (event && typeof event === "object") {
+      const titleKey = Object.keys(event).find(k =>
+        ["event", "title", "stage", "status", "action", "name", "description"].includes(k.toLowerCase())
+      );
+      const dateKey = Object.keys(event).find(k =>
+        ["timestamp", "date", "created_at", "time", "event_date"].includes(k.toLowerCase())
+      );
+      const title = titleKey ? event[titleKey] : "Recorded event";
+      const date = dateKey ? event[dateKey] : "";
+      const other = Object.entries(event)
+        .filter(([key]) => key !== titleKey && key !== dateKey)
+        .map(([key, value]) => `${key.replace(/_/g, " ")}: ${formatValue(value)}`)
+        .join(" · ");
+
+      return `<div class="timeline-item">
+        <span class="timeline-dot"></span>
+        <div class="font-semibold text-sm">${escapeHTML(formatValue(title))}</div>
+        ${date ? `<div class="text-xs text-slate-400 mt-1">${escapeHTML(formatValue(date))}</div>` : ""}
+        ${other ? `<div class="text-xs text-slate-500 mt-2 break-words">${escapeHTML(other)}</div>` : ""}
+      </div>`;
+    }
+
+    return `<div class="timeline-item"><span class="timeline-dot"></span><div class="text-sm font-semibold">${escapeHTML(formatValue(event))}</div></div>`;
+  }).join("");
+}
+
+function traceByIdentifier() {
+  const query = $("traceInput").value.trim().toLowerCase();
+  if (!query) {
+    showNotice("Enter an identifier to search.");
+    return;
+  }
+
+  const match = records.find(record =>
+    Object.values(record).some(value => formatValue(value).toLowerCase() === query)
+  ) || records.find(record =>
+    Object.values(record).some(value => formatValue(value).toLowerCase().includes(query))
+  );
+
+  if (!match) {
+    $("traceResult").classList.add("hidden");
+    showNotice("No matching record was found in the data returned by the API.");
+    return;
+  }
+
+  hideNotice();
+  displayTrace(match);
+}
+
+async function loadTraceability() {
+  const button = $("refreshBtn");
+
+  if (!API_URL) {
+    records = [];
+    filteredRecords = [];
+    renderMetrics();
+    renderTable();
+    $("dataSource").textContent = "No API configured";
+    showNotice("Traceability API is not configured. Set window.AGROVERSE_TRACEABILITY_API to your existing FastAPI endpoint. No demo data has been added.");
+    return;
+  }
+
+  button.disabled = true;
+  button.innerHTML = '<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i>Loading';
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "GET",
+      credentials: "include",
+      headers: {"Accept": "application/json"}
+    });
+
+    if (!response.ok) throw new Error(`Traceability API returned HTTP ${response.status}.`);
+
+    const payload = await response.json();
+    records = getRecords(payload).filter(record =>
+      record && typeof record === "object" && !Array.isArray(record)
+    );
+
+    statusField = findField(records, [
+      "traceability_status", "verification_status", "status", "batch_status"
+    ]);
+    verificationField = findField(records, [
+      "verified", "is_verified", "verification_passed"
+    ]);
+    flagField = findField(records, [
+      "is_flagged", "flagged", "has_issue", "is_recalled"
+    ]);
+    timelineField = findField(records, [
+      "timeline", "events", "history", "journey", "trace_events"
+    ]);
+    identifierFields = [
+      "batch_id", "lot_id", "product_id", "tracking_id", "id", "product_name", "name"
+    ].map(candidate => findField(records, [candidate])).filter(Boolean);
+
+    populateStatusFilter();
+    renderMetrics();
+    applyFilters();
+
+    $("dataSource").textContent = "Connected to configured API";
+    hideNotice();
+    $("traceResult").classList.add("hidden");
+  } catch (error) {
+    records = [];
+    filteredRecords = [];
+    renderMetrics();
+    renderTable();
+    $("dataSource").textContent = "Unable to load API data";
+    showNotice(`${error.message || "Unable to load traceability records."} Verify the endpoint, authentication, response structure, and CORS settings.`);
+  } finally {
+    button.disabled = false;
+    button.innerHTML = '<i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh Data';
+    if (window.lucide) lucide.createIcons();
+  }
+}
+
+function exportCSV() {
+  if (!filteredRecords.length) {
+    showNotice("There are no traceability records to export.");
+    return;
+  }
+
+  const fields = [...new Set(filteredRecords.flatMap(record => Object.keys(record)))];
+  const quote = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
+  const rows = [
+    fields.map(quote).join(","),
+    ...filteredRecords.map(record => fields.map(field => {
+      const value = record[field];
+      return quote(typeof value === "object" && value !== null
+        ? JSON.stringify(value)
+        : value);
+    }).join(","))
+  ];
+
+  const blob = new Blob(["\uFEFF" + rows.join("\r\n")], {
+    type: "text/csv;charset=utf-8;"
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "agroverse-traceability.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+$("refreshBtn").addEventListener("click", loadTraceability);
+$("searchInput").addEventListener("input", applyFilters);
+$("statusFilter").addEventListener("change", applyFilters);
+$("exportBtn").addEventListener("click", exportCSV);
+$("traceForm").addEventListener("submit", event => {
+  event.preventDefault();
+  traceByIdentifier();
+});
+$("clearTraceBtn").addEventListener("click", () => {
+  $("traceInput").value = "";
+  $("traceResult").classList.add("hidden");
+  hideNotice();
+});
+
+loadTraceability();
+if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>

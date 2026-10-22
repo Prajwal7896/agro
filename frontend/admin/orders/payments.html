@@ -1,0 +1,449 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgroVerse AI | Payments</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{font-family:Inter,sans-serif}
+body{background:#080d18;color:#e5e7eb}
+.panel{background:#101827;border:1px solid #253247;border-radius:14px}
+.field{background:#0b1220;border:1px solid #334155;color:#e5e7eb;outline:none}
+.field:focus{border-color:#34d399}
+.nav-link{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;color:#9ca3af;transition:.2s}
+.nav-link:hover,.nav-link.active{background:#172638;color:#6ee7b7}
+.metric{background:linear-gradient(145deg,#121e30,#0e1725);border:1px solid #26364b}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{color:#94a3b8;font-weight:500;font-size:12px;text-align:left;white-space:nowrap}
+th,td{padding:14px 16px;border-bottom:1px solid #253247}
+td{font-size:13px;color:#d1d5db;white-space:nowrap}
+tbody tr:hover{background:#152033}
+.muted{color:#94a3b8}
+.status{display:inline-flex;padding:4px 9px;border-radius:999px;font-size:11px;background:#1e293b;color:#cbd5e1}
+.success{background:#064e3b66;color:#6ee7b7}
+.warning{background:#78350f66;color:#fcd34d}
+.danger{background:#7f1d1d66;color:#fca5a5}
+.btn{border:1px solid #334155;border-radius:9px;padding:9px 12px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn:hover{background:#1e293b}
+.btn-primary{background:#047857;border-color:#059669;color:white}
+.btn-primary:hover{background:#059669}
+.sidebar{width:248px}
+@media(max-width:900px){.sidebar{width:100%}.shell{flex-direction:column}.side-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}}
+@media(max-width:500px){.side-nav{grid-template-columns:1fr}.main-content{padding:16px}}
+</style>
+</head>
+<body>
+<div class="shell min-h-screen flex">
+<aside class="sidebar shrink-0 border-r border-slate-800 bg-[#0b1220] p-5">
+<a href="../dash.html" class="flex items-center gap-3 mb-8">
+<div class="h-10 w-10 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center"><i data-lucide="sprout"></i></div>
+<div><div class="font-extrabold tracking-wide text-white">AgroVerse AI</div><div class="text-xs text-slate-500">Administration</div></div>
+</a>
+<div class="text-[10px] uppercase tracking-[.2em] text-slate-500 mb-3">Workspace</div>
+<nav class="side-nav space-y-1">
+<a class="nav-link" href="../dash.html"><i data-lucide="layout-dashboard" size="17"></i>Dashboard</a>
+<a class="nav-link" href="../products.html"><i data-lucide="package" size="17"></i>Products</a>
+<a class="nav-link" href="../marketplace/farm.html"><i data-lucide="tractor" size="17"></i>Farms</a>
+<a class="nav-link" href="../marketplace/inventory.html"><i data-lucide="boxes" size="17"></i>Inventory</a>
+<a class="nav-link" href="orders.html"><i data-lucide="shopping-cart" size="17"></i>Orders</a>
+<a class="nav-link active" href="payments.html"><i data-lucide="credit-card" size="17"></i>Payments</a>
+<a class="nav-link" href="../finance-sustain/finance.html"><i data-lucide="wallet" size="17"></i>Finance</a>
+<a class="nav-link" href="../finance-sustain/carbon.html"><i data-lucide="leaf" size="17"></i>Sustainability</a>
+<a class="nav-link" href="../logistics/logistics.html"><i data-lucide="truck" size="17"></i>Logistics</a>
+<a class="nav-link" href="../platform/reports.html"><i data-lucide="chart-no-axes-combined" size="17"></i>Reports</a>
+<a class="nav-link" href="../platform/reviews.html"><i data-lucide="message-square" size="17"></i>Reviews & Support</a>
+<a class="nav-link" href="../ai-dashboard.html"><i data-lucide="brain-circuit" size="17"></i>AI Intelligence</a>
+</nav>
+<div class="mt-8 border-t border-slate-800 pt-4">
+<a href="../profile.html" class="nav-link"><i data-lucide="user-round" size="17"></i>Profile</a>
+<a href="../../index.html" class="nav-link"><i data-lucide="external-link" size="17"></i>Main Website</a>
+</div>
+</aside>
+
+<main class="main-content flex-1 min-w-0 p-6 lg:p-8">
+<header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+<div>
+<div class="text-xs text-emerald-400 mb-2">ADMINISTRATION / FINANCIAL OPERATIONS</div>
+<h1 class="text-2xl md:text-3xl font-bold text-white">Payment Management</h1>
+<p class="text-sm muted mt-2">Review payment transactions and monitor their status.</p>
+</div>
+<div class="flex flex-wrap gap-2">
+<button id="refreshBtn" class="btn" type="button"><i data-lucide="refresh-cw" size="15"></i>Refresh</button>
+<button id="exportBtn" class="btn btn-primary" type="button"><i data-lucide="download" size="15"></i>Export CSV</button>
+</div>
+</header>
+
+<div id="notice" class="hidden mb-5 rounded-xl border border-amber-800/70 bg-amber-950/30 p-4 text-sm text-amber-200" role="status"></div>
+
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+<article class="metric rounded-xl p-5">
+<div class="flex justify-between items-center mb-4"><span class="text-sm muted">Total Payments</span><i data-lucide="receipt" class="text-sky-400" size="19"></i></div>
+<div id="totalPayments" class="text-2xl font-bold text-white">—</div>
+<p class="text-xs muted mt-2">From backend summary</p>
+</article>
+<article class="metric rounded-xl p-5">
+<div class="flex justify-between items-center mb-4"><span class="text-sm muted">Successful Payments</span><i data-lucide="check-circle-2" class="text-emerald-400" size="19"></i></div>
+<div id="successfulPayments" class="text-2xl font-bold text-white">—</div>
+<p class="text-xs muted mt-2">As reported by backend</p>
+</article>
+<article class="metric rounded-xl p-5">
+<div class="flex justify-between items-center mb-4"><span class="text-sm muted">Pending Payments</span><i data-lucide="clock-3" class="text-amber-400" size="19"></i></div>
+<div id="pendingPayments" class="text-2xl font-bold text-white">—</div>
+<p class="text-xs muted mt-2">As reported by backend</p>
+</article>
+<article class="metric rounded-xl p-5">
+<div class="flex justify-between items-center mb-4"><span class="text-sm muted">Payment Amount</span><i data-lucide="indian-rupee" class="text-violet-400" size="19"></i></div>
+<div id="paymentAmount" class="text-2xl font-bold text-white">—</div>
+<p class="text-xs muted mt-2">As reported by backend</p>
+</article>
+</section>
+
+<section class="panel p-5">
+<div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 mb-5">
+<div>
+<h2 class="font-semibold text-white">Payment Transactions</h2>
+<p class="text-xs muted mt-1">Search and filter records returned by the API.</p>
+</div>
+<div class="flex flex-col sm:flex-row flex-wrap gap-3">
+<div class="relative">
+<i data-lucide="search" size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"></i>
+<input id="searchInput" class="field rounded-lg pl-9 pr-3 py-2 text-sm w-full sm:w-56" placeholder="Search payments..." aria-label="Search payments">
+</div>
+<select id="statusFilter" class="field rounded-lg px-3 py-2 text-sm" aria-label="Filter payment status"><option value="">All statuses</option></select>
+<input id="fromDate" type="date" class="field rounded-lg px-3 py-2 text-sm" aria-label="Start date">
+<input id="toDate" type="date" class="field rounded-lg px-3 py-2 text-sm" aria-label="End date">
+</div>
+</div>
+<div id="tableMessage" class="hidden text-sm muted py-8 text-center"></div>
+<div class="table-wrap"><table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div>
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4">
+<p id="recordCount" class="text-xs muted">No payments loaded</p>
+<button id="clearFiltersBtn" class="btn self-start" type="button">Clear filters</button>
+</div>
+</section>
+
+<section class="panel p-5 mt-6">
+<div class="flex items-center gap-3 mb-3">
+<div class="h-10 w-10 rounded-xl bg-slate-800 flex items-center justify-center text-emerald-300"><i data-lucide="shield-check"></i></div>
+<div><h2 class="font-semibold text-white">Payment data status</h2><p class="text-xs muted">Backend connection and record availability</p></div>
+</div>
+<p id="sourceStatus" class="text-sm muted">Waiting for API configuration.</p>
+</section>
+</main>
+</div>
+
+<script>
+/*
+Configure with your actual existing FastAPI payments endpoint.
+Do not use a guessed route.
+*/
+window.AGROVERSE_PAYMENTS_API = "/api/admin/payments";
+
+const state = { records: [], columns: [], filtered: [], summary: null, loading: false };
+const $ = id => document.getElementById(id);
+
+function showNotice(message) {
+  $("notice").textContent = message;
+  $("notice").classList.remove("hidden");
+}
+function hideNotice() {
+  $("notice").textContent = "";
+  $("notice").classList.add("hidden");
+}
+function isObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function firstValue(object, keys) {
+  if (!isObject(object)) return undefined;
+  for (const key of keys) {
+    if (object[key] !== undefined && object[key] !== null && object[key] !== "") return object[key];
+  }
+  return undefined;
+}
+function getRecords(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (!isObject(payload)) return [];
+  for (const key of ["payments", "transactions", "items", "records", "results", "data"]) {
+    if (Array.isArray(payload[key])) return payload[key];
+  }
+  return [];
+}
+function getSummary(payload) {
+  if (!isObject(payload)) return null;
+  for (const key of ["summary", "metrics", "totals", "statistics"]) {
+    if (isObject(payload[key])) return payload[key];
+  }
+  return null;
+}
+function numberValue(value) {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim()) {
+    const number = Number(value.replace(/[₹$€£,\s]/g, ""));
+    if (Number.isFinite(number)) return number;
+  }
+  return undefined;
+}
+function formatNumber(value) {
+  const number = numberValue(value);
+  return number === undefined ? "—" : new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(number);
+}
+function formatCurrency(value, currency) {
+  const number = numberValue(value);
+  if (number === undefined) return "—";
+  if (typeof currency === "string" && /^[A-Z]{3}$/.test(currency)) {
+    try {
+      return new Intl.NumberFormat(undefined, { style: "currency", currency, maximumFractionDigits: 2 }).format(number);
+    } catch (_) {}
+  }
+  return formatNumber(number);
+}
+function humanize(key) {
+  return String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+}
+function detectColumns(records) {
+  const columns = [];
+  const seen = new Set();
+  records.forEach(record => {
+    if (!isObject(record)) return;
+    Object.keys(record).forEach(key => {
+      if (!seen.has(key) && key !== "__v") {
+        seen.add(key);
+        columns.push(key);
+      }
+    });
+  });
+  return columns;
+}
+function paymentStatus(record) {
+  return firstValue(record, ["status", "payment_status", "paymentStatus", "transaction_status", "state"]);
+}
+function statusClass(value) {
+  const status = String(value ?? "").toLowerCase();
+  if (/paid|success|completed|settled|verified|captured/.test(status)) return "status success";
+  if (/pending|processing|initiated|awaiting|authorized/.test(status)) return "status warning";
+  if (/failed|rejected|cancelled|canceled|refunded|error/.test(status)) return "status danger";
+  return "status";
+}
+function paymentDate(record) {
+  return firstValue(record, ["created_at", "createdAt", "payment_date", "paymentDate", "transaction_date", "date", "timestamp"]);
+}
+function parseDate(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+function matchesDate(record) {
+  const start = $("fromDate").value;
+  const end = $("toDate").value;
+  if (!start && !end) return true;
+  const date = parseDate(paymentDate(record));
+  if (!date) return false;
+  if (start && date < new Date(start + "T00:00:00")) return false;
+  if (end && date > new Date(end + "T23:59:59.999")) return false;
+  return true;
+}
+function matchesSearch(record, query) {
+  if (!query) return true;
+  return Object.values(record).some(value => {
+    if (value === null || value === undefined) return false;
+    return (typeof value === "object" ? JSON.stringify(value) : String(value)).toLowerCase().includes(query);
+  });
+}
+function updateMetrics() {
+  const summary = state.summary || {};
+  const total = firstValue(summary, ["total_payments", "payments_count", "payment_count", "total_transactions"]);
+  const successful = firstValue(summary, ["successful_payments", "completed_payments", "success_count", "paid_count"]);
+  const pending = firstValue(summary, ["pending_payments", "pending_count"]);
+  const amount = firstValue(summary, ["total_payment_amount", "total_amount", "total_paid", "payment_amount"]);
+  const currency = firstValue(summary, ["currency", "currency_code"]);
+
+  $("totalPayments").textContent = total === undefined ? "—" : formatNumber(total);
+  $("successfulPayments").textContent = successful === undefined ? "—" : formatNumber(successful);
+  $("pendingPayments").textContent = pending === undefined ? "—" : formatNumber(pending);
+  $("paymentAmount").textContent = amount === undefined ? "—" : formatCurrency(amount, currency);
+}
+function refreshStatusOptions() {
+  const select = $("statusFilter");
+  const current = select.value;
+  const statuses = [...new Set(state.records.map(paymentStatus).filter(v => v !== undefined).map(String))].sort();
+  select.replaceChildren(new Option("All statuses", ""));
+  statuses.forEach(status => select.add(new Option(status, status)));
+  if (statuses.includes(current)) select.value = current;
+}
+function displayValue(key, value, record) {
+  if (value === null || value === undefined || value === "") return "—";
+
+  if (/status/i.test(key)) {
+    const span = document.createElement("span");
+    span.className = statusClass(value);
+    span.textContent = String(value);
+    return span;
+  }
+
+  if (typeof value === "object") return JSON.stringify(value);
+
+  if (typeof value === "string" && /date|time|timestamp/i.test(key)) {
+    const date = parseDate(value);
+    if (date) return date.toLocaleString();
+  }
+
+  if (/amount|total|price|fee|tax|refund/i.test(key)) {
+    const number = numberValue(value);
+    if (number !== undefined) {
+      return formatCurrency(number, firstValue(record, ["currency", "currency_code"]));
+    }
+  }
+  return String(value);
+}
+function renderTable() {
+  const head = $("tableHead");
+  const body = $("tableBody");
+  head.replaceChildren();
+  body.replaceChildren();
+
+  if (!state.columns.length || !state.filtered.length) {
+    $("tableMessage").textContent = state.records.length
+      ? "No payments match the selected filters."
+      : "No payment records were returned by the API.";
+    $("tableMessage").classList.remove("hidden");
+    $("recordCount").textContent = `Showing ${state.filtered.length} of ${state.records.length} records`;
+    return;
+  }
+
+  $("tableMessage").classList.add("hidden");
+
+  const header = document.createElement("tr");
+  state.columns.forEach(key => {
+    const th = document.createElement("th");
+    th.textContent = humanize(key);
+    header.appendChild(th);
+  });
+  head.appendChild(header);
+
+  state.filtered.forEach(record => {
+    const tr = document.createElement("tr");
+    state.columns.forEach(key => {
+      const td = document.createElement("td");
+      const value = displayValue(key, record[key], record);
+      if (value instanceof Node) td.appendChild(value);
+      else td.textContent = value;
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+
+  $("recordCount").textContent = `Showing ${state.filtered.length} of ${state.records.length} records`;
+}
+function applyFilters() {
+  const query = $("searchInput").value.trim().toLowerCase();
+  const status = $("statusFilter").value;
+  state.filtered = state.records.filter(record =>
+    matchesSearch(record, query) &&
+    matchesDate(record) &&
+    (!status || String(paymentStatus(record) ?? "") === status)
+  );
+  renderTable();
+}
+async function loadPayments() {
+  if (state.loading) return;
+
+  const endpoint = window.AGROVERSE_PAYMENTS_API;
+  if (typeof endpoint !== "string" || !endpoint.trim()) {
+    showNotice("Payments API is not configured. Set window.AGROVERSE_PAYMENTS_API to your existing FastAPI payments endpoint.");
+    $("sourceStatus").textContent = "No endpoint configured. No sample transactions or metrics have been generated.";
+    $("tableMessage").textContent = "Configure the payments endpoint to load real payment records.";
+    $("tableMessage").classList.remove("hidden");
+    return;
+  }
+
+  state.loading = true;
+  hideNotice();
+  $("refreshBtn").disabled = true;
+
+  try {
+    const url = new URL(endpoint, window.location.origin);
+    if ($("fromDate").value) url.searchParams.set("start_date", $("fromDate").value);
+    if ($("toDate").value) url.searchParams.set("end_date", $("toDate").value);
+
+    const response = await fetch(url.toString(), {
+      method: "GET",
+      credentials: "include",
+      headers: { "Accept": "application/json" }
+    });
+
+    if (!response.ok) throw new Error(`Payments API returned HTTP ${response.status}.`);
+
+    const payload = await response.json();
+    state.records = getRecords(payload).filter(isObject);
+    state.summary = getSummary(payload);
+    state.columns = detectColumns(state.records);
+
+    updateMetrics();
+    refreshStatusOptions();
+    applyFilters();
+
+    $("sourceStatus").textContent = `Connected. ${state.records.length} payment record(s) returned by the configured API.`;
+    if (!state.records.length) showNotice("The API returned no payment records. Metrics appear only when supplied by the backend.");
+  } catch (error) {
+    showNotice(error.message || "Unable to load payment data.");
+    $("sourceStatus").textContent = "Unable to load payments. Check the endpoint, authentication, and server logs.";
+    $("tableMessage").textContent = "Unable to load payment records.";
+    $("tableMessage").classList.remove("hidden");
+  } finally {
+    state.loading = false;
+    $("refreshBtn").disabled = false;
+    lucide.createIcons();
+  }
+}
+function exportCSV() {
+  if (!state.filtered.length || !state.columns.length) {
+    showNotice("There are no payment records to export.");
+    return;
+  }
+
+  const escapeCSV = value => {
+    let text = value === null || value === undefined
+      ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
+    if (/^[=+\-@]/.test(text)) text = "'" + text;
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+
+  const rows = [
+    state.columns.map(escapeCSV).join(","),
+    ...state.filtered.map(record => state.columns.map(key => escapeCSV(record[key])).join(","))
+  ];
+  const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "agroverse-payments.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+$("refreshBtn").addEventListener("click", loadPayments);
+$("exportBtn").addEventListener("click", exportCSV);
+$("searchInput").addEventListener("input", applyFilters);
+$("statusFilter").addEventListener("change", applyFilters);
+$("fromDate").addEventListener("change", loadPayments);
+$("toDate").addEventListener("change", loadPayments);
+$("clearFiltersBtn").addEventListener("click", () => {
+  $("searchInput").value = "";
+  $("statusFilter").value = "";
+  $("fromDate").value = "";
+  $("toDate").value = "";
+  applyFilters();
+});
+
+lucide.createIcons();
+loadPayments();
+</script>
+</body>
+</html>

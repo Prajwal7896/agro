@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saved Posts | FarmerSocial</title>
+<style>
+:root {
+    --bg: #07110c;
+    --panel: #101d15;
+    --panel2: #17271d;
+    --green: #64d98b;
+    --green-dark: #173e27;
+    --text: #edf7ef;
+    --muted: #91a497;
+    --border: #263a2d;
+    --danger: #ff7777;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+.topbar {
+    height: 70px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0c1810;
+    border-bottom: 1px solid var(--border);
+}
+.brand {
+    color: var(--green);
+    font-size: 22px;
+    font-weight: 800;
+    text-decoration: none;
+}
+.back {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 14px;
+}
+.back:hover { color: var(--green); }
+.container {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 0 18px;
+}
+.heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+h1 { font-size: 27px; margin: 0 0 8px; }
+.subtitle { color: var(--muted); font-size: 14px; margin: 0; }
+.count {
+    background: var(--green-dark);
+    color: var(--green);
+    padding: 9px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.search {
+    width: 100%;
+    padding: 13px 15px;
+    margin-bottom: 20px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+}
+.search:focus { border-color: var(--green); }
+.post {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+}
+.author-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.avatar {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--panel2);
+    display: grid;
+    place-items: center;
+    color: var(--green);
+    font-weight: bold;
+    flex-shrink: 0;
+}
+.author-info { flex: 1; min-width: 0; }
+.author-name {
+    font-size: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.post-date { font-size: 12px; color: var(--muted); margin-top: 5px; }
+.saved-label { color: var(--green); font-size: 12px; }
+.content {
+    line-height: 1.7;
+    font-size: 14px;
+    margin: 18px 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.post-media {
+    width: 100%;
+    max-height: 440px;
+    object-fit: contain;
+    background: #050906;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+.actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+.btn {
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: var(--panel2);
+    border-radius: 9px;
+    padding: 10px 13px;
+    font-size: 13px;
+}
+.btn:hover { border-color: var(--green); }
+.btn-primary {
+    background: var(--green-dark);
+    color: var(--green);
+    border-color: transparent;
+}
+.btn-remove { color: var(--danger); }
+.status {
+    padding: 35px 18px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    line-height: 1.7;
+}
+.status strong {
+    display: block;
+    color: var(--text);
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+.hidden { display: none !important; }
+@media (max-width: 600px) {
+    .topbar { padding: 0 18px; }
+    .container { margin-top: 25px; }
+    h1 { font-size: 23px; }
+    .post { padding: 15px; }
+    .actions { flex-wrap: wrap; }
+    .actions .btn { flex: 1; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/user/social/home.html">FarmerSocial</a>
+    <a class="back" href="/user/social/home.html">← Back to feed</a>
+</header>
+
+<main class="container">
+    <section class="heading">
+        <div>
+            <h1>Saved Posts</h1>
+            <p class="subtitle">Your collection of useful farming posts.</p>
+        </div>
+        <span class="count" id="savedCount">0 saved</span>
+    </section>
+
+    <input class="search" id="searchInput" type="search" placeholder="Search saved posts...">
+
+    <div id="status" class="status">
+        <strong>Loading saved posts...</strong>
+        Please wait.
+    </div>
+    <section id="postsContainer"></section>
+</main>
+
+<script>
+const API = "/social";
+const postsContainer = document.getElementById("postsContainer");
+const statusBox = document.getElementById("status");
+const savedCount = document.getElementById("savedCount");
+const searchInput = document.getElementById("searchInput");
+
+let savedPosts = [];
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function formatDate(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "" : date.toLocaleString();
+}
+
+function getPostId(item) {
+    return item.post_id ?? item.post?.id ?? item.id;
+}
+
+function getPost(item) {
+    return item.post ?? item;
+}
+
+function getAuthorName(post) {
+    return post.author_name ?? post.author?.full_name ?? post.user?.full_name ?? "Farmer";
+}
+
+function getAuthorImage(post) {
+    return post.author_profile_image ?? post.author?.profile_image ?? post.user?.profile_image ?? "";
+}
+
+function renderPosts() {
+    const query = searchInput.value.trim().toLowerCase();
+
+    const filtered = savedPosts.filter(item => {
+        const post = getPost(item);
+        const searchable = [
+            post.content,
+            getAuthorName(post)
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(query);
+    });
+
+    savedCount.textContent = `${savedPosts.length} saved`;
+
+    if (!filtered.length) {
+        postsContainer.innerHTML = "";
+        statusBox.classList.remove("hidden");
+        statusBox.innerHTML = savedPosts.length
+            ? "<strong>No matching posts</strong>Try another search."
+            : "<strong>No saved posts yet</strong>Save posts from your feed to find them here.";
+        return;
+    }
+
+    statusBox.classList.add("hidden");
+
+    postsContainer.innerHTML = filtered.map(item => {
+        const post = getPost(item);
+        const id = getPostId(item);
+        const author = getAuthorName(post);
+        const image = getAuthorImage(post);
+        const media = post.image_url
+            ? `<img class="post-media" src="${escapeHTML(post.image_url)}" alt="Post image" loading="lazy">`
+            : post.video_url
+                ? `<video class="post-media" src="${escapeHTML(post.video_url)}" controls preload="metadata"></video>`
+                : "";
+
+        return `
+            <article class="post" data-post-id="${escapeHTML(id)}">
+                <div class="author-row">
+                    ${image
+                        ? `<img class="avatar" src="${escapeHTML(image)}" alt="" onerror="this.outerHTML='<div class=&quot;avatar&quot;>F</div>'">`
+                        : `<div class="avatar">${escapeHTML(author.charAt(0).toUpperCase())}</div>`}
+                    <div class="author-info">
+                        <div class="author-name">${escapeHTML(author)}</div>
+                        <div class="post-date">${escapeHTML(formatDate(post.created_at))}</div>
+                    </div>
+                    <span class="saved-label">✓ Saved</span>
+                </div>
+                ${post.content ? `<p class="content">${escapeHTML(post.content)}</p>` : ""}
+                ${media}
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="openPost('${escapeHTML(id)}')">View post</button>
+                    <button class="btn btn-remove" onclick="removeSaved('${escapeHTML(id)}')">Remove saved</button>
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+async function loadSavedPosts() {
+    statusBox.classList.remove("hidden");
+    statusBox.innerHTML = "<strong>Loading saved posts...</strong>Please wait.";
+
+    try {
+        const response = await fetch(`${API}/saved`, {
+            credentials: "include"
+        });
+
+        if (response.status === 401 || response.status === 403) {
+            throw new Error("Please log in to view your saved posts.");
+        }
+
+        if (!response.ok) {
+            throw new Error("Could not load saved posts. Check the saved-post API endpoint.");
+        }
+
+        const data = await response.json();
+        savedPosts = Array.isArray(data) ? data : data.items ?? data.posts ?? data.saved_posts ?? [];
+        renderPosts();
+    } catch (error) {
+        statusBox.classList.remove("hidden");
+        statusBox.innerHTML = `<strong>Unable to load saved posts</strong>${escapeHTML(error.message)}`;
+    }
+}
+
+function openPost(id) {
+    window.location.href = `/user/social/post.html?id=${encodeURIComponent(id)}`;
+}
+
+async function removeSaved(id) {
+    if (!confirm("Remove this post from your saved collection?")) return;
+
+    try {
+        const response = await fetch(`${API}/posts/${encodeURIComponent(id)}/save`, {
+            method: "DELETE",
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not remove this saved post.");
+        }
+
+        savedPosts = savedPosts.filter(item => String(getPostId(item)) !== String(id));
+        renderPosts();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+searchInput.addEventListener("input", renderPosts);
+loadSavedPosts();
+</script>
+</body>
+</html>

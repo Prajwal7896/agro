@@ -1,0 +1,483 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroVerse AI | Farm Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { font-family: Inter, system-ui, sans-serif; }
+        .panel { background: white; border: 1px solid #e5e7eb; border-radius: 14px; }
+        .field { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 12px; outline: none; }
+        .field:focus { border-color: #16a34a; box-shadow: 0 0 0 2px #dcfce7; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 13px; border-radius: 8px; font-size: 14px; font-weight: 600; }
+        .btn-primary { background: #15803d; color: white; }
+        .btn-primary:hover { background: #166534; }
+        .btn-secondary { border: 1px solid #d1d5db; background: white; color: #374151; }
+        .status { display: inline-flex; border-radius: 999px; padding: 4px 9px; font-size: 12px; font-weight: 600; }
+        .status-available { background: #dcfce7; color: #166534; }
+        .status-unavailable { background: #fee2e2; color: #991b1b; }
+        .status-other { background: #f3f4f6; color: #374151; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div class="min-h-screen">
+        <header class="sticky top-0 z-20 border-b border-gray-200 bg-white">
+            <div class="mx-auto flex max-w-screen-2xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+                <div class="flex items-center gap-3">
+                    <div class="rounded-xl bg-green-100 p-2.5 text-green-700"><i data-lucide="sprout"></i></div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight">Farm Management</h1>
+                        <p class="text-sm text-gray-500">AgroVerse AI · Agriculture operations</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a href="/admin/dash.html" class="btn btn-secondary">
+                      <i data-lucide="arrow-left" class="h-4 w-4"></i>
+                      Dashboard
+                  </a>
+                  <button id="refreshBtn" class="btn btn-secondary">
+                      <i data-lucide="refresh-cw" class="h-4 w-4"></i>
+                      Refresh
+                  </button>
+              </div>
+            </div>
+        </header>
+
+        <main class="mx-auto max-w-screen-2xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+            <section class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h2 class="text-2xl font-bold">Farm Overview</h2>
+                    <p class="mt-1 text-sm text-gray-500">Review registered farms, locations, crops, and operational status.</p>
+                </div>
+                <button id="addFarmBtn" class="btn btn-primary"><i data-lucide="plus" class="h-4 w-4"></i>Add Farm</button>
+            </section>
+
+            <div id="notice" class="hidden rounded-lg border px-4 py-3 text-sm" role="status"></div>
+
+            <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <article class="panel p-5">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-medium text-gray-500">Total Farms</p>
+                        <i data-lucide="land-plot" class="h-5 w-5 text-green-700"></i>
+                    </div>
+                    <p id="totalFarms" class="mt-3 text-3xl font-bold">—</p>
+                    <p class="mt-1 text-xs text-gray-500">Registered farm records</p>
+                </article>
+                <article class="panel p-5">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-medium text-gray-500">Active Farms</p>
+                        <i data-lucide="check-circle" class="h-5 w-5 text-green-700"></i>
+                    </div>
+                    <p id="activeFarms" class="mt-3 text-3xl font-bold">—</p>
+                    <p class="mt-1 text-xs text-gray-500">Based on returned farm status</p>
+                </article>
+                <article class="panel p-5">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-medium text-gray-500">Total Area</p>
+                        <i data-lucide="ruler" class="h-5 w-5 text-blue-600"></i>
+                    </div>
+                    <p id="totalArea" class="mt-3 text-3xl font-bold">—</p>
+                    <p class="mt-1 text-xs text-gray-500">From available area fields</p>
+                </article>
+                <article class="panel p-5">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm font-medium text-gray-500">Crop Types</p>
+                        <i data-lucide="wheat" class="h-5 w-5 text-amber-600"></i>
+                    </div>
+                    <p id="cropTypes" class="mt-3 text-3xl font-bold">—</p>
+                    <p class="mt-1 text-xs text-gray-500">Distinct recorded crop names</p>
+                </article>
+            </section>
+
+            <section class="panel p-4 sm:p-5">
+                <div class="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <div>
+                        <h3 class="font-bold">Registered Farms</h3>
+                        <p class="mt-1 text-sm text-gray-500">Search and review farm records returned by the API.</p>
+                    </div>
+                    <div class="flex flex-col gap-2 sm:flex-row">
+                        <div class="relative">
+                            <i data-lucide="search" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400"></i>
+                            <input id="searchInput" class="field min-w-0 pl-9 sm:w-64" type="search" placeholder="Search farms...">
+                        </div>
+                        <select id="statusFilter" class="field sm:w-40">
+                            <option value="">All statuses</option>
+                        </select>
+                        <button id="exportBtn" class="btn btn-secondary"><i data-lucide="download" class="h-4 w-4"></i>Export CSV</button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[850px] text-left text-sm">
+                        <thead class="border-y border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
+                            <tr>
+                                <th class="px-4 py-3">Farm</th>
+                                <th class="px-4 py-3">Farmer</th>
+                                <th class="px-4 py-3">Location</th>
+                                <th class="px-4 py-3">Area</th>
+                                <th class="px-4 py-3">Crop</th>
+                                <th class="px-4 py-3">Status</th>
+                                <th class="px-4 py-3">Created</th>
+                            </tr>
+                        </thead>
+                        <tbody id="farmTableBody" class="divide-y divide-gray-100">
+                            <tr><td colspan="7" class="px-4 py-10 text-center text-gray-500">Loading farm records...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="flex flex-col gap-3 border-t border-gray-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <p id="tableSummary" class="text-sm text-gray-500">Loading records...</p>
+                    <div class="flex items-center gap-2">
+                        <button id="previousBtn" class="btn btn-secondary" disabled>Previous</button>
+                        <span id="pageIndicator" class="text-sm text-gray-600">—</span>
+                        <button id="nextBtn" class="btn btn-secondary" disabled>Next</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="farmFormPanel" class="panel hidden p-5 sm:p-6">
+                <div class="mb-5 flex items-center justify-between">
+                    <div>
+                        <h3 id="formTitle" class="text-lg font-bold">Add Farm</h3>
+                        <p class="mt-1 text-sm text-gray-500">Submit farm information to your backend.</p>
+                    </div>
+                    <button id="closeFormBtn" class="rounded-lg p-2 text-gray-500 hover:bg-gray-100" aria-label="Close form"><i data-lucide="x"></i></button>
+                </div>
+                <form id="farmForm" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div>
+                        <label for="farmName" class="mb-1.5 block text-sm font-medium">Farm name</label>
+                        <input id="farmName" name="name" class="field" required>
+                    </div>
+                    <div>
+                        <label for="farmerId" class="mb-1.5 block text-sm font-medium">Farmer ID</label>
+                        <input id="farmerId" name="farmer_id" class="field" type="number" min="1" required>
+                    </div>
+                    <div>
+                        <label for="farmLocation" class="mb-1.5 block text-sm font-medium">Location</label>
+                        <input id="farmLocation" name="location" class="field">
+                    </div>
+                    <div>
+                        <label for="farmArea" class="mb-1.5 block text-sm font-medium">Area</label>
+                        <input id="farmArea" name="area" class="field" type="number" min="0" step="any">
+                    </div>
+                    <div>
+                        <label for="farmAreaUnit" class="mb-1.5 block text-sm font-medium">Area unit</label>
+                        <input id="farmAreaUnit" name="area_unit" class="field" placeholder="e.g. acres or hectares">
+                    </div>
+                    <div>
+                        <label for="farmCrop" class="mb-1.5 block text-sm font-medium">Crop</label>
+                        <input id="farmCrop" name="crop" class="field">
+                    </div>
+                    <div>
+                        <label for="farmStatus" class="mb-1.5 block text-sm font-medium">Status</label>
+                        <select id="farmStatus" name="status" class="field">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-3">
+                        <button type="submit" class="btn btn-primary"><i data-lucide="save" class="h-4 w-4"></i>Save Farm</button>
+                        <button type="button" id="cancelFormBtn" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+<script>
+const API_BASE = "/admin/farms";
+const PAGE_SIZE = 10;
+const state = { farms: [], filtered: [], page: 1, loading: false };
+
+const $ = id => document.getElementById(id);
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[char]));
+
+function showNotice(message, type = "error") {
+    const notice = $("notice");
+    notice.textContent = message;
+    notice.className = "rounded-lg border px-4 py-3 text-sm " +
+        (type === "success"
+            ? "border-green-200 bg-green-50 text-green-800"
+            : "border-red-200 bg-red-50 text-red-800");
+}
+
+function hideNotice() {
+    $("notice").className = "hidden";
+    $("notice").textContent = "";
+}
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", ...options.headers },
+        ...options
+    });
+
+    if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        throw new Error(body.detail || `Request failed (${response.status})`);
+    }
+
+    if (response.status === 204) return null;
+    return response.json();
+}
+
+function unwrapFarms(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (Array.isArray(payload?.data)) return payload.data;
+    if (Array.isArray(payload?.farms)) return payload.farms;
+    if (Array.isArray(payload?.items)) return payload.items;
+    return [];
+}
+
+function farmName(farm) {
+    return farm.name ?? farm.farm_name ?? farm.farmName ?? "—";
+}
+
+function farmerName(farm) {
+    return farm.farmer_name ?? farm.owner_name ?? farm.farmer?.full_name ?? farm.farmer?.name ?? farm.farmer_id ?? "—";
+}
+
+function farmLocation(farm) {
+    return farm.location ?? farm.address ?? farm.village ?? farm.district ?? farm.state ?? "—";
+}
+
+function farmArea(farm) {
+    const area = farm.area ?? farm.area_acres ?? farm.land_area ?? farm.size;
+    if (area === null || area === undefined || area === "") return "—";
+    const unit = farm.area_unit ?? farm.unit ?? "";
+    return `${area}${unit ? ` ${unit}` : ""}`;
+}
+
+function farmCrop(farm) {
+    const crop = farm.crop ?? farm.crop_name ?? farm.primary_crop ?? farm.crops;
+    if (Array.isArray(crop)) return crop.map(item => typeof item === "object" ? item.name : item).filter(Boolean).join(", ") || "—";
+    if (crop && typeof crop === "object") return crop.name ?? "—";
+    return crop ?? "—";
+}
+
+function farmStatus(farm) {
+    return String(farm.status ?? farm.farm_status ?? "Unknown");
+}
+
+function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString();
+}
+
+function renderStats() {
+    const activeCount = state.farms.filter(farm => ["active", "available", "operational"].includes(farmStatus(farm).toLowerCase())).length;
+    const areas = state.farms.map(farm => Number(farm.area ?? farm.area_acres ?? farm.land_area ?? farm.size)).filter(Number.isFinite);
+    const units = new Set(state.farms.map(farm => farm.area_unit ?? farm.unit).filter(Boolean));
+    const areaTotal = areas.reduce((sum, area) => sum + area, 0);
+    const areaUnit = units.size === 1 ? ` ${[...units][0]}` : units.size > 1 ? " (mixed units)" : "";
+    const crops = new Set(state.farms.flatMap(farm => {
+        const crop = farmCrop(farm);
+        return Array.isArray(crop) ? crop : String(crop === "—" ? "" : crop).split(",").map(item => item.trim());
+    }).filter(Boolean));
+
+    $("totalFarms").textContent = state.farms.length.toLocaleString();
+    $("activeFarms").textContent = activeCount.toLocaleString();
+    $("totalArea").textContent = `${areaTotal.toLocaleString(undefined, { maximumFractionDigits: 2 })}${areaUnit}`;
+    $("cropTypes").textContent = crops.size.toLocaleString();
+}
+
+function populateStatusFilter() {
+    const select = $("statusFilter");
+    const selected = select.value;
+    const statuses = [...new Set(state.farms.map(farmStatus).filter(status => status !== "Unknown"))].sort();
+    select.replaceChildren(new Option("All statuses", ""));
+    statuses.forEach(status => select.add(new Option(status, status)));
+    select.value = statuses.includes(selected) ? selected : "";
+}
+
+function applyFilters() {
+    const query = $("searchInput").value.trim().toLowerCase();
+    const status = $("statusFilter").value.toLowerCase();
+
+    state.filtered = state.farms.filter(farm => {
+        const searchable = [
+            farmName(farm), farmerName(farm), farmLocation(farm),
+            farmCrop(farm), farmStatus(farm), farm.id, farm.farmer_id
+        ].join(" ").toLowerCase();
+
+        return searchable.includes(query) &&
+            (!status || farmStatus(farm).toLowerCase() === status);
+    });
+
+    state.page = 1;
+    renderTable();
+}
+
+function renderTable() {
+    const start = (state.page - 1) * PAGE_SIZE;
+    const rows = state.filtered.slice(start, start + PAGE_SIZE);
+    const totalPages = Math.max(1, Math.ceil(state.filtered.length / PAGE_SIZE));
+    const tbody = $("farmTableBody");
+
+    if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-gray-500">No farm records found.</td></tr>`;
+    } else {
+        tbody.innerHTML = rows.map(farm => {
+            const status = farmStatus(farm);
+            const statusClass = ["active", "available", "operational"].includes(status.toLowerCase())
+                ? "status-available"
+                : ["inactive", "disabled", "unavailable"].includes(status.toLowerCase())
+                    ? "status-unavailable"
+                    : "status-other";
+
+            return `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-4 py-4">
+                        <div class="font-semibold text-gray-900">${escapeHtml(farmName(farm))}</div>
+                        <div class="mt-1 text-xs text-gray-500">ID: ${escapeHtml(farm.id ?? "—")}</div>
+                    </td>
+                    <td class="px-4 py-4">${escapeHtml(farmerName(farm))}</td>
+                    <td class="px-4 py-4">${escapeHtml(farmLocation(farm))}</td>
+                    <td class="px-4 py-4">${escapeHtml(farmArea(farm))}</td>
+                    <td class="px-4 py-4">${escapeHtml(farmCrop(farm))}</td>
+                    <td class="px-4 py-4"><span class="status ${statusClass}">${escapeHtml(status)}</span></td>
+                    <td class="px-4 py-4">${escapeHtml(formatDate(farm.created_at ?? farm.createdAt))}</td>
+                </tr>`;
+        }).join("");
+    }
+
+    $("tableSummary").textContent = state.filtered.length
+        ? `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, state.filtered.length)} of ${state.filtered.length} farms`
+        : "No records to display";
+    $("pageIndicator").textContent = `Page ${state.page} of ${totalPages}`;
+    $("previousBtn").disabled = state.page <= 1;
+    $("nextBtn").disabled = state.page >= totalPages;
+}
+
+async function loadFarms() {
+    if (state.loading) return;
+    state.loading = true;
+    $("refreshBtn").disabled = true;
+    $("farmTableBody").innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-gray-500">Loading farm records...</td></tr>`;
+    hideNotice();
+
+    try {
+        const payload = await apiRequest(API_BASE);
+        state.farms = unwrapFarms(payload);
+        populateStatusFilter();
+        renderStats();
+        applyFilters();
+        if (!state.farms.length) showNotice("The API returned no farm records. Confirm that farms exist in the database.", "success");
+    } catch (error) {
+        state.farms = [];
+        state.filtered = [];
+        renderStats();
+        renderTable();
+        showNotice(`Could not load farms: ${error.message}. Check the farm API route and administrator permissions.`);
+    } finally {
+        state.loading = false;
+        $("refreshBtn").disabled = false;
+    }
+}
+
+function exportCsv() {
+    if (!state.filtered.length) {
+        showNotice("There are no farm records to export.");
+        return;
+    }
+
+    const columns = [
+        ["id", "ID"],
+        ["name", "Farm"],
+        ["farmer", "Farmer"],
+        ["location", "Location"],
+        ["area", "Area"],
+        ["crop", "Crop"],
+        ["status", "Status"],
+        ["created", "Created"]
+    ];
+
+    const valueFor = (farm, key) => ({
+        id: farm.id ?? "",
+        name: farmName(farm),
+        farmer: farmerName(farm),
+        location: farmLocation(farm),
+        area: farmArea(farm),
+        crop: farmCrop(farm),
+        status: farmStatus(farm),
+        created: farm.created_at ?? farm.createdAt ?? ""
+    })[key];
+
+    const escapeCsv = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
+    const csv = [
+        columns.map(([, label]) => escapeCsv(label)).join(","),
+        ...state.filtered.map(farm => columns.map(([key]) => escapeCsv(valueFor(farm, key))).join(","))
+    ].join("\r\n");
+
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "farms.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+}
+
+function openFarmForm() {
+    $("farmForm").reset();
+    $("farmFormPanel").classList.remove("hidden");
+    $("farmFormPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function createFarm(event) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const payload = Object.fromEntries(formData.entries());
+
+    payload.farmer_id = Number(payload.farmer_id);
+    if (payload.area !== "") payload.area = Number(payload.area);
+    else delete payload.area;
+
+    for (const key of ["location", "area_unit", "crop"]) {
+        if (!payload[key]) delete payload[key];
+    }
+
+    try {
+        await apiRequest(API_BASE, {
+            method: "POST",
+            body: JSON.stringify(payload)
+        });
+        $("farmFormPanel").classList.add("hidden");
+        showNotice("Farm created successfully.", "success");
+        await loadFarms();
+    } catch (error) {
+        showNotice(`Could not create farm: ${error.message}. Verify that the backend supports POST ${API_BASE} and accepts these fields.`);
+    }
+}
+
+$("refreshBtn").addEventListener("click", loadFarms);
+$("addFarmBtn").addEventListener("click", openFarmForm);
+$("closeFormBtn").addEventListener("click", () => $("farmFormPanel").classList.add("hidden"));
+$("cancelFormBtn").addEventListener("click", () => $("farmFormPanel").classList.add("hidden"));
+$("searchInput").addEventListener("input", applyFilters);
+$("statusFilter").addEventListener("change", applyFilters);
+$("previousBtn").addEventListener("click", () => {
+    if (state.page > 1) {
+        state.page--;
+        renderTable();
+    }
+});
+$("nextBtn").addEventListener("click", () => {
+    if (state.page < Math.ceil(state.filtered.length / PAGE_SIZE)) {
+        state.page++;
+        renderTable();
+    }
+});
+$("exportBtn").addEventListener("click", exportCsv);
+$("farmForm").addEventListener("submit", createFarm);
+
+if (window.lucide) lucide.createIcons();
+loadFarms();
+</script>
+</body>
+</html>

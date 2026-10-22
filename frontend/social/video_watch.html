@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Watch Video | FarmerSocial</title>
+<style>
+:root {
+    --bg: #07110c;
+    --panel: #101d15;
+    --panel2: #17271d;
+    --green: #64d98b;
+    --green-dark: #173e27;
+    --text: #edf7ef;
+    --muted: #91a497;
+    --border: #263a2d;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; }
+.topbar {
+    height: 70px;
+    padding: 0 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0c1810;
+    border-bottom: 1px solid var(--border);
+}
+.brand {
+    color: var(--green);
+    font-size: 22px;
+    font-weight: 800;
+}
+.back-link { color: var(--muted); font-size: 14px; }
+.back-link:hover { color: var(--green); }
+.layout {
+    max-width: 1400px;
+    margin: 28px auto;
+    padding: 0 22px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 350px;
+    gap: 28px;
+    align-items: start;
+}
+.player {
+    width: 100%;
+    max-height: 70vh;
+    min-height: 250px;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 15px;
+    display: block;
+    object-fit: contain;
+}
+.video-title {
+    font-size: 23px;
+    line-height: 1.4;
+    margin: 19px 0 12px;
+    overflow-wrap: anywhere;
+}
+.video-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+}
+.creator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+.avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--panel2);
+    color: var(--green);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+.avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.creator-name { font-size: 14px; font-weight: 700; }
+.creator-sub { font-size: 12px; color: var(--muted); margin-top: 5px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn {
+    padding: 10px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    font-size: 13px;
+}
+.btn:hover { border-color: var(--green); }
+.btn-primary {
+    background: var(--green-dark);
+    color: var(--green);
+    border-color: var(--green-dark);
+}
+.description-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 17px;
+    margin-top: 18px;
+}
+.description-meta { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+.description {
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.sidebar-title { font-size: 18px; margin: 0 0 17px; }
+.related-card {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+}
+.related-card:hover { border-color: var(--green); }
+.thumbnail {
+    width: 135px;
+    aspect-ratio: 16 / 10;
+    border-radius: 8px;
+    background: var(--panel2);
+    object-fit: cover;
+    flex-shrink: 0;
+}
+.related-info { min-width: 0; }
+.related-title {
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.related-author {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 8px;
+}
+.status {
+    padding: 25px 16px;
+    text-align: center;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    line-height: 1.7;
+}
+.status strong {
+    display: block;
+    color: var(--text);
+    margin-bottom: 7px;
+}
+.comments-section { margin-top: 25px; }
+.comments-title { font-size: 18px; margin: 0 0 16px; }
+.comment-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+.comment-input {
+    min-width: 0;
+    flex: 1;
+    padding: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    color: var(--text);
+}
+.comment-input:focus { border-color: var(--green); }
+.comment {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+.comment-author { font-size: 13px; font-weight: 700; }
+.comment-content {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-top: 7px;
+    overflow-wrap: anywhere;
+}
+.hidden { display: none !important; }
+@media (max-width: 1000px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .sidebar { margin-top: 10px; }
+    .related-card { max-width: 650px; }
+}
+@media (max-width: 600px) {
+    .topbar { padding: 0 16px; }
+    .layout { margin-top: 18px; padding: 0 12px; gap: 22px; }
+    .player { min-height: 210px; border-radius: 10px; }
+    .video-title { font-size: 19px; }
+    .video-meta { align-items: flex-start; }
+    .actions { width: 100%; }
+    .actions .btn { flex: 1; }
+    .thumbnail { width: 115px; }
+    .related-card { padding: 9px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/user/social/home.html">FarmerSocial</a>
+    <a class="back-link" href="/user/social/videos.html">← All videos</a>
+</header>
+
+<main class="layout">
+    <section class="main-content">
+        <div id="videoStatus" class="status">
+            <strong>Loading video...</strong>
+            Please wait.
+        </div>
+
+        <div id="videoContent" class="hidden">
+            <video id="videoPlayer" class="player" controls playsinline preload="metadata"></video>
+
+            <h1 class="video-title" id="videoTitle"></h1>
+
+            <div class="video-meta">
+                <a class="creator" id="creatorLink" href="#">
+                    <div class="avatar" id="creatorAvatar">F</div>
+                    <div>
+                        <div class="creator-name" id="creatorName">Farmer</div>
+                        <div class="creator-sub" id="videoStats"></div>
+                    </div>
+                </a>
+
+                <div class="actions">
+                    <button class="btn btn-primary" id="likeButton" type="button">♡ Like</button>
+                    <button class="btn" id="shareButton" type="button">↗ Share</button>
+                </div>
+            </div>
+
+            <div class="description-box">
+                <div class="description-meta" id="videoDate"></div>
+                <div class="description" id="videoDescription"></div>
+            </div>
+
+            <section class="comments-section">
+                <h2 class="comments-title">Comments</h2>
+                <form class="comment-form" id="commentForm">
+                    <input class="comment-input" id="commentInput" type="text" maxlength="1000" placeholder="Add a comment..." required>
+                    <button class="btn btn-primary" type="submit">Send</button>
+                </form>
+                <div id="commentsStatus" class="status hidden"></div>
+                <div id="commentsList"></div>
+            </section>
+        </div>
+    </section>
+
+    <aside class="sidebar">
+        <h2 class="sidebar-title">More videos</h2>
+        <div id="relatedStatus" class="status">Loading more videos...</div>
+        <div id="relatedVideos"></div>
+    </aside>
+</main>
+
+<script>
+const API = "/social";
+const params = new URLSearchParams(window.location.search);
+const videoId = params.get("id");
+
+const videoStatus = document.getElementById("videoStatus");
+const videoContent = document.getElementById("videoContent");
+const videoPlayer = document.getElementById("videoPlayer");
+const relatedVideos = document.getElementById("relatedVideos");
+const relatedStatus = document.getElementById("relatedStatus");
+const commentsList = document.getElementById("commentsList");
+const commentsStatus = document.getElementById("commentsStatus");
+const likeButton = document.getElementById("likeButton");
+
+let currentVideo = null;
+let isLiked = false;
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function firstValue(...values) {
+    return values.find(value => value !== undefined && value !== null && value !== "");
+}
+
+function getAuthor(video) {
+    return video.author ?? video.user ?? {};
+}
+
+function getAuthorName(video) {
+    const author = getAuthor(video);
+    return firstValue(video.author_name, author.full_name, author.name, "Farmer");
+}
+
+function getAuthorImage(video) {
+    const author = getAuthor(video);
+    return firstValue(video.author_profile_image, author.profile_image, author.avatar_url, "");
+}
+
+function getVideoUrl(video) {
+    return firstValue(video.video_url, video.media_url, video.url, "");
+}
+
+function getVideoTitle(video) {
+    return firstValue(video.title, video.caption, video.name, "Untitled farming video");
+}
+
+function getVideoDescription(video) {
+    return firstValue(video.description, video.content, video.caption, "No description provided.");
+}
+
+function getVideoId(video) {
+    return video.id ?? video.video_id;
+}
+
+function formatDate(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString();
+}
+
+function showError(message) {
+    videoStatus.classList.remove("hidden");
+    videoStatus.innerHTML = `<strong>Unable to load video</strong>${escapeHTML(message)}`;
+    videoContent.classList.add("hidden");
+}
+
+async function loadVideo() {
+    if (!videoId) {
+        showError("No video ID was provided. Open a video from the videos page.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API}/videos/${encodeURIComponent(videoId)}`, {
+            credentials: "include"
+        });
+
+        if (!response.ok) throw new Error("The video could not be found.");
+
+        currentVideo = await response.json();
+        displayVideo(currentVideo);
+        loadComments();
+        loadRelatedVideos();
+    } catch (error) {
+        showError(error.message);
+    }
+}
+
+function displayVideo(video) {
+    const url = getVideoUrl(video);
+
+    if (!url) {
+        showError("This video does not have a video URL.");
+        return;
+    }
+
+    videoPlayer.src = url;
+    document.title = `${getVideoTitle(video)} | FarmerSocial`;
+    document.getElementById("videoTitle").textContent = getVideoTitle(video);
+    document.getElementById("creatorName").textContent = getAuthorName(video);
+    document.getElementById("videoDescription").textContent = getVideoDescription(video);
+    document.getElementById("videoDate").textContent = formatDate(video.created_at);
+
+    const views = firstValue(video.views_count, video.view_count, 0);
+    const likes = firstValue(video.likes_count, video.like_count, 0);
+    document.getElementById("videoStats").textContent = `${views} views · ${likes} likes`;
+
+    const image = getAuthorImage(video);
+    const avatar = document.getElementById("creatorAvatar");
+
+    avatar.innerHTML = image
+        ? `<img src="${escapeHTML(image)}" alt="">`
+        : escapeHTML(getAuthorName(video).charAt(0).toUpperCase());
+
+    const author = getAuthor(video);
+    const authorId = firstValue(video.user_id, author.id);
+
+    document.getElementById("creatorLink").href = authorId
+        ? `/user/social/profile.html?user_id=${encodeURIComponent(authorId)}`
+        : "#";
+
+    isLiked = Boolean(video.is_liked ?? video.liked_by_me ?? false);
+    updateLikeButton();
+
+    videoStatus.classList.add("hidden");
+    videoContent.classList.remove("hidden");
+}
+
+function updateLikeButton() {
+    likeButton.textContent = isLiked ? "♥ Liked" : "♡ Like";
+}
+
+likeButton.addEventListener("click", async () => {
+    if (!currentVideo) return;
+
+    const id = getVideoId(currentVideo);
+    if (!id) return;
+
+    const previousState = isLiked;
+    isLiked = !isLiked;
+    updateLikeButton();
+
+    try {
+        const response = await fetch(`${API}/videos/${encodeURIComponent(id)}/like`, {
+            method: previousState ? "DELETE" : "POST",
+            credentials: "include"
+        });
+
+        if (!response.ok) throw new Error("Video like endpoint is unavailable.");
+
+        const likes = document.getElementById("videoStats");
+        const currentLikes = Number(firstValue(currentVideo.likes_count, currentVideo.like_count, 0));
+        const newLikes = Math.max(0, currentLikes + (isLiked ? 1 : -1));
+        currentVideo.likes_count = newLikes;
+        likes.textContent = `${firstValue(currentVideo.views_count, currentVideo.view_count, 0)} views · ${newLikes} likes`;
+    } catch (error) {
+        isLiked = previousState;
+        updateLikeButton();
+        alert(error.message);
+    }
+});
+
+document.getElementById("shareButton").addEventListener("click", async () => {
+    try {
+        if (navigator.share) {
+            await navigator.share({
+                title: getVideoTitle(currentVideo ?? {}),
+                url: window.location.href
+            });
+        } else if (navigator.clipboard) {
+            await navigator.clipboard.writeText(window.location.href);
+            alert("Video link copied.");
+        } else {
+            prompt("Copy this video link:", window.location.href);
+        }
+    } catch (error) {
+        if (error.name !== "AbortError") alert("Could not share this video.");
+    }
+});
+
+async function loadRelatedVideos() {
+    try {
+        const response = await fetch(`${API}/videos`, {
+            credentials: "include"
+        });
+
+        if (!response.ok) throw new Error("Unable to load related videos.");
+
+        const data = await response.json();
+        const videos = Array.isArray(data) ? data : data.videos ?? data.items ?? [];
+        const related = videos.filter(video => String(getVideoId(video)) !== String(videoId));
+
+        relatedStatus.classList.add("hidden");
+
+        if (!related.length) {
+            relatedStatus.classList.remove("hidden");
+            relatedStatus.innerHTML = "<strong>No more videos</strong>Check back later for new farming videos.";
+            return;
+        }
+
+        relatedVideos.innerHTML = related.map(video => {
+            const id = getVideoId(video);
+            const thumbnail = firstValue(video.thumbnail_url, video.image_url, "");
+            const title = getVideoTitle(video);
+            const author = getAuthorName(video);
+
+            return `
+                <a class="related-card" href="/user/social/video_watch.html?id=${encodeURIComponent(id ?? "")}">
+                    ${thumbnail
+                        ? `<img class="thumbnail" src="${escapeHTML(thumbnail)}" alt="" loading="lazy">`
+                        : `<div class="thumbnail"></div>`}
+                    <div class="related-info">
+                        <div class="related-title">${escapeHTML(title)}</div>
+                        <div class="related-author">${escapeHTML(author)}</div>
+                    </div>
+                </a>
+            `;
+        }).join("");
+    } catch (error) {
+        relatedStatus.classList.remove("hidden");
+        relatedStatus.innerHTML = `<strong>Related videos unavailable</strong>${escapeHTML(error.message)}`;
+    }
+}
+
+async function loadComments() {
+    try {
+        const response = await fetch(`${API}/videos/${encodeURIComponent(videoId)}/comments`, {
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            commentsStatus.classList.remove("hidden");
+            commentsStatus.textContent = "Comments are not available for this video yet.";
+            return;
+        }
+
+        const data = await response.json();
+        const comments = Array.isArray(data) ? data : data.comments ?? data.items ?? [];
+
+        if (!comments.length) {
+            commentsStatus.classList.remove("hidden");
+            commentsStatus.textContent = "No comments yet. Start the conversation.";
+            return;
+        }
+
+        commentsStatus.classList.add("hidden");
+        renderComments(comments);
+    } catch {
+        commentsStatus.classList.remove("hidden");
+        commentsStatus.textContent = "Unable to load comments.";
+    }
+}
+
+function renderComments(comments) {
+    commentsList.innerHTML = comments.map(comment => {
+        const author = comment.author ?? comment.user ?? {};
+        const name = firstValue(comment.author_name, author.full_name, author.name, "Farmer");
+        const content = firstValue(comment.content, comment.text, "");
+
+        return `
+            <article class="comment">
+                <div class="comment-author">${escapeHTML(name)}</div>
+                <div class="comment-content">${escapeHTML(content)}</div>
+            </article>
+        `;
+    }).join("");
+}
+
+document.getElementById("commentForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const input = document.getElementById("commentInput");
+    const content = input.value.trim();
+
+    if (!content || !videoId) return;
+
+    try {
+        const response = await fetch(`${API}/videos/${encodeURIComponent(videoId)}/comments`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ content })
+        });
+
+        if (!response.ok) throw new Error("Commenting is not enabled for videos yet.");
+
+        input.value = "";
+        await loadComments();
+    } catch (error) {
+        alert(error.message);
+    }
+});
+
+loadVideo();
+</script>
+</body>
+</html>

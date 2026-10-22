@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Post | FarmerSocial</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #07110d;
+    --panel: #101d16;
+    --panel2: #14251b;
+    --border: #263b2d;
+    --green: #55d887;
+    --green-dark: #163d27;
+    --text: #f1f8f2;
+    --muted: #9aafa0;
+    --danger: #ff7777;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, sans-serif; }
+button, textarea { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+.navbar {
+    height: 70px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 6%; background: #0b1710; border-bottom: 1px solid var(--border);
+}
+.brand { font-size: 21px; font-weight: 800; color: var(--green); }
+.nav-links { display: flex; gap: 22px; color: var(--muted); font-size: 13px; }
+.nav-links a:hover { color: var(--green); }
+.page { max-width: 780px; margin: 30px auto; padding: 0 18px 50px; }
+.back { display: inline-block; color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+.back:hover { color: var(--green); }
+.notice { display: none; border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 12px; line-height: 1.5; }
+.notice.error { display: block; color: #ffb1b1; background: #351717; }
+.notice.success { display: block; color: var(--green); background: #123321; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+.post-header { padding: 20px; display: flex; align-items: center; gap: 12px; }
+.avatar {
+    width: 45px; height: 45px; border-radius: 50%; object-fit: cover;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--green-dark); color: var(--green); font-weight: 800; flex-shrink: 0;
+}
+.author { font-size: 14px; font-weight: 700; }
+.post-meta { font-size: 11px; color: var(--muted); margin-top: 5px; }
+.visibility { margin-left: auto; font-size: 10px; color: var(--green); background: var(--green-dark); padding: 6px 9px; border-radius: 20px; }
+.post-content { padding: 0 20px 18px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.8; }
+.media { width: 100%; max-height: 600px; object-fit: contain; background: #050a07; display: block; }
+.post-actions { display: flex; gap: 10px; padding: 16px 20px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.action-btn {
+    border: 1px solid var(--border); border-radius: 9px; padding: 9px 13px;
+    color: var(--muted); background: var(--panel2); font-size: 12px; font-weight: 700;
+}
+.action-btn.active { color: var(--green); border-color: var(--green); }
+.action-btn:disabled { opacity: .5; cursor: not-allowed; }
+.stats { display: flex; justify-content: space-between; padding: 13px 20px; color: var(--muted); font-size: 11px; }
+.section { margin-top: 22px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+.section-title { font-size: 16px; margin: 0 0 18px; }
+.comment-form { display: flex; align-items: flex-start; gap: 10px; }
+.comment-input { flex: 1; min-width: 0; }
+textarea {
+    width: 100%; min-height: 75px; resize: vertical; padding: 12px;
+    border: 1px solid var(--border); border-radius: 10px; outline: none;
+    background: #0b1710; color: var(--text); font-size: 12px;
+}
+textarea:focus { border-color: var(--green); }
+.btn { border: 1px solid var(--border); border-radius: 9px; padding: 11px 14px; background: var(--panel2); color: var(--text); font-size: 12px; font-weight: 700; }
+.btn-primary { background: var(--green); color: #07110d; border-color: var(--green); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.comment { display: flex; gap: 11px; padding: 16px 0; border-top: 1px solid var(--border); }
+.comment:first-of-type { border-top: 0; }
+.comment .avatar { width: 36px; height: 36px; font-size: 12px; }
+.comment-body { flex: 1; min-width: 0; }
+.comment-top { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.comment-author { font-size: 12px; font-weight: 700; }
+.comment-date { font-size: 10px; color: var(--muted); }
+.comment-text { margin-top: 7px; font-size: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.empty, .loading { text-align: center; color: var(--muted); padding: 25px 10px; font-size: 12px; line-height: 1.7; }
+@media (max-width: 580px) {
+    .navbar { padding: 0 16px; }
+    .nav-links { gap: 12px; }
+    .nav-links a:nth-child(2), .nav-links a:nth-child(3) { display: none; }
+    .page { padding: 0 12px 35px; margin-top: 20px; }
+    .post-header { padding: 15px; }
+    .post-content { padding: 0 15px 15px; }
+    .post-actions { padding: 13px 15px; }
+    .stats { padding: 12px 15px; }
+    .section { padding: 15px; }
+    .comment-form { flex-direction: column; }
+    .comment-input, .comment-form .btn { width: 100%; }
+}
+</style>
+</head>
+<body>
+<header class="navbar">
+    <a class="brand" href="/user/social/home.html">FarmerSocial</a>
+    <nav class="nav-links">
+        <a href="/user/social/home.html">Feed</a>
+        <a href="/user/social/groups.html">Groups</a>
+        <a href="/user/social/profile.html">Profile</a>
+    </nav>
+</header>
+
+<main class="page">
+    <a class="back" href="/user/social/home.html">← Back to feed</a>
+    <div id="notice" class="notice"></div>
+
+    <div id="loading" class="loading">Loading post...</div>
+
+    <div id="postPage" hidden>
+        <article class="card">
+            <div class="post-header">
+                <div id="authorAvatar" class="avatar">F</div>
+                <div>
+                    <div class="author" id="authorName">Farmer</div>
+                    <div class="post-meta" id="postDate">Recently</div>
+                </div>
+                <span class="visibility" id="visibility">PUBLIC</span>
+            </div>
+
+            <div id="postContent" class="post-content"></div>
+            <img id="postImage" class="media" alt="Post image" hidden>
+            <video id="postVideo" class="media" controls preload="metadata" hidden></video>
+
+            <div class="post-actions">
+                <button id="likeButton" class="action-btn" onclick="toggleLike()">♡ Like</button>
+                <button class="action-btn" onclick="focusComment()">💬 Comment</button>
+                <button id="saveButton" class="action-btn" onclick="toggleSave()">☆ Save</button>
+            </div>
+
+            <div class="stats">
+                <span id="likeCount">0 likes</span>
+                <span id="commentCount">0 comments</span>
+            </div>
+        </article>
+
+        <section class="section">
+            <h2 class="section-title">Add a comment</h2>
+            <form id="commentForm" class="comment-form">
+                <div class="comment-input">
+                    <textarea id="commentInput" maxlength="2000" placeholder="Share your thoughts..." required></textarea>
+                </div>
+                <button id="commentButton" class="btn btn-primary" type="submit">Post comment</button>
+            </form>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title">Comments</h2>
+            <div id="comments"><div class="loading">Loading comments...</div></div>
+        </section>
+    </div>
+</main>
+
+<script>
+const API_BASE = "";
+const params = new URLSearchParams(window.location.search);
+const postId = params.get("id") || params.get("post_id");
+
+let post = null;
+let liked = false;
+let saved = false;
+
+const notice = document.getElementById("notice");
+
+async function api(path, options = {}) {
+    const response = await fetch(API_BASE + path, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+        },
+        credentials: "include"
+    });
+
+    if (response.status === 204) return null;
+
+    const raw = await response.text();
+    let data = {};
+
+    try {
+        data = raw ? JSON.parse(raw) : {};
+    } catch {
+        data = { detail: raw };
+    }
+
+    if (!response.ok) {
+        throw new Error(data.detail || data.message || `Request failed (${response.status})`);
+    }
+
+    return data;
+}
+
+function pick(object, keys, fallback = null) {
+    for (const key of keys) {
+        if (object && object[key] !== undefined && object[key] !== null) return object[key];
+    }
+    return fallback;
+}
+
+function getList(data, keys = ["comments", "items", "results"]) {
+    if (Array.isArray(data)) return data;
+    for (const key of keys) {
+        if (Array.isArray(data?.[key])) return data[key];
+    }
+    return [];
+}
+
+function showNotice(message, type = "error") {
+    notice.textContent = message;
+    notice.className = "notice " + type;
+}
+
+function clearNotice() {
+    notice.textContent = "";
+    notice.className = "notice";
+}
+
+function initials(name) {
+    return String(name || "Farmer").trim().split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase() || "F";
+}
+
+function setAvatar(element, name, imageUrl) {
+    element.textContent = initials(name);
+
+    if (imageUrl) {
+        element.textContent = "";
+        const image = document.createElement("img");
+        image.className = "avatar";
+        image.src = imageUrl;
+        image.alt = name || "Profile";
+        image.onerror = () => {
+            element.replaceChildren(document.createTextNode(initials(name)));
+        };
+        element.appendChild(image);
+    }
+}
+
+function formatDate(value) {
+    if (!value) return "Recently";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "Recently" : date.toLocaleString();
+}
+
+async function loadPost() {
+    if (!postId) {
+        document.getElementById("loading").textContent = "Post ID is missing. Open this page with ?id=POST_ID.";
+        return;
+    }
+
+    try {
+        const data = await api(`/social/posts/${encodeURIComponent(postId)}`);
+        post = data.post || data;
+
+        liked = Boolean(pick(post, ["liked_by_me", "is_liked", "liked"], false));
+        saved = Boolean(pick(post, ["saved_by_me", "is_saved", "saved"], false));
+
+        renderPost();
+        document.getElementById("loading").hidden = true;
+        document.getElementById("postPage").hidden = false;
+
+        await loadComments();
+    } catch (error) {
+        document.getElementById("loading").textContent = "Could not load this post: " + error.message;
+    }
+}
+
+function renderPost() {
+    const author = post.author || post.user || {};
+    const authorName = pick(author, ["full_name", "name", "username"], "Farmer");
+    const avatarUrl = pick(author, ["profile_image", "profile_image_url", "avatar_url"]);
+
+    document.title = "Post by " + authorName + " | FarmerSocial";
+    document.getElementById("authorName").textContent = authorName;
+    setAvatar(document.getElementById("authorAvatar"), authorName, avatarUrl);
+
+    document.getElementById("postDate").textContent = formatDate(pick(post, ["created_at", "timestamp"]));
+    document.getElementById("visibility").textContent = String(pick(post, ["visibility"], "public")).toUpperCase();
+    document.getElementById("postContent").textContent = pick(post, ["content", "text", "caption"], "");
+
+    const imageUrl = pick(post, ["image_url", "image"]);
+    const image = document.getElementById("postImage");
+    image.hidden = !imageUrl;
+    if (imageUrl) image.src = imageUrl;
+
+    const videoUrl = pick(post, ["video_url", "video"]);
+    const video = document.getElementById("postVideo");
+    video.hidden = !videoUrl;
+    if (videoUrl) video.src = videoUrl;
+
+    document.getElementById("likeCount").textContent = Number(pick(post, ["like_count", "likes_count", "likes"], 0)) + " likes";
+    updateActionButtons();
+}
+
+function updateActionButtons() {
+    const likeButton = document.getElementById("likeButton");
+    likeButton.textContent = liked ? "♥ Liked" : "♡ Like";
+    likeButton.classList.toggle("active", liked);
+
+    const saveButton = document.getElementById("saveButton");
+    saveButton.textContent = saved ? "★ Saved" : "☆ Save";
+    saveButton.classList.toggle("active", saved);
+}
+
+async function toggleLike() {
+    clearNotice();
+    const button = document.getElementById("likeButton");
+    button.disabled = true;
+
+    try {
+        if (liked) {
+            await api(`/social/posts/${encodeURIComponent(postId)}/like`, { method: "DELETE" });
+            liked = false;
+        } else {
+            await api(`/social/posts/${encodeURIComponent(postId)}/like`, { method: "POST" });
+            liked = true;
+        }
+
+        const current = Number(pick(post, ["like_count", "likes_count", "likes"], 0));
+        post.like_count = Math.max(0, current + (liked ? 1 : -1));
+        document.getElementById("likeCount").textContent = post.like_count + " likes";
+        updateActionButtons();
+    } catch (error) {
+        showNotice("Could not update like: " + error.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function toggleSave() {
+    clearNotice();
+    const button = document.getElementById("saveButton");
+    button.disabled = true;
+
+    try {
+        if (saved) {
+            await api(`/social/posts/${encodeURIComponent(postId)}/save`, { method: "DELETE" });
+            saved = false;
+        } else {
+            await api(`/social/posts/${encodeURIComponent(postId)}/save`, { method: "POST" });
+            saved = true;
+        }
+
+        updateActionButtons();
+        showNotice(saved ? "Post saved." : "Post removed from saved items.", "success");
+    } catch (error) {
+        showNotice("Could not update saved post: " + error.message);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function focusComment() {
+    document.getElementById("commentInput").focus();
+    document.getElementById("commentInput").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function loadComments() {
+    const container = document.getElementById("comments");
+
+    try {
+        const data = await api(`/social/posts/${encodeURIComponent(postId)}/comments`);
+        const comments = getList(data);
+        document.getElementById("commentCount").textContent = comments.length + " comments";
+        container.replaceChildren();
+
+        if (!comments.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty";
+            empty.textContent = "No comments yet. Start the conversation!";
+            container.appendChild(empty);
+            return;
+        }
+
+        comments.forEach(comment => {
+            const author = comment.author || comment.user || {};
+            const name = pick(author, ["full_name", "name", "username"], "Farmer");
+
+            const row = document.createElement("article");
+            row.className = "comment";
+
+            const avatar = document.createElement("div");
+            avatar.className = "avatar";
+            setAvatar(avatar, name, pick(author, ["profile_image", "profile_image_url", "avatar_url"]));
+
+            const body = document.createElement("div");
+            body.className = "comment-body";
+
+            const top = document.createElement("div");
+            top.className = "comment-top";
+
+            const authorElement = document.createElement("span");
+            authorElement.className = "comment-author";
+            authorElement.textContent = name;
+
+            const date = document.createElement("span");
+            date.className = "comment-date";
+            date.textContent = formatDate(pick(comment, ["created_at", "timestamp"]));
+
+            const content = document.createElement("div");
+            content.className = "comment-text";
+            content.textContent = pick(comment, ["content", "text"], "");
+
+            top.append(authorElement, date);
+            body.append(top, content);
+            row.append(avatar, body);
+            container.appendChild(row);
+        });
+    } catch (error) {
+        container.innerHTML = '<div class="empty">Could not load comments: ' + escapeHTML(error.message) + '</div>';
+    }
+}
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+document.getElementById("commentForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    clearNotice();
+
+    const input = document.getElementById("commentInput");
+    const content = input.value.trim();
+    const button = document.getElementById("commentButton");
+
+    if (!content) {
+        showNotice("Write a comment first.");
+        return;
+    }
+
+    button.disabled = true;
+
+    try {
+        await api(`/social/posts/${encodeURIComponent(postId)}/comments`, {
+            method: "POST",
+            body: JSON.stringify({ content })
+        });
+
+        input.value = "";
+        showNotice("Comment added.", "success");
+        await loadComments();
+    } catch (error) {
+        showNotice("Could not add comment: " + error.message);
+    } finally {
+        button.disabled = false;
+    }
+});
+
+loadPost();
+</script>
+</body>
+</html>

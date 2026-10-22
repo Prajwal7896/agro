@@ -1,0 +1,552 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroVerse AI | Carbon & Sustainability</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{font-family:Inter,sans-serif}
+body{background:#f8fafc;color:#0f172a}
+.sidebar-link{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:10px;color:#64748b;font-size:13px;font-weight:500;transition:.2s}
+.sidebar-link:hover{background:#f1f5f9;color:#0f172a}
+.sidebar-link.active{background:#ecfdf5;color:#047857;font-weight:700}
+.sidebar-link svg{width:17px;height:17px}
+.metric-card,.panel{background:#fff;border:1px solid #e2e8f0;border-radius:16px}
+.metric-card{padding:20px}
+.field{width:100%;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#fff;font-size:13px;outline:none}
+.field:focus{border-color:#10b981;box-shadow:0 0 0 3px #10b98115}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600;transition:.2s}
+.btn-primary{background:#059669;color:white}
+.btn-primary:hover{background:#047857}
+.btn-secondary{background:white;border:1px solid #e2e8f0;color:#475569}
+.btn-secondary:hover{background:#f8fafc}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{background:#f8fafc;color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;text-align:left;padding:14px 18px}
+td{padding:15px 18px;border-top:1px solid #f1f5f9;font-size:13px;color:#475569}
+tbody tr:hover{background:#fafdfb}
+.status{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:700}
+.status-good{background:#dcfce7;color:#166534}
+.status-progress{background:#dbeafe;color:#1d4ed8}
+.status-warning{background:#fef3c7;color:#92400e}
+.status-bad{background:#fee2e2;color:#991b1b}
+.status-unknown{background:#f1f5f9;color:#475569}
+.notice{padding:12px 14px;border-radius:10px;font-size:12px}
+.chart-bars{display:flex;align-items:flex-end;gap:12px;height:190px;padding:16px 6px 0}
+.chart-bar-group{display:flex;flex:1;min-width:0;height:100%;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px}
+.chart-bar{width:min(40px,75%);min-height:2px;background:#10b981;border-radius:6px 6px 0 0}
+.chart-label{font-size:10px;color:#64748b;text-align:center;overflow-wrap:anywhere}
+.empty-chart{height:190px;display:flex;align-items:center;justify-content:center;text-align:center;color:#94a3b8;font-size:13px}
+@media(max-width:767px){.sidebar{display:none}.main-content{padding:18px}.metric-card{padding:15px}}
+</style>
+</head>
+<body>
+<div class="min-h-screen flex">
+<aside class="sidebar hidden md:flex w-64 bg-white border-r border-slate-200 flex-col fixed inset-y-0">
+  <div class="px-6 py-6 border-b border-slate-100">
+    <a href="../../index.html" class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="sprout"></i></div>
+      <div><div class="font-extrabold text-slate-900 tracking-tight">AgroVerse AI</div><div class="text-xs text-slate-400 mt-1">ADMIN CONSOLE</div></div>
+    </a>
+  </div>
+  <div class="px-4 pt-6 pb-2 text-[10px] font-bold tracking-widest text-slate-400">WORKSPACE</div>
+  <nav class="px-3 space-y-1">
+    <a href="../dash.html#overview" class="sidebar-link"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+    <a href="../platform/users.html" class="sidebar-link"><i data-lucide="users"></i>Users</a>
+    <a href="../platform/reviews.html" class="sidebar-link"><i data-lucide="message-square"></i>Reviews & Support</a>
+    <a href="../platform/reports.html" class="sidebar-link"><i data-lucide="chart-no-axes-combined"></i>Reports & Analytics</a>
+  </nav>
+  <div class="px-4 pt-7 pb-2 text-[10px] font-bold tracking-widest text-slate-400">COMMERCE</div>
+  <nav class="px-3 space-y-1">
+    <a href="../marketplace/farm.html" class="sidebar-link"><i data-lucide="tractor"></i>Farm Management</a>
+    <a href="../products.html" class="sidebar-link"><i data-lucide="package"></i>Products</a>
+    <a href="../marketplace/inventory.html" class="sidebar-link"><i data-lucide="boxes"></i>Inventory</a>
+    <a href="../orders/orders.html" class="sidebar-link"><i data-lucide="shopping-bag"></i>Orders</a>
+    <a href="../orders/payments.html" class="sidebar-link"><i data-lucide="credit-card"></i>Payments</a>
+    <a href="../logistics/logistics.html" class="sidebar-link"><i data-lucide="truck"></i>Logistics</a>
+    <a href="../logistics/traceability.html" class="sidebar-link"><i data-lucide="route"></i>Traceability</a>
+  </nav>
+  <div class="px-4 pt-7 pb-2 text-[10px] font-bold tracking-widest text-slate-400">FINANCE & SUSTAINABILITY</div>
+  <nav class="px-3 space-y-1">
+    <a href="carbon.html" class="sidebar-link active"><i data-lucide="leaf"></i>Carbon & Sustainability</a>
+    <a href="finance.html" class="sidebar-link"><i data-lucide="wallet"></i>Finance</a>
+  </nav>
+  <div class="px-4 pt-7 pb-2 text-[10px] font-bold tracking-widest text-slate-400">INTELLIGENCE</div>
+  <nav class="px-3 space-y-1">
+    <a href="../ai-dashboard.html" class="sidebar-link"><i data-lucide="brain-circuit"></i>AI Intelligence</a>
+    <a href="../profile.html" class="sidebar-link"><i data-lucide="settings"></i>Settings & Profile</a>
+  </nav>
+  <div class="mt-auto p-4 border-t border-slate-100">
+    <a href="../../index.html" class="sidebar-link"><i data-lucide="external-link"></i>View Website</a>
+  </div>
+</aside>
+
+<main class="main-content md:ml-64 flex-1 min-w-0 p-5 md:p-8">
+  <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div>
+      <div class="text-xs text-slate-400 mb-2">Finance & Sustainability / Carbon</div>
+      <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">Carbon & Sustainability</h1>
+      <p class="text-sm text-slate-500 mt-2">Monitor recorded emissions, environmental indicators, and sustainability data.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button id="refreshBtn" class="btn btn-secondary"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh</button>
+      <button id="exportBtn" class="btn btn-primary"><i data-lucide="download" class="w-4 h-4"></i>Export CSV</button>
+    </div>
+  </header>
+
+  <div id="notice" class="hidden mb-6 notice"></div>
+
+  <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7">
+    <div class="metric-card">
+      <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Carbon Records</span><span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i data-lucide="leaf" class="w-5 h-5"></i></span></div>
+      <div id="totalRecords" class="text-2xl font-extrabold mt-4">—</div>
+      <div class="text-xs text-slate-400 mt-1">Records returned by API</div>
+    </div>
+    <div class="metric-card">
+      <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Recorded Emissions</span><span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center"><i data-lucide="cloud" class="w-5 h-5"></i></span></div>
+      <div id="totalEmissions" class="text-2xl font-extrabold mt-4">—</div>
+      <div id="emissionsUnit" class="text-xs text-slate-400 mt-1">Unit unavailable</div>
+    </div>
+    <div class="metric-card">
+      <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Recorded Carbon Savings</span><span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><i data-lucide="trending-down" class="w-5 h-5"></i></span></div>
+      <div id="totalSavings" class="text-2xl font-extrabold mt-4">—</div>
+      <div id="savingsUnit" class="text-xs text-slate-400 mt-1">Unit unavailable</div>
+    </div>
+    <div class="metric-card">
+      <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Sustainability Assessments</span><span class="w-9 h-9 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center"><i data-lucide="clipboard-check" class="w-5 h-5"></i></span></div>
+      <div id="assessmentCount" class="text-2xl font-extrabold mt-4">—</div>
+      <div class="text-xs text-slate-400 mt-1">Based on returned assessment records</div>
+    </div>
+  </section>
+
+  <section class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-7">
+    <div class="panel p-5 md:p-6">
+      <div class="mb-4"><h2 class="font-bold text-lg">Emissions Overview</h2><p class="text-xs text-slate-400 mt-1">Recorded emissions grouped by period, when dates and emissions values are available.</p></div>
+      <div id="emissionsChart" class="empty-chart">Waiting for carbon data…</div>
+      <p id="emissionsChartNote" class="text-xs text-slate-400 mt-3"></p>
+    </div>
+    <div class="panel p-5 md:p-6">
+      <div class="mb-4"><h2 class="font-bold text-lg">Environmental Indicators</h2><p class="text-xs text-slate-400 mt-1">Indicators discovered in the connected dataset.</p></div>
+      <div id="indicatorList" class="space-y-4">
+        <p class="text-sm text-slate-400">Waiting for environmental data…</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel overflow-hidden">
+    <div class="p-5 md:p-6 border-b border-slate-100">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div><h2 class="font-bold text-lg">Sustainability Records</h2><p class="text-xs text-slate-400 mt-1">Search and filter recorded emissions and environmental assessments.</p></div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="searchInput" class="field sm:w-64" type="search" placeholder="Search records">
+          <select id="categoryFilter" class="field sm:w-48"><option value="">All categories</option></select>
+          <select id="statusFilter" class="field sm:w-44"><option value="">All statuses</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="tableHead"><tr><th>Sustainability Records</th></tr></thead>
+        <tbody id="recordBody"><tr><td class="py-12 text-center text-slate-400">Waiting for sustainability data…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="p-4 md:px-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <span id="recordCount" class="text-xs text-slate-500">—</span>
+      <span id="dataSource" class="text-xs text-slate-400">API data not loaded</span>
+    </div>
+  </section>
+</main>
+</div>
+
+<script>
+/*
+Configure the actual endpoint from your FastAPI backend before this script runs:
+window.AGROVERSE_CARBON_API = "/your-existing-carbon-endpoint";
+
+The page accepts an array of records or an object containing a records-like array.
+Only numeric fields and measurements returned by the API are used.
+*/
+window.AGROVERSE_CARBON_API = "/api/admin/carbon";
+const API_URL = window.AGROVERSE_CARBON_API || "";
+let records = [];
+let filteredRecords = [];
+let tableFields = [];
+let emissionField = null;
+let savingsField = null;
+let categoryField = null;
+let statusField = null;
+let dateField = null;
+let unitField = null;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function formatValue(value) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "object") return JSON.stringify(value);
+  return String(value);
+}
+
+function showNotice(message, type = "error") {
+  $("notice").textContent = message;
+  $("notice").className = "mb-6 notice " + (type === "success"
+    ? "bg-emerald-50 text-emerald-800 border border-emerald-100"
+    : "bg-rose-50 text-rose-800 border border-rose-100");
+}
+
+function hideNotice() {
+  $("notice").classList.add("hidden");
+}
+
+function getRecords(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (!payload || typeof payload !== "object") return [];
+  for (const key of ["carbon_records", "sustainability", "assessments", "items", "records", "data"]) {
+    if (Array.isArray(payload[key])) return payload[key];
+  }
+  return [];
+}
+
+function findField(data, candidates) {
+  for (const record of data) {
+    if (!record || typeof record !== "object") continue;
+    const key = Object.keys(record).find(k => candidates.includes(k.toLowerCase()));
+    if (key) return key;
+  }
+  return null;
+}
+
+function getNumericValue(record, field) {
+  if (!field || record[field] === null || record[field] === undefined || record[field] === "") return null;
+  const value = Number(record[field]);
+  return Number.isFinite(value) ? value : null;
+}
+
+function sumField(field) {
+  if (!field) return null;
+  const values = records.map(record => getNumericValue(record, field)).filter(value => value !== null);
+  if (!values.length) return null;
+  return values.reduce((sum, value) => sum + value, 0);
+}
+
+function fmtNumber(value) {
+  return value === null ? "—" : value.toLocaleString(undefined, {maximumFractionDigits: 3});
+}
+
+function renderMetrics() {
+  $("totalRecords").textContent = records.length.toLocaleString();
+
+  const emissions = sumField(emissionField);
+  const savings = sumField(savingsField);
+
+  $("totalEmissions").textContent = fmtNumber(emissions);
+  $("totalSavings").textContent = fmtNumber(savings);
+
+  const unit = unitField
+    ? [...new Set(records.map(record => record[unitField]).filter(Boolean).map(String))]
+    : [];
+
+  $("emissionsUnit").textContent = unit.length === 1 ? unit[0] : unit.length > 1 ? "Multiple units; totals not combined" : "Unit unavailable";
+  $("savingsUnit").textContent = unit.length === 1 ? unit[0] : unit.length > 1 ? "Multiple units; totals not combined" : "Unit unavailable";
+
+  const assessmentKeys = ["assessment_id", "assessment_date", "assessment_status", "sustainability_score"];
+  const hasAssessments = records.some(record => Object.keys(record).some(key => assessmentKeys.includes(key.toLowerCase())));
+  $("assessmentCount").textContent = hasAssessments ? records.length.toLocaleString() : "—";
+}
+
+function populateFilter(id, field) {
+  const select = $(id);
+  const previous = select.value;
+  const label = id === "categoryFilter" ? "All categories" : "All statuses";
+  select.innerHTML = `<option value="">${label}</option>`;
+  if (!field) return;
+
+  const values = [...new Set(records.map(record =>
+    String(record[field] ?? "").trim()
+  ).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+  values.forEach(value => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    select.appendChild(option);
+  });
+
+  if (values.includes(previous)) select.value = previous;
+}
+
+function getTableFields() {
+  const keys = [...new Set(records.flatMap(record => Object.keys(record)))];
+  const preferred = [
+    "id", "farm_id", "farm_name", "product_id", "product_name",
+    "category", "activity", "emissions", "carbon_emissions",
+    "co2e", "carbon_savings", "sustainability_score", "status",
+    "assessment_date", "recorded_at", "created_at", "updated_at"
+  ];
+  return [
+    ...preferred.filter(key => keys.some(k => k.toLowerCase() === key)),
+    ...keys.filter(key => !preferred.includes(key.toLowerCase()))
+  ].filter((key, index, arr) => arr.indexOf(key) === index);
+}
+
+function renderTable() {
+  const head = $("tableHead");
+  const body = $("recordBody");
+
+  if (!records.length) {
+    head.innerHTML = "<tr><th>Sustainability Records</th></tr>";
+    body.innerHTML = '<tr><td class="py-12 text-center text-slate-400">No sustainability records were returned by the API.</td></tr>';
+    $("recordCount").textContent = "0 records";
+    return;
+  }
+
+  tableFields = getTableFields();
+  head.innerHTML = `<tr>${tableFields.map(field =>
+    `<th>${escapeHTML(field.replace(/_/g, " "))}</th>`
+  ).join("")}</tr>`;
+
+  if (!filteredRecords.length) {
+    body.innerHTML = '<tr><td colspan="100" class="py-12 text-center text-slate-400">No records match the selected filters.</td></tr>';
+    $("recordCount").textContent = "0 matching records";
+    return;
+  }
+
+  body.innerHTML = filteredRecords.map(record => `<tr>${
+    tableFields.map(field => {
+      const key = Object.keys(record).find(k => k.toLowerCase() === field.toLowerCase());
+      const value = key ? record[key] : undefined;
+      if (key && key.toLowerCase() === statusField?.toLowerCase()) {
+        const text = String(value ?? "").toLowerCase();
+        let cls = "status-unknown";
+        if (["verified", "approved", "complete", "completed", "active"].includes(text)) cls = "status-good";
+        else if (["pending", "in progress", "processing"].includes(text)) cls = "status-progress";
+        else if (["flagged", "rejected", "failed", "overdue"].includes(text)) cls = "status-bad";
+        else if (["review", "review required", "warning"].includes(text)) cls = "status-warning";
+        return `<td><span class="status ${cls}">${escapeHTML(formatValue(value))}</span></td>`;
+      }
+      return `<td>${escapeHTML(formatValue(value))}</td>`;
+    }).join("")
+  }</tr>`).join("");
+
+  $("recordCount").textContent =
+    `${filteredRecords.length.toLocaleString()} of ${records.length.toLocaleString()} records`;
+}
+
+function applyFilters() {
+  const query = $("searchInput").value.trim().toLowerCase();
+  const category = $("categoryFilter").value;
+  const status = $("statusFilter").value;
+
+  filteredRecords = records.filter(record => {
+    const matchesQuery = !query || Object.values(record).some(value =>
+      formatValue(value).toLowerCase().includes(query)
+    );
+    const matchesCategory = !category || String(record[categoryField] ?? "") === category;
+    const matchesStatus = !status || String(record[statusField] ?? "") === status;
+    return matchesQuery && matchesCategory && matchesStatus;
+  });
+
+  renderTable();
+}
+
+function renderEmissionsChart() {
+  const chart = $("emissionsChart");
+  const note = $("emissionsChartNote");
+
+  if (!emissionField || !dateField) {
+    chart.className = "empty-chart";
+    chart.textContent = "A numeric emissions field and date field are required to chart emissions.";
+    note.textContent = "";
+    return;
+  }
+
+  const groups = new Map();
+  records.forEach(record => {
+    const value = getNumericValue(record, emissionField);
+    const rawDate = record[dateField];
+    if (value === null || !rawDate) return;
+
+    const date = new Date(rawDate);
+    if (Number.isNaN(date.getTime())) return;
+
+    const period = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    groups.set(period, (groups.get(period) || 0) + value);
+  });
+
+  const data = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-8);
+  if (!data.length) {
+    chart.className = "empty-chart";
+    chart.textContent = "No usable dated emissions measurements were returned.";
+    note.textContent = "";
+    return;
+  }
+
+  const max = Math.max(...data.map(item => item[1]), 0);
+  chart.className = "chart-bars";
+  chart.innerHTML = data.map(([period, value]) => {
+    const height = max > 0 ? Math.max((value / max) * 100, 2) : 2;
+    return `<div class="chart-bar-group" title="${escapeHTML(period)}: ${escapeHTML(value)}">
+      <div class="text-[10px] text-slate-500">${escapeHTML(value.toLocaleString(undefined, {maximumFractionDigits: 2}))}</div>
+      <div class="chart-bar" style="height:${height}%"></div>
+      <div class="chart-label">${escapeHTML(period)}</div>
+    </div>`;
+  }).join("");
+
+  note.textContent = `Grouped by month using ${emissionField} and ${dateField}. This chart represents recorded values, not independently verified emissions.`;
+}
+
+function renderIndicators() {
+  const container = $("indicatorList");
+  const candidates = [
+    "water_usage", "water_saved", "energy_usage", "renewable_energy",
+    "fertilizer_usage", "pesticide_usage", "soil_health", "organic_matter",
+    "waste_recycled", "biodiversity_score", "sustainability_score"
+  ];
+
+  const available = [...new Set(records.flatMap(record =>
+    Object.keys(record).filter(key => candidates.includes(key.toLowerCase()))
+  ))];
+
+  if (!available.length) {
+    container.innerHTML = '<p class="text-sm text-slate-400">No recognized environmental indicator fields were returned by the API.</p>';
+    return;
+  }
+
+  container.innerHTML = available.map(field => {
+    const values = records.map(record => getNumericValue(record, field)).filter(value => value !== null);
+    const result = values.length
+      ? (values.reduce((sum, value) => sum + value, 0) / values.length)
+      : null;
+
+    return `<div class="flex items-center justify-between gap-4 border-b border-slate-100 pb-3 last:border-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 shrink-0 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i data-lucide="leaf" class="w-4 h-4"></i></div>
+        <div class="min-w-0"><div class="text-sm font-semibold text-slate-700">${escapeHTML(field.replace(/_/g, " "))}</div><div class="text-xs text-slate-400">Average of available numeric values</div></div>
+      </div>
+      <div class="font-bold text-sm text-slate-800">${result === null ? "—" : escapeHTML(result.toLocaleString(undefined, {maximumFractionDigits: 3}))}</div>
+    </div>`;
+  }).join("");
+
+  if (window.lucide) lucide.createIcons();
+}
+
+async function loadCarbonData() {
+  const button = $("refreshBtn");
+
+  if (!API_URL) {
+    records = [];
+    filteredRecords = [];
+    renderMetrics();
+    renderTable();
+    renderEmissionsChart();
+    renderIndicators();
+    $("dataSource").textContent = "No API configured";
+    showNotice("Carbon API is not configured. Set window.AGROVERSE_CARBON_API to your existing FastAPI endpoint. No demo emissions or sustainability scores have been added.");
+    return;
+  }
+
+  button.disabled = true;
+  button.innerHTML = '<i data-lucide="loader-circle" class="w-4 h-4 animate-spin"></i>Loading';
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "GET",
+      credentials: "include",
+      headers: {"Accept": "application/json"}
+    });
+
+    if (!response.ok) throw new Error(`Carbon API returned HTTP ${response.status}.`);
+
+    const payload = await response.json();
+    records = getRecords(payload).filter(record =>
+      record && typeof record === "object" && !Array.isArray(record)
+    );
+
+    emissionField = findField(records, [
+      "emissions", "carbon_emissions", "co2e", "co2_equivalent",
+      "emissions_kg", "carbon_footprint", "total_emissions"
+    ]);
+    savingsField = findField(records, [
+      "carbon_savings", "emissions_saved", "co2e_saved",
+      "carbon_reduction", "avoided_emissions"
+    ]);
+    categoryField = findField(records, ["category", "activity_type", "record_type", "assessment_type"]);
+    statusField = findField(records, ["status", "assessment_status", "verification_status"]);
+    dateField = findField(records, ["recorded_at", "assessment_date", "created_at", "date", "timestamp"]);
+    unitField = findField(records, ["unit", "emissions_unit", "measurement_unit"]);
+
+    populateFilter("categoryFilter", categoryField);
+    populateFilter("statusFilter", statusField);
+    renderMetrics();
+    applyFilters();
+    renderEmissionsChart();
+    renderIndicators();
+
+    $("dataSource").textContent = "Connected to configured API";
+    hideNotice();
+  } catch (error) {
+    records = [];
+    filteredRecords = [];
+    renderMetrics();
+    renderTable();
+    renderEmissionsChart();
+    renderIndicators();
+    $("dataSource").textContent = "Unable to load API data";
+    showNotice(`${error.message || "Unable to load carbon data."} Verify the endpoint, authentication, response format, and CORS configuration.`);
+  } finally {
+    button.disabled = false;
+    button.innerHTML = '<i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh';
+    if (window.lucide) lucide.createIcons();
+  }
+}
+
+function exportCSV() {
+  if (!filteredRecords.length) {
+    showNotice("There are no sustainability records to export.");
+    return;
+  }
+
+  const fields = [...new Set(filteredRecords.flatMap(record => Object.keys(record)))];
+  const quote = value => `"${String(value ?? "").replace(/"/g, '""')}"`;
+  const rows = [
+    fields.map(quote).join(","),
+    ...filteredRecords.map(record => fields.map(field => {
+      const value = record[field];
+      return quote(typeof value === "object" && value !== null ? JSON.stringify(value) : value);
+    }).join(","))
+  ];
+
+  const blob = new Blob(["\uFEFF" + rows.join("\r\n")], {
+    type: "text/csv;charset=utf-8;"
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "agroverse-carbon-sustainability.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+$("refreshBtn").addEventListener("click", loadCarbonData);
+$("searchInput").addEventListener("input", applyFilters);
+$("categoryFilter").addEventListener("change", applyFilters);
+$("statusFilter").addEventListener("change", applyFilters);
+$("exportBtn").addEventListener("click", exportCSV);
+
+loadCarbonData();
+if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>

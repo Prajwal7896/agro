@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Account & Management Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Navigation Bar -->
+    <header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo / Title -->
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchView('dashboard')">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-brand-500 flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-seedling text-lg"></i>
+                </div>
+                <div>
+                    <span class="text-lg font-bold tracking-tight bg-gradient-to-r from-brand-600 to-emerald-500 bg-clip-text text-transparent">AgriPortal</span>
+                    <span class="block text-xs text-gray-400 font-medium">User Hub & Account Center</span>
+                </div>
+            </div>
+
+            <!-- Right Nav: Notifications & User Dropdown -->
+            <!-- Right Nav: Back to Home, Theme & User Dropdown -->
+            <div class="flex items-center space-x-4 relative">
+
+                <!-- Back to Home Button -->
+                <a href="/index.html"
+                class="flex items-center gap-2 px-4 py-2 rounded-xl
+                        bg-brand-600 hover:bg-brand-700 text-white
+                        text-sm font-semibold shadow-sm transition">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span class="hidden sm:inline">Back to Home</span>
+                </a>
+                <!-- Theme Toggle Button -->
+                <button onclick="toggleTheme()" class="p-2 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition" title="Toggle Theme">
+                    <i id="theme-icon" class="fa-solid fa-moon text-lg"></i>
+                </button>
+
+                <!-- User Dropdown Trigger -->
+                <div class="relative">
+                    <button onclick="toggleUserDropdown()" class="flex items-center space-x-3 p-1.5 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition focus:outline-none border border-transparent hover:border-gray-200 dark:hover:border-gray-600">
+                        <img id="nav-avatar" src="https://placehold.co/150x150/16a34a/ffffff?text=JD" alt="Avatar" class="w-9 h-9 rounded-full object-cover ring-2 ring-brand-500/30">
+                        <div class="hidden sm:block text-left">
+                            <div id="nav-username" class="text-sm font-semibold leading-none">John Doe</div>
+                            <span id="nav-userrole" class="text-[10px] text-brand-600 dark:text-brand-400 font-medium uppercase tracking-wider bg-brand-50 dark:bg-brand-900/40 px-1.5 py-0.5 rounded">Farmer</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-xs text-gray-400 ml-1"></i>
+                    </button>
+
+                    <!-- User Dropdown Menu -->
+                    <div id="user-dropdown-menu" class="hidden absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700 py-2 z-50 transform origin-top-right transition-all animate-in fade-in zoom-in-95">
+                        <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-700">
+                            <p class="text-xs text-gray-400">Signed in as</p>
+                            <p id="dropdown-email" class="text-sm font-medium text-gray-900 dark:text-white truncate">john.doe@example.com</p>
+                        </div>
+                        <div class="py-1">
+                            <button onclick="switchView('profile'); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center space-x-3 transition">
+                                <i class="fa-regular fa-user w-5 text-gray-400"></i>
+                                <span>View Profile</span>
+                            </button>
+                            <button onclick="switchView('orders'); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center space-x-3 transition">
+                                <i class="fa-solid fa-box-open w-5 text-gray-400"></i>
+                                <span>My Orders</span>
+                            </button>
+                            <button onclick="switchView('settings'); toggleUserDropdown();" class="w-full text-left px-4 py-2.5 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/50 flex items-center space-x-3 transition">
+                                <i class="fa-solid fa-gear w-5 text-gray-400"></i>
+                                <span>Settings</span>
+                            </button>
+                        </div>
+                        <div class="border-t border-gray-100 dark:border-gray-700 pt-1">
+                            <button onclick="triggerLogout()" class="w-full text-left px-4 py-2.5 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 flex items-center space-x-3 transition font-medium">
+                                <i class="fa-solid fa-right-from-bracket w-5"></i>
+                                <span>Logout</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Body -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- ================= 1. DASHBOARD VIEW ================= -->
+        <div id="view-dashboard" class="space-y-6">
+            <div class="bg-gradient-to-r from-brand-600 to-emerald-500 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center">
+                <div class="relative z-10 space-y-2 max-w-xl">
+                    <span class="bg-white/20 backdrop-blur-md text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">Welcome Back</span>
+                    <h1 id="dash-welcome-name" class="text-2xl sm:text-4xl font-bold">Hello, John Doe!</h1>
+                    <p class="text-emerald-50 text-sm sm:text-base">Manage your verified profile credentials, track active harvest or produce orders, and customize your secure account settings.</p>
+                </div>
+                <div class="mt-6 md:mt-0 relative z-10 flex space-x-3">
+                    <button onclick="switchView('profile')" class="bg-white text-brand-700 hover:bg-emerald-50 font-semibold px-5 py-2.5 rounded-xl shadow transition text-sm">
+                        <i class="fa-regular fa-user mr-2"></i> Edit Profile
+                    </button>
+                    
+                    <button onclick="window.location.href='/user/cart.html'"
+                        class="bg-white text-brand-700 hover:bg-emerald-50 font-semibold px-5 py-2.5 rounded-xl shadow transition text-sm">
+                        <i class="fa-solid fa-cart-shopping mr-2"></i> View Cart
+                    </button>
+
+                    <button onclick="switchView('orders')"
+                        class="bg-brand-700/40 hover:bg-brand-700/60 text-white border border-white/30 font-semibold px-5 py-2.5 rounded-xl backdrop-blur-md transition text-sm">
+                        <i class="fa-solid fa-box-open mr-2"></i> View Orders
+                    </button>
+
+                </div>
+                <!-- Decorative background elements -->
+                <div class="absolute right-0 bottom-0 transform translate-x-10 translate-y-10 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+            </div>
+
+            <!-- Quick Stats Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-box"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Total Orders</p>
+                        <h3 id="stat-total-orders" class="text-xl font-bold mt-0.5">0</h3>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Active Deliveries</p>
+                        <h3 id="stat-active-deliveries" class="text-xl font-bold mt-0.5">
+                            0 Pending
+                        </h3>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Account Status</p>
+                        <h3 class="text-xl font-bold mt-0.5 text-emerald-600">Active</h3>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-id-badge"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-500 dark:text-gray-400 font-medium">Verification</p>
+                        <h3 class="text-xl font-bold mt-0.5 text-emerald-600">Fully Verified</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Orders Snippet on Dashboard -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 space-y-4">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-bold">Recent Orders Summary</h3>
+                    <button onclick="switchView('orders')" class="text-xs text-brand-600 dark:text-brand-400 font-semibold hover:underline">View All Orders →</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-100 dark:border-gray-700 text-xs text-gray-400 font-semibold uppercase">
+                                <th class="py-3 px-4">Order ID</th>
+                                <th class="py-3 px-4">Items / Description</th>
+                                <th class="py-3 px-4">Date</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dash-recent-orders-table" class="divide-y divide-gray-100 dark:divide-gray-700 text-sm">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 2. PROFILE VIEW ================= -->
+        <div id="view-profile" class="hidden space-y-6 max-w-4xl mx-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold">User Profile & Identity</h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">View and update your personal identity credentials and verification badges.</p>
+                </div>
+                <div id="profile-action-btn-container">
+                    <button onclick="toggleProfileEdit(true)" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-xl text-sm font-semibold shadow transition flex items-center space-x-2">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Edit Profile</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden">
+                <!-- Profile Header Card -->
+                <div class="bg-gradient-to-r from-brand-600/10 to-emerald-500/10 dark:from-brand-900/20 dark:to-emerald-900/20 p-8 border-b border-gray-100 dark:border-gray-700 flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-6">
+                    <div class="relative group">
+                        <img id="profile-img-preview" src="https://placehold.co/150x150/16a34a/ffffff?text=JD" alt="Avatar" class="w-28 h-28 rounded-full object-cover ring-4 ring-white dark:ring-gray-700 shadow-md">
+                        <div id="avatar-upload-overlay" class="hidden absolute inset-0 bg-black/40 rounded-full flex items-center justify-center cursor-pointer text-white opacity-0 group-hover:opacity-100 transition" onclick="document.getElementById('avatar-file-input').click()">
+                            <i class="fa-solid fa-camera text-xl"></i>
+                        </div>
+                        <input
+                        type="file"
+                        id="avatar-file-input"
+                        class="hidden"
+                        accept="image/*"
+                        onchange="uploadProfileImage(event)">
+                    </div>
+                    <div class="text-center sm:text-left space-y-1">
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                            <h3 id="profile-header-name" class="text-xl font-bold">John Doe</h3>
+                            <span id="profile-badge-role" class="bg-brand-100 text-brand-800 dark:bg-brand-900/60 dark:text-brand-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">Farmer</span>
+                        </div>
+                        <p id="profile-header-email" class="text-sm text-gray-500 dark:text-gray-400">john.doe@example.com</p>
+                        <p class="text-xs text-gray-400 pt-1"><i class="fa-regular fa-calendar mr-1"></i> Joined On: <span id="profile-joined-date">15 Jan 2024</span> &bull; Last Updated: <span id="profile-last-updated">20 Jul 2026</span></p>
+                    </div>
+                </div>
+
+                <!-- Profile Form Details -->
+                <form id="profile-form" onsubmit="saveProfileChanges(event)" class="p-8 space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Full Name -->
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Full Name</label>
+                            <input type="text" id="input-fullname" value="John Doe" disabled class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-75 transition">
+                        </div>
+
+                        <!-- Email Address -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center">
+                                <label class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Email Address</label>
+                                <span id="email-verify-status-badge" class="text-xs font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded flex items-center space-x-1">
+                                    <i class="fa-solid fa-circle-check text-[10px]"></i> <span>Verified</span>
+                                </span>
+                            </div>
+                            <input type="email" id="input-email" value="john.doe@example.com" disabled class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-75 transition">
+                        </div>
+
+                        <!-- Mobile Number -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center">
+                                <label class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Mobile Number</label>
+                                <span id="phone-verify-status-badge" class="text-xs font-medium text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded flex items-center space-x-1">
+                                    <i class="fa-solid fa-circle-check text-[10px]"></i> <span>Verified</span>
+                                </span>
+                            </div>
+                            <input type="text" id="input-phone" value="+91 98765 43210" disabled class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:opacity-75 transition">
+                        </div>
+
+                        <!-- User Role (Read-only) -->
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">User Role (System Assigned)</label>
+                            <input type="text" id="input-role" value="Farmer" disabled class="w-full bg-gray-100 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-3 text-sm text-gray-500 dark:text-gray-400 cursor-not-allowed">
+                        </div>
+
+                        <!-- Account Status -->
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Account Status</label>
+                            <div class="flex items-center space-x-2 pt-2">
+                                <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span class="text-sm font-semibold text-emerald-600">Active</span>
+                            </div>
+                        </div>
+
+                        <!-- Verification Actions / Status info -->
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Quick Verification Actions</label>
+                            <div class="flex space-x-3 pt-2">
+                                <button type="button" onclick="triggerOtpAction('Email')" class="text-xs bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 font-medium px-3 py-1.5 rounded-lg transition">Resend Email Link</button>
+                                <button type="button" onclick="triggerOtpAction('Phone')" class="text-xs bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 font-medium px-3 py-1.5 rounded-lg transition">Verify Phone OTP</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden Save & Cancel footer during edit mode -->
+                    <div id="profile-edit-actions" class="hidden pt-6 border-t border-gray-100 dark:border-gray-700 flex justify-end space-x-3">
+                        <button type="button" onclick="toggleProfileEdit(false)" class="px-5 py-2.5 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition">Cancel</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow transition">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ================= 3. SETTINGS VIEW ================= -->
+        <div id="view-settings" class="hidden space-y-6 max-w-4xl mx-auto">
+            <div>
+                <h2 class="text-2xl font-bold">Account Settings & Preferences</h2>
+                <p class="text-sm text-gray-500 dark:text-gray-400">Configure security credentials, notifications, language, and theme options.</p>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Security Card: Password, Email, Phone changes -->
+                <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 sm:p-8 space-y-6">
+                    <h3 class="text-lg font-bold flex items-center space-x-2">
+                        <i class="fa-solid fa-lock text-brand-600"></i>
+                        <span>Security & Credentials</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Change Password Trigger -->
+                        <div class="p-5 rounded-2xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 flex flex-col justify-between space-y-4">
+                            <div>
+                                <h4 class="font-semibold text-sm">Change Password</h4>
+                                <p class="text-xs text-gray-400 mt-1">Update your password regularly for optimal security.</p>
+                            </div>
+                            <button onclick="openModal('modal-password')" class="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 text-xs font-semibold py-2 rounded-xl transition">Update Password</button>
+                        </div>
+
+                        <!-- Change Email Trigger -->
+                        <div class="p-5 rounded-2xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 flex flex-col justify-between space-y-4">
+                            <div>
+                                <h4 class="font-semibold text-sm">Change Email</h4>
+                                <p class="text-xs text-gray-400 mt-1">Switch your primary login email address securely.</p>
+                            </div>
+                            <button onclick="openModal('modal-email')" class="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 text-xs font-semibold py-2 rounded-xl transition">Change Email</button>
+                        </div>
+
+                        <!-- Change Mobile Trigger -->
+                        <div class="p-5 rounded-2xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 flex flex-col justify-between space-y-4">
+                            <div>
+                                <h4 class="font-semibold text-sm">Change Mobile</h4>
+                                <p class="text-xs text-gray-400 mt-1">Update phone number with SMS OTP validation.</p>
+                            </div>
+                            <button onclick="openModal('modal-phone')" class="w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 text-xs font-semibold py-2 rounded-xl transition">Change Mobile</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preferences Card: Theme, Language, Notifications -->
+                <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm p-6 sm:p-8 space-y-6">
+                    <h3 class="text-lg font-bold flex items-center space-x-2">
+                        <i class="fa-solid fa-sliders text-brand-600"></i>
+                        <span>Preferences & Localization</span>
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
+                        <!-- Theme Toggle Selector -->
+                        <div class="space-y-2">
+                            <label class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Interface Theme</label>
+                            <div class="flex items-center space-x-3">
+                                <button onclick="setTheme('light')" id="theme-btn-light" class="flex-1 py-2.5 px-4 rounded-xl border text-xs font-semibold flex items-center justify-center space-x-2 transition">
+                                    <i class="fa-solid fa-sun"></i> <span>Light Mode</span>
+                                </button>
+                                <button onclick="setTheme('dark')" id="theme-btn-dark" class="flex-1 py-2.5 px-4 rounded-xl border text-xs font-semibold flex items-center justify-center space-x-2 transition">
+                                    <i class="fa-solid fa-moon"></i> <span>Dark Mode</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Language Selection -->
+                        <div class="space-y-2">
+                            <label class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Language Selection</label>
+                            <select id="language-selector" onchange="showToast('Language updated successfully!')" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                                <option value="en">English (Default)</option>
+                                <option value="hi">Hindi (हिंदी)</option>
+                                <option value="mr">Marathi (मराठी)</option>
+                                <option value="gu">Gujarati (ગુજરાતી)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Notification Preferences Toggle Matrix -->
+                    <div class="pt-4 border-t border-gray-100 dark:border-gray-700 space-y-4">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Notification Preferences Matrix</label>
+                        <div class="space-y-3">
+                            <label class="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-900/40 cursor-pointer">
+                                <div>
+                                    <span class="text-sm font-medium">Email Notifications</span>
+                                    <p class="text-xs text-gray-400">Receive order updates and promotional alerts via email.</p>
+                                </div>
+                                <input type="checkbox" checked class="w-5 h-5 accent-brand-600 rounded cursor-pointer">
+                            </label>
+                            <label class="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-900/40 cursor-pointer">
+                                <div>
+                                    <span class="text-sm font-medium">SMS Notifications</span>
+                                    <p class="text-xs text-gray-400">Receive real-time dispatched shipping status SMS alerts.</p>
+                                </div>
+                                <input type="checkbox" checked class="w-5 h-5 accent-brand-600 rounded cursor-pointer">
+                            </label>
+                            <label class="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-900/40 cursor-pointer">
+                                <div>
+                                    <span class="text-sm font-medium">Push Notifications</span>
+                                    <p class="text-xs text-gray-400">Instant in-app real-time alerts on your connected devices.</p>
+                                </div>
+                                <input type="checkbox" checked class="w-5 h-5 accent-brand-600 rounded cursor-pointer">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= 4. ORDERS VIEW ================= -->
+        <div id="view-orders" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold">Order History & Tracking</h2>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Transparent real-time state indicators for all your active and historical transactions.</p>
+                </div>
+                <div class="flex space-x-2">
+                    <button onclick="filterOrders('all')" id="filter-btn-all" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white transition">All Orders</button>
+                    <button onclick="filterOrders('Active')" id="filter-btn-Active" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 transition">Active</button>
+                    <button onclick="filterOrders('Delivered')" id="filter-btn-Delivered" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 transition">Delivered</button>
+                </div>
+            </div>
+
+            <!-- Orders Table Container -->
+            <div class="bg-white dark:bg-gray-800 rounded-3xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden p-6">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-100 dark:border-gray-700 text-xs text-gray-400 font-semibold uppercase">
+                                <th class="py-3 px-4">Order ID</th>
+                                <th class="py-3 px-4">Produce / Items</th>
+                                <th class="py-3 px-4">Total Amount</th>
+                                <th class="py-3 px-4">Date</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="full-orders-table" class="divide-y divide-gray-100 dark:divide-gray-700 text-sm">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals for Settings Security -->
+    <!-- Password Modal -->
+    <div id="modal-password" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-6 shadow-2xl animate-in fade-in zoom-in-95">
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-bold">Change Password</h3>
+                <button onclick="closeModal('modal-password')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handleSecuritySubmit(event, 'Password successfully updated!')" class="space-y-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold uppercase text-gray-500">Current Password</label>
+                    <input type="password" required placeholder="••••••••" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold uppercase text-gray-500">New Password</label>
+                    <input type="password" required placeholder="••••••••" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold uppercase text-gray-500">Confirm New Password</label>
+                    <input type="password" required placeholder="••••••••" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm">
+                </div>
+                <div class="pt-4 flex justify-end space-x-3">
+                    <button type="button" onclick="closeModal('modal-password')" class="px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 text-white shadow">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Email Modal -->
+    <div id="modal-email" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-6 shadow-2xl">
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-bold">Change Email Address</h3>
+                <button onclick="closeModal('modal-email')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handleSecuritySubmit(event, 'Verification token sent to new email address!')" class="space-y-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold uppercase text-gray-500">New Email Address</label>
+                    <input type="email" required placeholder="newemail@example.com" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm">
+                </div>
+                <div class="pt-4 flex justify-end space-x-3">
+                    <button type="button" onclick="closeModal('modal-email')" class="px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 text-white shadow">Send Verification Token</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Phone Modal -->
+    <div id="modal-phone" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-6 shadow-2xl">
+            <div class="flex justify-between items-center">
+                <h3 class="text-lg font-bold">Change Mobile Number</h3>
+                <button onclick="closeModal('modal-phone')" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form onsubmit="handleSecuritySubmit(event, 'SMS OTP dispatched to new mobile number!')" class="space-y-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold uppercase text-gray-500">New Mobile Number</label>
+                    <input type="text" required placeholder="+91 99999 88888" class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-4 py-2.5 text-sm">
+                </div>
+                <div class="pt-4 flex justify-end space-x-3">
+                    <button type="button" onclick="closeModal('modal-phone')" class="px-4 py-2 rounded-xl text-sm font-semibold border border-gray-200 dark:border-gray-700">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 text-white shadow">Send OTP</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Message Box / Toast Notification -->
+    <div id="toast-notification" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-gray-900 text-white dark:bg-white dark:text-gray-900 px-5 py-3 rounded-2xl shadow-xl flex items-center space-x-3 text-sm font-medium">
+        <i class="fa-solid fa-circle-check text-brand-500 text-lg"></i>
+        <span id="toast-message">Action completed successfully!</span>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    
+    <script>
+        let currentUser = {
+            fullName: "",
+            email: "",
+            phone: "",
+            role: "",
+            emailVerified: false,
+            phoneVerified: false,
+            joinedDate: "—",
+            lastUpdated: "—",
+            profile_image: null
+        };
+
+        let ordersData = [];
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        function getOrderStatus(order) {
+            return String(order.order_status || "placed")
+                .toLowerCase()
+                .replace(/^.*\./, "");
+        }
+
+        function getOrderItems(order) {
+            return (order.items || []).map(item =>
+                `${escapeHTML(item.product_name || "Product")} (${escapeHTML(item.quantity)})`
+            ).join(", ") || "No items found";
+        }
+
+        function getOrderDate(value) {
+            if (!value) return "—";
+
+            const date = new Date(value);
+
+            return Number.isNaN(date.getTime())
+                ? "—"
+                : date.toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric"
+                });
+        }
+
+        function getStatusBadge(status) {
+            const normalized = String(status || "placed")
+                .toLowerCase()
+                .replace(/^.*\./, "");
+
+            const labels = {
+                placed: "Placed",
+                confirmed: "Confirmed",
+                shipped: "Dispatched",
+                delivered: "Delivered",
+                cancelled: "Cancelled"
+            };
+
+            const colors = {
+                placed: "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300",
+                confirmed: "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300",
+                shipped: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300",
+                delivered: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
+                cancelled: "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300"
+            };
+
+            return `<span class="px-2.5 py-1 rounded-full text-xs font-semibold ${colors[normalized] || colors.placed}">${labels[normalized] || escapeHTML(normalized)}</span>`;
+        }
+
+        async function loadOrders(filterStatus = "all") {
+            const fullTable = document.getElementById("full-orders-table");
+            const dashTable = document.getElementById("dash-recent-orders-table");
+
+            fullTable.innerHTML =
+                '<tr><td colspan="6" class="p-6 text-center">Loading your orders...</td></tr>';
+
+            try {
+                const response = await fetch("/orders/my", {
+                    credentials: "include"
+                });
+
+                if (response.status === 401) {
+                    ordersData = [];
+                    renderOrdersTables(filterStatus);
+
+                    fullTable.innerHTML =
+                        '<tr><td colspan="6" class="p-6 text-center">Please log in to view your orders.</td></tr>';
+
+                    dashTable.innerHTML =
+                        '<tr><td colspan="5" class="p-4 text-center">Please log in to view your orders.</td></tr>';
+
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(`Orders API returned ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (!Array.isArray(data)) {
+                    throw new Error("Orders API did not return a list.");
+                }
+
+                ordersData = data;
+                renderOrdersTables(filterStatus);
+
+            } catch (error) {
+                console.error("Failed to load orders:", error);
+
+                fullTable.innerHTML =
+                    '<tr><td colspan="6" class="p-6 text-center text-red-500">Unable to load orders. Check the API and server logs.</td></tr>';
+
+                dashTable.innerHTML =
+                    '<tr><td colspan="5" class="p-4 text-center text-red-500">Unable to load recent orders.</td></tr>';
+            }
+        }
+
+        function renderOrdersTables(filterStatus = "all") {
+            const dashTable = document.getElementById("dash-recent-orders-table");
+            const fullTable = document.getElementById("full-orders-table");
+
+            const filteredOrders = ordersData.filter(order => {
+                const status = getOrderStatus(order);
+
+                if (filterStatus === "Active") {
+                    return ["placed", "confirmed", "shipped"].includes(status);
+                }
+
+                if (filterStatus === "Delivered") {
+                    return status === "delivered";
+                }
+
+                return true;
+            });
+
+            const recentOrders = ordersData.slice(0, 3);
+
+            dashTable.innerHTML = recentOrders.length
+                ? recentOrders.map(order => `
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                        <td class="py-3 px-4 font-semibold text-brand-600">
+                            ${escapeHTML(order.order_number || order.id)}
+                        </td>
+                        <td class="py-3 px-4">${getOrderItems(order)}</td>
+                        <td class="py-3 px-4 text-gray-500">
+                            ${getOrderDate(order.ordered_at)}
+                        </td>
+                        <td class="py-3 px-4">
+                            ${getStatusBadge(getOrderStatus(order))}
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="trackOrder(${Number(order.id)})"
+                                class="text-xs bg-brand-600 text-white px-3 py-1.5 rounded-lg">
+                                Track
+                            </button>
+                        </td>
+                    </tr>
+                `).join("")
+                : '<tr><td colspan="5" class="p-4 text-center text-gray-500">No recent orders found.</td></tr>';
+
+            fullTable.innerHTML = filteredOrders.length
+                ? filteredOrders.map(order => `
+                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50">
+                        <td class="py-3.5 px-4 font-semibold text-brand-600">
+                            ${escapeHTML(order.order_number || order.id)}
+                        </td>
+                        <td class="py-3.5 px-4 font-medium">${getOrderItems(order)}</td>
+                        <td class="py-3.5 px-4 font-semibold">
+                            ₹${Number(order.total_amount || 0).toFixed(2)}
+                        </td>
+                        <td class="py-3.5 px-4 text-gray-500">
+                            ${getOrderDate(order.ordered_at)}
+                        </td>
+                        <td class="py-3.5 px-4">
+                            ${getStatusBadge(getOrderStatus(order))}
+                        </td>
+                        <td class="py-3.5 px-4 text-right">
+                            <button onclick="trackOrder(${Number(order.id)})"
+                                class="text-xs bg-brand-600 text-white hover:bg-brand-700 px-3 py-1.5 rounded-lg">
+                                Track Order
+                            </button>
+                        </td>
+                    </tr>
+                `).join("")
+                : '<tr><td colspan="6" class="p-6 text-center text-gray-500">No orders found.</td></tr>';
+
+            document.getElementById("stat-total-orders").innerText = ordersData.length;
+
+            const activeCount = ordersData.filter(order =>
+                ["placed", "confirmed", "shipped"].includes(getOrderStatus(order))
+            ).length;
+
+            const activeStat = document.getElementById("stat-active-deliveries");
+
+            if (activeStat) {
+                activeStat.innerText = `${activeCount} Pending`;
+            }
+        }
+
+        function filterOrders(status) {
+            ["all", "Active", "Delivered"].forEach(value => {
+                const button = document.getElementById(`filter-btn-${value}`);
+
+                if (button) {
+                    button.className = value === status
+                        ? "px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white transition"
+                        : "px-4 py-2 rounded-xl text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 transition";
+                }
+            });
+
+            renderOrdersTables(status);
+        }
+
+        async function trackOrder(orderId) {
+            try {
+                const response = await fetch(`/orders/${orderId}/track`, {
+                    credentials: "include"
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showToast(data.detail || "Unable to track this order.");
+                    return;
+                }
+
+                const status = String(data.status || "placed")
+                    .toLowerCase()
+                    .replace(/^.*\./, "");
+
+                const labels = {
+                    placed: "Placed",
+                    confirmed: "Confirmed",
+                    shipped: "Dispatched",
+                    delivered: "Delivered",
+                    cancelled: "Cancelled"
+                };
+
+                showToast(`Order ${data.order_number}: ${labels[status] || status}`);
+
+            } catch (error) {
+                console.error("Tracking failed:", error);
+                showToast("Unable to connect to the server.");
+            }
+        }
+
+        function switchView(viewName) {
+            const views = ["dashboard", "profile", "settings", "orders"];
+
+            views.forEach(view => {
+                const element = document.getElementById(`view-${view}`);
+
+                if (element) {
+                    element.classList.toggle("hidden", view !== viewName);
+                }
+            });
+
+            if (viewName === "orders") {
+                loadOrders();
+            }
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function toggleUserDropdown() {
+            document.getElementById("user-dropdown-menu").classList.toggle("hidden");
+        }
+
+        window.addEventListener("click", function (event) {
+            const dropdown = document.getElementById("user-dropdown-menu");
+            const trigger = dropdown?.previousElementSibling;
+
+            if (
+                dropdown &&
+                !dropdown.classList.contains("hidden") &&
+                !dropdown.contains(event.target) &&
+                !trigger?.contains(event.target)
+            ) {
+                dropdown.classList.add("hidden");
+            }
+        });
+
+        async function loadProfile() {
+            try {
+                const response = await fetch("/auth/profile", {
+                    credentials: "include"
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Profile API returned ${response.status}`);
+                }
+
+                const user = await response.json();
+
+                currentUser = {
+                    fullName: user.full_name || "",
+                    email: user.email || "",
+                    phone: user.phone || "",
+                    role: user.role || "",
+                    profile_image: user.profile_image || null,
+                    joinedDate: user.created_at
+                        ? getOrderDate(user.created_at)
+                        : "—",
+                    lastUpdated: user.updated_at
+                        ? getOrderDate(user.updated_at)
+                        : "—",
+                    emailVerified: Boolean(user.email_verified),
+                    phoneVerified: Boolean(user.phone_verified)
+                };
+
+                renderUserData();
+
+            } catch (error) {
+                console.error("Failed to load profile:", error);
+                showToast("Unable to load profile information.");
+            }
+        }
+
+        function renderUserData() {
+            document.getElementById("nav-username").innerText = currentUser.fullName;
+            document.getElementById("nav-userrole").innerText = currentUser.role;
+            document.getElementById("dropdown-email").innerText = currentUser.email;
+            document.getElementById("dash-welcome-name").innerText =
+                `Hello, ${currentUser.fullName}!`;
+
+            document.getElementById("profile-header-name").innerText = currentUser.fullName;
+            document.getElementById("profile-header-email").innerText = currentUser.email;
+            document.getElementById("profile-badge-role").innerText = currentUser.role;
+            document.getElementById("profile-joined-date").innerText = currentUser.joinedDate;
+            document.getElementById("profile-last-updated").innerText = currentUser.lastUpdated;
+
+            document.getElementById("input-fullname").value = currentUser.fullName;
+            document.getElementById("input-email").value = currentUser.email;
+            document.getElementById("input-phone").value = currentUser.phone;
+            document.getElementById("input-role").value =
+                currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+
+            document.getElementById("email-verify-status-badge").innerHTML =
+                currentUser.emailVerified
+                    ? '<i class="fa-solid fa-circle-check"></i><span>Verified</span>'
+                    : '<i class="fa-solid fa-circle-xmark"></i><span>Not Verified</span>';
+
+            document.getElementById("phone-verify-status-badge").innerHTML =
+                currentUser.phoneVerified
+                    ? '<i class="fa-solid fa-circle-check"></i><span>Verified</span>'
+                    : '<i class="fa-solid fa-circle-xmark"></i><span>Not Verified</span>';
+
+            const defaultImage = "https://placehold.co/150x150/16a34a/ffffff?text=User";
+            const image = currentUser.profile_image || defaultImage;
+
+            const navAvatar = document.getElementById("nav-avatar");
+            const profilePreview = document.getElementById("profile-img-preview");
+
+            navAvatar.onerror = () => {
+                navAvatar.onerror = null;
+                navAvatar.src = defaultImage;
+            };
+
+            profilePreview.onerror = () => {
+                profilePreview.onerror = null;
+                profilePreview.src = defaultImage;
+            };
+
+            navAvatar.src = image;
+            profilePreview.src = image;
+        }
+
+        function toggleProfileEdit(isEditing) {
+            ["input-fullname", "input-email", "input-phone"].forEach(id => {
+                const element = document.getElementById(id);
+
+                if (isEditing) {
+                    element.removeAttribute("disabled");
+                    element.classList.remove("bg-gray-50", "dark:bg-gray-900");
+                    element.classList.add("bg-white", "dark:bg-gray-800", "ring-2", "ring-brand-500/20");
+                } else {
+                    element.setAttribute("disabled", "true");
+                    element.classList.add("bg-gray-50", "dark:bg-gray-900");
+                    element.classList.remove("bg-white", "dark:bg-gray-800", "ring-2", "ring-brand-500/20");
+                }
+            });
+
+            document.getElementById("profile-edit-actions").classList.toggle("hidden", !isEditing);
+            document.getElementById("avatar-upload-overlay").classList.toggle("hidden", !isEditing);
+            document.getElementById("profile-action-btn-container").classList.toggle("hidden", isEditing);
+
+            if (!isEditing) {
+                renderUserData();
+            }
+        }
+
+        async function uploadProfileImage(event) {
+            const file = event.target.files[0];
+
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            try {
+                const response = await fetch("/auth/profile/upload-image", {
+                    method: "POST",
+                    body: formData,
+                    credentials: "include"
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showToast(data.detail || "Image upload failed.");
+                    return;
+                }
+
+                currentUser.profile_image = data.profile_image;
+                renderUserData();
+                showToast("Profile image updated successfully.");
+
+            } catch (error) {
+                console.error("Image upload failed:", error);
+                showToast("Unable to upload profile image.");
+            }
+        }
+
+        async function saveProfileChanges(event) {
+            event.preventDefault();
+
+            try {
+                const response = await fetch("/auth/profile", {
+                    method: "PUT",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        full_name: document.getElementById("input-fullname").value,
+                        phone: document.getElementById("input-phone").value
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    showToast(result.detail || "Unable to update profile.");
+                    return;
+                }
+
+                const updatedUser = result.user || result;
+
+                currentUser.fullName = updatedUser.full_name || currentUser.fullName;
+                currentUser.phone = updatedUser.phone || currentUser.phone;
+
+                toggleProfileEdit(false);
+                renderUserData();
+                showToast(result.message || "Profile updated successfully.");
+
+            } catch (error) {
+                console.error("Profile update failed:", error);
+                showToast("Unable to connect to the server.");
+            }
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove("hidden");
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add("hidden");
+        }
+
+        function handleSecuritySubmit(event, message) {
+            event.preventDefault();
+            event.target.closest(".fixed").classList.add("hidden");
+            showToast(message);
+        }
+
+        function triggerOtpAction(type) {
+            showToast(`Verification action requested for ${type}.`);
+        }
+
+        async function triggerLogout() {
+            try {
+                await fetch("/auth/logout", {
+                    method: "POST",
+                    credentials: "include"
+                });
+            } catch (error) {
+                console.error("Logout request failed:", error);
+            }
+
+            window.location.href = "/login.html";
+        }
+
+        function initThemePreference() {
+            const savedTheme = localStorage.getItem("theme") || "light";
+            setTheme(savedTheme);
+        }
+
+        function setTheme(theme) {
+            const html = document.documentElement;
+            const themeIcon = document.getElementById("theme-icon");
+            const btnLight = document.getElementById("theme-btn-light");
+            const btnDark = document.getElementById("theme-btn-dark");
+
+            if (theme === "dark") {
+                html.classList.add("dark");
+                localStorage.setItem("theme", "dark");
+
+                if (themeIcon) themeIcon.className = "fa-solid fa-sun text-lg";
+
+                if (btnDark) {
+                    btnDark.className = "flex-1 py-2.5 px-4 rounded-xl border border-brand-500 bg-brand-900/40 text-brand-300 text-xs font-semibold flex items-center justify-center space-x-2 transition";
+                }
+
+                if (btnLight) {
+                    btnLight.className = "flex-1 py-2.5 px-4 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 text-xs font-semibold flex items-center justify-center space-x-2 transition";
+                }
+            } else {
+                html.classList.remove("dark");
+                localStorage.setItem("theme", "light");
+
+                if (themeIcon) themeIcon.className = "fa-solid fa-moon text-lg";
+
+                if (btnLight) {
+                    btnLight.className = "flex-1 py-2.5 px-4 rounded-xl border border-brand-500 bg-brand-50 text-brand-700 text-xs font-semibold flex items-center justify-center space-x-2 transition";
+                }
+
+                if (btnDark) {
+                    btnDark.className = "flex-1 py-2.5 px-4 rounded-xl border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 text-xs font-semibold flex items-center justify-center space-x-2 transition";
+                }
+            }
+        }
+
+        function toggleTheme() {
+            const current = localStorage.getItem("theme") || "light";
+            setTheme(current === "light" ? "dark" : "light");
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toast-notification");
+            const messageElement = document.getElementById("toast-message");
+
+            if (!toast || !messageElement) return;
+
+            messageElement.innerText = message;
+            toast.classList.remove("translate-y-20", "opacity-0");
+            toast.classList.add("translate-y-0", "opacity-100");
+
+            setTimeout(() => {
+                toast.classList.remove("translate-y-0", "opacity-100");
+                toast.classList.add("translate-y-20", "opacity-0");
+            }, 3000);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initThemePreference();
+            loadOrders();
+            loadProfile();
+        });
+    </script>
+
+</body>
+</html>

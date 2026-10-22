@@ -1,0 +1,576 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgroVerse AI | AI Intelligence</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{font-family:Inter,sans-serif}
+body{background:#080d18;color:#e5e7eb}
+.panel{background:#101827;border:1px solid #253247;border-radius:14px}
+.field{background:#0b1220;border:1px solid #334155;color:#e5e7eb;outline:none}
+.field:focus{border-color:#34d399}
+.nav-link{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;color:#9ca3af;transition:.2s}
+.nav-link:hover,.nav-link.active{background:#172638;color:#6ee7b7}
+.metric{background:linear-gradient(145deg,#121e30,#0e1725);border:1px solid #26364b}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{color:#94a3b8;font-weight:500;font-size:12px;text-align:left;white-space:nowrap}
+th,td{padding:14px 16px;border-bottom:1px solid #253247}
+td{font-size:13px;color:#d1d5db}
+tbody tr:hover{background:#152033}
+.muted{color:#94a3b8}
+.status{display:inline-flex;padding:4px 9px;border-radius:999px;font-size:11px;background:#1e293b;color:#cbd5e1}
+.success{background:#064e3b66;color:#6ee7b7}
+.warning{background:#78350f66;color:#fcd34d}
+.danger{background:#7f1d1d66;color:#fca5a5}
+.btn{border:1px solid #334155;border-radius:9px;padding:9px 12px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn:hover{background:#1e293b}
+.btn-primary{background:#047857;border-color:#059669;color:white}
+.btn-primary:hover{background:#059669}
+.sidebar{width:248px}
+.bar-track{height:7px;background:#263449;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:#34d399;border-radius:999px}
+@media(max-width:900px){.sidebar{width:100%}.shell{flex-direction:column}.side-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}}
+@media(max-width:500px){.side-nav{grid-template-columns:1fr}.main-content{padding:16px}}
+</style>
+</head>
+<body>
+<div class="shell min-h-screen flex">
+<aside class="sidebar shrink-0 border-r border-slate-800 bg-[#0b1220] p-5">
+<a href="dash.html" class="flex items-center gap-3 mb-8">
+<div class="h-10 w-10 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center"><i data-lucide="sprout"></i></div>
+<div><div class="font-extrabold tracking-wide text-white">AgroVerse AI</div><div class="text-xs text-slate-500">Administration</div></div>
+</a>
+<div class="text-[10px] uppercase tracking-[.2em] text-slate-500 mb-3">Workspace</div>
+<nav class="side-nav space-y-1">
+<a class="nav-link" href="dash.html"><i data-lucide="layout-dashboard" size="17"></i>Dashboard</a>
+<a class="nav-link" href="products.html"><i data-lucide="package" size="17"></i>Products</a>
+<a class="nav-link" href="marketplace/farm.html"><i data-lucide="tractor" size="17"></i>Farms</a>
+<a class="nav-link" href="marketplace/inventory.html"><i data-lucide="boxes" size="17"></i>Inventory</a>
+<a class="nav-link" href="orders/orders.html"><i data-lucide="shopping-cart" size="17"></i>Orders</a>
+<a class="nav-link" href="orders/payments.html"><i data-lucide="credit-card" size="17"></i>Payments</a>
+<a class="nav-link" href="finance-sustain/finance.html"><i data-lucide="wallet" size="17"></i>Finance</a>
+<a class="nav-link" href="finance-sustain/carbon.html"><i data-lucide="leaf" size="17"></i>Sustainability</a>
+<a class="nav-link" href="logistics/logistics.html"><i data-lucide="truck" size="17"></i>Logistics</a>
+<a class="nav-link" href="platform/reports.html"><i data-lucide="chart-no-axes-combined" size="17"></i>Reports</a>
+<a class="nav-link" href="platform/reviews.html"><i data-lucide="message-square" size="17"></i>Reviews & Support</a>
+<a class="nav-link active" href="ai-dashboard.html"><i data-lucide="brain-circuit" size="17"></i>AI Intelligence</a>
+</nav>
+<div class="mt-8 border-t border-slate-800 pt-4">
+<a href="profile.html" class="nav-link"><i data-lucide="user-round" size="17"></i>Profile</a>
+<a href="../index.html" class="nav-link"><i data-lucide="external-link" size="17"></i>Main Website</a>
+</div>
+</aside>
+
+<main class="main-content flex-1 min-w-0 p-6 lg:p-8">
+<header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
+<div>
+<div class="text-xs text-emerald-400 mb-2">AGROVERSE / AI INTELLIGENCE</div>
+<h1 class="text-2xl md:text-3xl font-bold text-white">AI Intelligence Center</h1>
+<p class="text-sm muted mt-2">Monitor connected AI services, model performance, and prediction activity.</p>
+</div>
+<div class="flex flex-wrap gap-2">
+<button id="refreshBtn" class="btn" type="button"><i data-lucide="refresh-cw" size="15"></i>Refresh</button>
+<button id="exportBtn" class="btn btn-primary" type="button"><i data-lucide="download" size="15"></i>Export Records</button>
+</div>
+</header>
+
+<div id="notice" class="hidden mb-5 rounded-xl border border-amber-800/70 bg-amber-950/30 p-4 text-sm text-amber-200" role="status"></div>
+
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+<article class="metric rounded-xl p-5">
+<div class="flex justify-between items-center mb-4"><span class="text-sm muted">Registered Models</span><i data-lucide="brain-circuit" class="text-violet-400" size="19"></i></div>
+<div id="modelCount" class="text-2xl font-bold text-white">—</div>
+<p class="text-xs muted mt-2">From connected model registry</p>
+</article>
+<article class="metric rounded-xl p-5">
+<div class="flex justify-between items-center mb-4"><span class="text-sm muted">Predictions</span><i data-lucide="activity" class="text-sky-400" size="19"></i></div>
+<div id="predictionCount" class="text-2xl font-bold text-white">—</div>
+<p class="text-xs muted mt-2">As reported by the backend</p>
+</article>
+<article class="metric rounded-xl p-5">
+<div class="flex justify-between items-center mb-4"><span class="text-sm muted">Model Accuracy</span><i data-lucide="target" class="text-emerald-400" size="19"></i></div>
+<div id="modelAccuracy" class="text-2xl font-bold text-white">—</div>
+<p class="text-xs muted mt-2">Only if measured and returned</p>
+</article>
+<article class="metric rounded-xl p-5">
+<div class="flex justify-between items-center mb-4"><span class="text-sm muted">Model Status</span><i data-lucide="heart-pulse" class="text-amber-400" size="19"></i></div>
+<div id="modelStatus" class="text-2xl font-bold text-white">—</div>
+<p class="text-xs muted mt-2">From connected service status</p>
+</article>
+</section>
+
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
+<section class="panel p-5 xl:col-span-2">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+<div><h2 class="font-semibold text-white">Model Registry</h2><p class="text-xs muted mt-1">Models and versions reported by your backend.</p></div>
+<span id="registryCount" class="text-xs muted">—</span>
+</div>
+<div id="modelMessage" class="hidden text-sm muted py-6 text-center"></div>
+<div class="table-wrap"><table><thead id="modelHead"></thead><tbody id="modelBody"></tbody></table></div>
+</section>
+
+<section class="panel p-5">
+<div class="mb-5"><h2 class="font-semibold text-white">Performance Overview</h2><p class="text-xs muted mt-1">Available evaluation metrics</p></div>
+<div id="performanceList" class="space-y-5">
+<p class="text-sm muted">Waiting for performance data.</p>
+</div>
+<p class="text-xs muted mt-5">Metric values and scales are taken from the API response.</p>
+</section>
+</div>
+
+<section class="panel p-5 mb-6">
+<div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 mb-5">
+<div><h2 class="font-semibold text-white">Prediction Activity</h2><p class="text-xs muted mt-1">Inspect returned prediction records.</p></div>
+<div class="flex flex-col sm:flex-row flex-wrap gap-3">
+<div class="relative">
+<i data-lucide="search" size="16" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"></i>
+<input id="searchInput" class="field rounded-lg pl-9 pr-3 py-2 text-sm w-full sm:w-56" placeholder="Search predictions..." aria-label="Search predictions">
+</div>
+<select id="predictionStatusFilter" class="field rounded-lg px-3 py-2 text-sm" aria-label="Filter predictions by status"><option value="">All statuses</option></select>
+<input id="fromDate" type="date" class="field rounded-lg px-3 py-2 text-sm" aria-label="Start date">
+<input id="toDate" type="date" class="field rounded-lg px-3 py-2 text-sm" aria-label="End date">
+</div>
+</div>
+<div id="predictionMessage" class="hidden text-sm muted py-8 text-center"></div>
+<div class="table-wrap"><table><thead id="predictionHead"></thead><tbody id="predictionBody"></tbody></table></div>
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-4">
+<p id="predictionCountLabel" class="text-xs muted">No prediction records loaded</p>
+<button id="clearFiltersBtn" class="btn self-start" type="button">Clear filters</button>
+</div>
+</section>
+
+<section class="panel p-5">
+<div class="flex items-center gap-3 mb-3">
+<div class="h-10 w-10 rounded-xl bg-slate-800 flex items-center justify-center text-emerald-300"><i data-lucide="shield-check"></i></div>
+<div><h2 class="font-semibold text-white">AI service connection</h2><p class="text-xs muted">Data source and API status</p></div>
+</div>
+<p id="sourceStatus" class="text-sm muted">Waiting for API configuration.</p>
+</section>
+</main>
+</div>
+
+<script>
+/*
+Configure these values with your real, existing FastAPI endpoints.
+Leave an endpoint empty if that service does not exist yet.
+*/
+window.AGROVERSE_AI_MODELS_API = window.AGROVERSE_AI_MODELS_API || "";
+window.AGROVERSE_AI_PREDICTIONS_API = window.AGROVERSE_AI_PREDICTIONS_API || "";
+window.AGROVERSE_AI_PERFORMANCE_API = window.AGROVERSE_AI_PERFORMANCE_API || "";
+window.AGROVERSE_AI_STATUS_API = window.AGROVERSE_AI_STATUS_API || "";
+
+const state = {
+  models: [],
+  predictions: [],
+  filteredPredictions: [],
+  modelColumns: [],
+  predictionColumns: [],
+  performance: null,
+  serviceStatus: null,
+  loading: false
+};
+const $ = id => document.getElementById(id);
+
+function showNotice(message) {
+  $("notice").textContent = message;
+  $("notice").classList.remove("hidden");
+}
+function hideNotice() {
+  $("notice").textContent = "";
+  $("notice").classList.add("hidden");
+}
+function isObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function firstValue(object, keys) {
+  if (!isObject(object)) return undefined;
+  for (const key of keys) {
+    if (object[key] !== undefined && object[key] !== null && object[key] !== "") return object[key];
+  }
+  return undefined;
+}
+function getRecords(payload, keys) {
+  if (Array.isArray(payload)) return payload;
+  if (!isObject(payload)) return [];
+  for (const key of keys) {
+    if (Array.isArray(payload[key])) return payload[key];
+  }
+  return [];
+}
+function getColumns(records) {
+  const columns = [];
+  const seen = new Set();
+  records.forEach(record => {
+    if (!isObject(record)) return;
+    Object.keys(record).forEach(key => {
+      if (!seen.has(key) && key !== "__v") {
+        seen.add(key);
+        columns.push(key);
+      }
+    });
+  });
+  return columns;
+}
+function humanize(key) {
+  return String(key).replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+}
+function parseDate(value) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+function recordDate(record) {
+  return firstValue(record, ["created_at", "createdAt", "timestamp", "date", "prediction_date", "updated_at"]);
+}
+function matchesDate(record) {
+  const start = $("fromDate").value;
+  const end = $("toDate").value;
+  if (!start && !end) return true;
+  const date = parseDate(recordDate(record));
+  if (!date) return false;
+  if (start && date < new Date(start + "T00:00:00")) return false;
+  if (end && date > new Date(end + "T23:59:59.999")) return false;
+  return true;
+}
+function matchesSearch(record, query) {
+  if (!query) return true;
+  return Object.values(record).some(value => {
+    if (value === null || value === undefined) return false;
+    return (typeof value === "object" ? JSON.stringify(value) : String(value)).toLowerCase().includes(query);
+  });
+}
+function numericValue(value) {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() && /^-?\d+(\.\d+)?%?$/.test(value.trim())) {
+    return Number(value.trim().replace("%", ""));
+  }
+  return undefined;
+}
+function formatNumber(value) {
+  const number = numericValue(value);
+  return number === undefined ? String(value ?? "—") : new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 }).format(number);
+}
+function formatMetric(value, key = "") {
+  if (value === undefined || value === null || value === "") return "—";
+  const number = numericValue(value);
+  if (number === undefined) return String(value);
+  const percent = /accuracy|precision|recall|f1|auc|rate|percentage/i.test(key);
+  if (percent && typeof value === "number" && number >= 0 && number <= 1) {
+    return `${(number * 100).toFixed(2)}%`;
+  }
+  if (percent) return `${number}%`;
+  return formatNumber(number);
+}
+function statusClass(value) {
+  const status = String(value ?? "").toLowerCase();
+  if (/active|healthy|ready|success|completed|deployed|available/.test(status)) return "status success";
+  if (/pending|training|processing|starting|warning/.test(status)) return "status warning";
+  if (/failed|error|offline|inactive|stopped/.test(status)) return "status danger";
+  return "status";
+}
+function displayCell(key, value) {
+  if (value === null || value === undefined || value === "") return "—";
+  if (/status|state/i.test(key)) {
+    const badge = document.createElement("span");
+    badge.className = statusClass(value);
+    badge.textContent = String(value);
+    return badge;
+  }
+  if (typeof value === "object") return JSON.stringify(value);
+  if (typeof value === "string" && /date|time|timestamp/i.test(key)) {
+    const date = parseDate(value);
+    if (date) return date.toLocaleString();
+  }
+  if (/accuracy|precision|recall|f1|auc/i.test(key)) return formatMetric(value, key);
+  return String(value);
+}
+function renderDynamicTable(headId, bodyId, messageId, columns, records, emptyMessage) {
+  const head = $(headId);
+  const body = $(bodyId);
+  head.replaceChildren();
+  body.replaceChildren();
+
+  if (!columns.length || !records.length) {
+    $(messageId).textContent = emptyMessage;
+    $(messageId).classList.remove("hidden");
+    return;
+  }
+
+  $(messageId).classList.add("hidden");
+  const header = document.createElement("tr");
+  columns.forEach(key => {
+    const th = document.createElement("th");
+    th.textContent = humanize(key);
+    header.appendChild(th);
+  });
+  head.appendChild(header);
+
+  records.forEach(record => {
+    const tr = document.createElement("tr");
+    columns.forEach(key => {
+      const td = document.createElement("td");
+      const value = displayCell(key, record[key]);
+      if (value instanceof Node) td.appendChild(value);
+      else td.textContent = value;
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+function updateModelMetrics() {
+  $("modelCount").textContent = state.models.length || state.models.length === 0
+    ? formatNumber(state.models.length) : "—";
+
+  const accuracy = firstValue(state.performance, [
+    "accuracy", "model_accuracy", "validation_accuracy", "test_accuracy"
+  ]);
+  $("modelAccuracy").textContent = formatMetric(accuracy, "accuracy");
+
+  const status = firstValue(state.serviceStatus, [
+    "status", "model_status", "service_status", "health"
+  ]);
+  $("modelStatus").textContent = status === undefined ? "—" : String(status);
+
+  const predictionTotal = firstValue(state.performance, [
+    "total_predictions", "prediction_count", "predictions_count"
+  ]);
+  $("predictionCount").textContent = predictionTotal === undefined
+    ? (state.predictions.length ? formatNumber(state.predictions.length) : "—")
+    : formatNumber(predictionTotal);
+
+  $("registryCount").textContent = `${state.models.length} model record(s)`;
+}
+function renderPerformance() {
+  const container = $("performanceList");
+  container.replaceChildren();
+
+  if (!isObject(state.performance)) {
+    container.innerHTML = '<p class="text-sm muted">No performance metrics returned by the configured API.</p>';
+    return;
+  }
+
+  const ignored = new Set(["id", "model_id", "model_name", "model", "created_at", "updated_at"]);
+  const entries = Object.entries(state.performance).filter(([key, value]) =>
+    !ignored.has(key.toLowerCase()) &&
+    (typeof value === "number" || (typeof value === "string" && numericValue(value) !== undefined))
+  );
+
+  if (!entries.length) {
+    container.innerHTML = '<p class="text-sm muted">The API did not return numeric performance metrics.</p>';
+    return;
+  }
+
+  entries.forEach(([key, rawValue]) => {
+    const number = numericValue(rawValue);
+    const percent = /accuracy|precision|recall|f1|auc|rate|percentage/i.test(key);
+    const scaled = percent && number >= 0 && number <= 1 ? number * 100 : number;
+    const bounded = percent ? Math.max(0, Math.min(100, scaled)) : null;
+
+    const wrapper = document.createElement("div");
+    const labelRow = document.createElement("div");
+    labelRow.className = "flex items-center justify-between gap-3 mb-2";
+
+    const label = document.createElement("span");
+    label.className = "text-sm text-slate-300";
+    label.textContent = humanize(key);
+
+    const value = document.createElement("span");
+    value.className = "text-sm font-semibold text-white";
+    value.textContent = formatMetric(rawValue, key);
+
+    labelRow.append(label, value);
+    wrapper.appendChild(labelRow);
+
+    if (percent) {
+      const track = document.createElement("div");
+      track.className = "bar-track";
+      const fill = document.createElement("div");
+      fill.className = "bar-fill";
+      fill.style.width = `${bounded}%`;
+      track.appendChild(fill);
+      wrapper.appendChild(track);
+    }
+    container.appendChild(wrapper);
+  });
+}
+function refreshPredictionStatuses() {
+  const select = $("predictionStatusFilter");
+  const current = select.value;
+  const statuses = [...new Set(state.predictions.map(record =>
+    firstValue(record, ["status", "prediction_status", "state"])
+  ).filter(value => value !== undefined).map(String))].sort();
+
+  select.replaceChildren(new Option("All statuses", ""));
+  statuses.forEach(value => select.add(new Option(value, value)));
+  if (statuses.includes(current)) select.value = current;
+}
+function applyPredictionFilters() {
+  const query = $("searchInput").value.trim().toLowerCase();
+  const status = $("predictionStatusFilter").value;
+
+  state.filteredPredictions = state.predictions.filter(record =>
+    matchesSearch(record, query) &&
+    matchesDate(record) &&
+    (!status || String(firstValue(record, ["status", "prediction_status", "state"]) ?? "") === status)
+  );
+
+  renderDynamicTable(
+    "predictionHead", "predictionBody", "predictionMessage",
+    state.predictionColumns, state.filteredPredictions,
+    state.predictions.length ? "No predictions match the selected filters." : "No prediction records returned by the API."
+  );
+
+  $("predictionCountLabel").textContent =
+    `Showing ${state.filteredPredictions.length} of ${state.predictions.length} prediction records`;
+}
+async function fetchJSON(endpoint, start, end) {
+  if (!endpoint || typeof endpoint !== "string") return null;
+  const url = new URL(endpoint, window.location.origin);
+  if (start) url.searchParams.set("start_date", start);
+  if (end) url.searchParams.set("end_date", end);
+
+  const response = await fetch(url.toString(), {
+    method: "GET",
+    credentials: "include",
+    headers: { "Accept": "application/json" }
+  });
+  if (!response.ok) throw new Error(`${endpoint}: HTTP ${response.status}`);
+  return response.json();
+}
+async function loadAI() {
+  if (state.loading) return;
+  state.loading = true;
+  hideNotice();
+  $("refreshBtn").disabled = true;
+
+  const configured = [
+    window.AGROVERSE_AI_MODELS_API,
+    window.AGROVERSE_AI_PREDICTIONS_API,
+    window.AGROVERSE_AI_PERFORMANCE_API,
+    window.AGROVERSE_AI_STATUS_API
+  ].filter(value => typeof value === "string" && value.trim());
+
+  if (!configured.length) {
+    showNotice("AI endpoints are not configured. Set the window.AGROVERSE_AI_*_API values to your existing FastAPI endpoints.");
+    $("sourceStatus").textContent = "No endpoints configured. No model metrics or predictions have been fabricated.";
+    $("modelMessage").textContent = "Configure the model registry endpoint to load models.";
+    $("modelMessage").classList.remove("hidden");
+    $("predictionMessage").textContent = "Configure the prediction endpoint to load prediction activity.";
+    $("predictionMessage").classList.remove("hidden");
+    $("performanceList").innerHTML = '<p class="text-sm muted">Configure the performance endpoint to load evaluation metrics.</p>';
+    state.loading = false;
+    $("refreshBtn").disabled = false;
+    return;
+  }
+
+  const tasks = [
+    ["models", window.AGROVERSE_AI_MODELS_API],
+    ["predictions", window.AGROVERSE_AI_PREDICTIONS_API],
+    ["performance", window.AGROVERSE_AI_PERFORMANCE_API],
+    ["status", window.AGROVERSE_AI_STATUS_API]
+  ].filter(([, endpoint]) => typeof endpoint === "string" && endpoint.trim());
+
+  const failures = [];
+
+  try {
+    await Promise.all(tasks.map(async ([name, endpoint]) => {
+      try {
+        const payload = await fetchJSON(endpoint, $("fromDate").value, $("toDate").value);
+
+        if (name === "models") {
+          state.models = getRecords(payload, ["models", "items", "records", "data"]).filter(isObject);
+          state.modelColumns = getColumns(state.models);
+          renderDynamicTable(
+            "modelHead", "modelBody", "modelMessage",
+            state.modelColumns, state.models,
+            "No model records returned by the API."
+          );
+        } else if (name === "predictions") {
+          state.predictions = getRecords(payload, ["predictions", "items", "records", "results", "data"]).filter(isObject);
+          state.predictionColumns = getColumns(state.predictions);
+          refreshPredictionStatuses();
+          applyPredictionFilters();
+          const summary = firstValue(payload, ["summary", "metrics", "totals"]);
+          if (isObject(summary)) state.predictionSummary = summary;
+        } else if (name === "performance") {
+          state.performance = isObject(payload)
+            ? firstValue(payload, ["metrics", "performance", "evaluation", "data"]) || payload
+            : null;
+        } else if (name === "status") {
+          state.serviceStatus = isObject(payload) ? payload : { status: payload };
+        }
+      } catch (error) {
+        failures.push(`${name}: ${error.message}`);
+      }
+    }));
+
+    updateModelMetrics();
+    renderPerformance();
+
+    $("sourceStatus").textContent = failures.length
+      ? `Some services could not be loaded. ${failures.join(" | ")}`
+      : `Connected to ${tasks.length} configured AI service endpoint(s).`;
+
+    if (failures.length) showNotice(`Some AI data sources failed: ${failures.join(" | ")}`);
+  } finally {
+    state.loading = false;
+    $("refreshBtn").disabled = false;
+    lucide.createIcons();
+  }
+}
+function exportCSV() {
+  if (!state.filteredPredictions.length || !state.predictionColumns.length) {
+    showNotice("There are no prediction records to export.");
+    return;
+  }
+
+  const escapeCSV = value => {
+    let text = value === null || value === undefined
+      ? "" : typeof value === "object" ? JSON.stringify(value) : String(value);
+    if (/^[=+\-@]/.test(text)) text = "'" + text;
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+
+  const rows = [
+    state.predictionColumns.map(escapeCSV).join(","),
+    ...state.filteredPredictions.map(record =>
+      state.predictionColumns.map(key => escapeCSV(record[key])).join(",")
+    )
+  ];
+
+  const blob = new Blob(["\uFEFF" + rows.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "agroverse-ai-predictions.csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+$("refreshBtn").addEventListener("click", loadAI);
+$("exportBtn").addEventListener("click", exportCSV);
+$("searchInput").addEventListener("input", applyPredictionFilters);
+$("predictionStatusFilter").addEventListener("change", applyPredictionFilters);
+$("fromDate").addEventListener("change", loadAI);
+$("toDate").addEventListener("change", loadAI);
+$("clearFiltersBtn").addEventListener("click", () => {
+  $("searchInput").value = "";
+  $("predictionStatusFilter").value = "";
+  $("fromDate").value = "";
+  $("toDate").value = "";
+  applyPredictionFilters();
+});
+
+lucide.createIcons();
+loadAI();
+</script>
+</body>
+</html>

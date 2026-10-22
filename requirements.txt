@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+passlib[bcrypt]
+python-jose[cryptography]
+psycopg[binary]
+pydantic[email]
+python-multipart
+jinja2
+itsdangerous
+python-dotenv
+razorpay

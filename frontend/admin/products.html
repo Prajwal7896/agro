@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Crops | AgroVerse AI</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8fafc;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+        }
+
+        .field {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            background: white;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .field:focus {
+            border-color: #059669;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #059669;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #047857;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(15, 23, 42, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-available {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-coming {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-out {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body class="text-gray-800">
+
+    <header class="bg-white border-b px-5 md:px-8 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold">🌱 My Crops</h1>
+            <p class="text-sm text-gray-500 mt-1">Manage your agricultural products.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="/admin/dash.html"
+            class="btn bg-gray-100 text-gray-700 hover:bg-gray-200 inline-flex items-center gap-2">
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                Dashboard
+            </a>
+
+            <button id="addCropBtn" class="btn btn-primary">
+                + Add New Crop
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto p-5 md:p-8">
+
+        <div id="message" class="hidden mb-5 p-4 rounded-xl text-sm"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-7">
+
+            <div class="card p-5">
+                <p class="text-sm text-gray-500">Total Products</p>
+                <h2 id="totalProducts" class="text-3xl font-bold text-emerald-600 mt-2">0</h2>
+            </div>
+
+            <div class="card p-5">
+                <p class="text-sm text-gray-500">Total Stock</p>
+                <h2 id="totalStock" class="text-3xl font-bold text-emerald-600 mt-2">0</h2>
+            </div>
+
+            <div class="card p-5">
+                <p class="text-sm text-gray-500">Inventory Value</p>
+                <h2 id="inventoryValue" class="text-3xl font-bold text-emerald-600 mt-2">₹0</h2>
+            </div>
+
+            <div class="card p-5">
+                <p class="text-sm text-gray-500">Out of Stock</p>
+                <h2 id="outOfStock" class="text-3xl font-bold text-red-500 mt-2">0</h2>
+            </div>
+
+        </div>
+
+        <section class="card overflow-hidden">
+
+            <div class="p-5 border-b flex flex-col md:flex-row gap-3">
+
+                <input
+                    id="searchInput"
+                    type="search"
+                    placeholder="Search products..."
+                    class="field md:max-w-xs"
+                >
+
+                <select id="categoryFilter" class="field md:max-w-xs">
+                    <option value="">All Categories</option>
+                </select>
+
+                <select id="statusFilter" class="field md:max-w-xs">
+                    <option value="">All Statuses</option>
+                    <option value="Available">Available</option>
+                    <option value="Coming Soon">Coming Soon</option>
+                    <option value="Out Of Stock">Out Of Stock</option>
+                </select>
+
+                <select id="organicFilter" class="field md:max-w-xs">
+                    <option value="">All Products</option>
+                    <option value="true">Organic</option>
+                    <option value="false">Non-organic</option>
+                </select>
+
+                <select id="sortPrice" class="field md:max-w-xs">
+                    <option value="">Sort by Price</option>
+                    <option value="low">Price: Low to High</option>
+                    <option value="high">Price: High to Low</option>
+                </select>
+
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50 text-xs uppercase text-gray-500">
+                        <tr>
+                            <th class="p-4">Product</th>
+                            <th class="p-4">Category</th>
+                            <th class="p-4">Quantity</th>
+                            <th class="p-4">Stock</th>
+                            <th class="p-4">Price</th>
+                            <th class="p-4">Status</th>
+                            <th class="p-4">Harvest</th>
+                            <th class="p-4">Expiry</th>
+                            <th class="p-4">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="productTableBody">
+                        <tr>
+                            <td colspan="9" class="p-8 text-center text-gray-500">
+                                Loading products...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+    </main>
+
+    <div id="cropModal" class="modal hidden">
+        <div class="bg-white rounded-2xl w-full max-w-2xl max-h-screen overflow-y-auto">
+
+            <div class="p-5 border-b flex items-center justify-between">
+                <h2 id="modalTitle" class="text-xl font-bold">Add New Crop</h2>
+                <button id="closeModalBtn" type="button" class="text-gray-500 text-2xl">×</button>
+            </div>
+
+            <form id="productForm" class="p-5 space-y-4">
+
+                <div>
+                    <label for="product_name" class="block text-sm font-medium mb-1">Product Name</label>
+                    <input id="product_name" name="name" class="field" required>
+                </div>
+
+                <div>
+                    <label for="product_category" class="block text-sm font-medium mb-1">Category</label>
+                    <select id="product_category" name="category_id" class="field" required>
+                        <option value="">Loading categories...</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="description" class="block text-sm font-medium mb-1">Description</label>
+                    <textarea id="description" name="description" class="field" rows="3"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="quantity" class="block text-sm font-medium mb-1">Quantity</label>
+                        <input id="quantity" name="quantity" type="number" min="0" step="0.01" class="field" required>
+                    </div>
+
+                    <div>
+                        <label for="unit" class="block text-sm font-medium mb-1">Unit</label>
+                        <select id="unit" name="unit" class="field">
+                            <option value="kg">Kilogram</option>
+                            <option value="quintal">Quintal</option>
+                            <option value="ton">Ton</option>
+                            <option value="gram">Gram</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="price" class="block text-sm font-medium mb-1">Price (₹)</label>
+                        <input id="price" name="price" type="number" min="0" step="0.01" class="field" required>
+                    </div>
+
+                    <div>
+                        <label for="stock" class="block text-sm font-medium mb-1">Available Stock</label>
+                        <input id="stock" name="stock" type="number" min="0" step="0.01" class="field" required>
+                    </div>
+
+                    <div>
+                        <label for="harvest_date" class="block text-sm font-medium mb-1">Harvest Date</label>
+                        <input id="harvest_date" name="harvest_date" type="date" class="field">
+                    </div>
+
+                    <div>
+                        <label for="expiry_date" class="block text-sm font-medium mb-1">Expiry Date</label>
+                        <input id="expiry_date" name="expiry_date" type="date" class="field">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="status" class="block text-sm font-medium mb-1">Availability</label>
+                    <select id="status" name="status" class="field">
+                        <option value="Available">Available</option>
+                        <option value="Coming Soon">Coming Soon</option>
+                        <option value="Out Of Stock">Out Of Stock</option>
+                    </select>
+                </div>
+
+                <label class="flex items-center gap-2">
+                    <input id="is_organic" name="is_organic" type="checkbox" class="w-4 h-4">
+                    <span class="text-sm">Organic product</span>
+                </label>
+
+                <div>
+                    <label for="imageInput" class="block text-sm font-medium mb-1">Product Images</label>
+                    <input id="imageInput" name="images" type="file" accept="image/*" multiple class="field">
+                    <div id="imagePreview" class="flex flex-wrap gap-2 mt-3"></div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t">
+                    <button id="cancelBtn" type="button" class="btn bg-gray-100 text-gray-700">
+                        Cancel
+                    </button>
+                    <button id="saveBtn" type="submit" class="btn btn-primary">
+                        Save Product
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API = "http://127.0.0.1:8000/store";
+        let allProducts = [];
+        let editingId = null;
+
+        const byId = id => document.getElementById(id);
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+
+        function showMessage(message, isError = false) {
+            const box = byId("message");
+            box.textContent = message;
+            box.className = "mb-5 p-4 rounded-xl text-sm " +
+                (isError ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700");
+        }
+
+        async function fetchJSON(url, options = {}) {
+            const response = await fetch(url, options);
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(data.detail || data.message || "Request failed");
+            }
+
+            return data;
+        }
+
+        async function loadCategories() {
+            try {
+                const categories = await fetchJSON(API + "/categories");
+                const selects = [byId("categoryFilter"), byId("product_category")];
+
+                selects[0].innerHTML = '<option value="">All Categories</option>';
+                selects[1].innerHTML = '<option value="">Select Category</option>';
+
+                categories.forEach(category => {
+                    const option = document.createElement("option");
+                    option.value = category.id;
+                    option.textContent = category.name;
+                    selects[0].appendChild(option.cloneNode(true));
+                    selects[1].appendChild(option);
+                });
+            } catch (error) {
+                showMessage("Could not load categories: " + error.message, true);
+            }
+        }
+
+        async function loadProducts() {
+            const tbody = byId("productTableBody");
+            tbody.innerHTML = '<tr><td colspan="9" class="p-8 text-center">Loading products...</td></tr>';
+
+            try {
+                allProducts = await fetchJSON(API + "/products");
+                renderProducts();
+            } catch (error) {
+                tbody.innerHTML = '<tr><td colspan="9" class="p-8 text-center text-red-600">Could not load products. Check that your FastAPI server is running.</td></tr>';
+                showMessage(error.message, true);
+            }
+        }
+
+        function renderProducts() {
+            const keyword = byId("searchInput").value.trim().toLowerCase();
+            const category = byId("categoryFilter").value;
+            const status = byId("statusFilter").value;
+            const organic = byId("organicFilter").value;
+            const sort = byId("sortPrice").value;
+
+            let products = allProducts.filter(product => {
+                const matchesSearch =
+                    String(product.name || "").toLowerCase().includes(keyword) ||
+                    String(product.category || "").toLowerCase().includes(keyword);
+
+                const matchesCategory = !category ||
+                    String(product.category_id) === category;
+
+                const matchesStatus = !status || product.status === status;
+
+                const matchesOrganic = organic === "" ||
+                    String(Boolean(product.is_organic)) === organic;
+
+                return matchesSearch && matchesCategory && matchesStatus && matchesOrganic;
+            });
+
+            if (sort === "low") {
+                products.sort((a, b) => Number(a.price) - Number(b.price));
+            }
+
+            if (sort === "high") {
+                products.sort((a, b) => Number(b.price) - Number(a.price));
+            }
+
+            const tbody = byId("productTableBody");
+
+            if (!products.length) {
+                tbody.innerHTML = '<tr><td colspan="9" class="p-8 text-center text-gray-500">No matching products found.</td></tr>';
+            } else {
+                tbody.innerHTML = products.map(product => {
+                    const statusClass = product.status === "Available"
+                        ? "status-available"
+                        : product.status === "Coming Soon"
+                            ? "status-coming"
+                            : "status-out";
+
+                    const imagePath = Array.isArray(product.images) ? product.images[0] : null;
+                    const imageURL = imagePath
+                        ? "http://127.0.0.1:8000" + imagePath
+                        : "";
+
+                    return `
+                        <tr class="border-t hover:bg-gray-50">
+                            <td class="p-4">
+                                <div class="flex items-center gap-3">
+                                    ${imageURL
+                                        ? `<img src="${escapeHTML(imageURL)}" alt="" class="w-12 h-12 rounded-lg object-cover">`
+                                        : '<div class="w-12 h-12 rounded-lg bg-emerald-50 flex items-center justify-center">🌱</div>'
+                                    }
+                                    <div>
+                                        <div class="font-semibold">${escapeHTML(product.name)}</div>
+                                        ${product.is_organic ? '<span class="text-xs text-emerald-600">Organic</span>' : ''}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="p-4">${escapeHTML(product.category || "-")}</td>
+                            <td class="p-4">${escapeHTML(product.quantity)} ${escapeHTML(product.unit)}</td>
+                            <td class="p-4">${escapeHTML(product.stock)}</td>
+                            <td class="p-4 font-semibold">₹${escapeHTML(product.price)}</td>
+                            <td class="p-4"><span class="status ${statusClass}">${escapeHTML(product.status || "Unknown")}</span></td>
+                            <td class="p-4">${escapeHTML(product.harvest_date || "-")}</td>
+                            <td class="p-4">${escapeHTML(product.expiry_date || "-")}</td>
+                            <td class="p-4">
+                                <div class="flex gap-2">
+                                    <button class="text-blue-600 hover:underline" data-edit="${Number(product.id)}">Edit</button>
+                                    <button class="text-red-600 hover:underline" data-delete="${Number(product.id)}">Delete</button>
+                                </div>
+                            </td>
+                        </tr>`;
+                }).join("");
+            }
+
+            const totalStock = products.reduce((sum, p) => sum + Number(p.stock || 0), 0);
+            const inventoryValue = products.reduce((sum, p) =>
+                sum + Number(p.stock || 0) * Number(p.price || 0), 0);
+            const outOfStock = products.filter(p => Number(p.stock || 0) <= 0).length;
+
+            byId("totalProducts").textContent = products.length;
+            byId("totalStock").textContent = totalStock.toLocaleString();
+            byId("inventoryValue").textContent = "₹" + inventoryValue.toLocaleString("en-IN");
+            byId("outOfStock").textContent = outOfStock;
+        }
+
+        function openModal(product = null) {
+            editingId = product ? product.id : null;
+            byId("productForm").reset();
+            byId("imagePreview").innerHTML = "";
+
+            byId("modalTitle").textContent = product ? "Edit Crop" : "Add New Crop";
+            byId("saveBtn").textContent = product ? "Update Product" : "Save Product";
+
+            if (product) {
+                byId("product_name").value = product.name || "";
+                byId("product_category").value = product.category_id || "";
+                byId("description").value = product.description || "";
+                byId("quantity").value = product.quantity ?? "";
+                byId("unit").value = product.unit || "kg";
+                byId("price").value = product.price ?? "";
+                byId("stock").value = product.stock ?? "";
+                byId("harvest_date").value = product.harvest_date || "";
+                byId("expiry_date").value = product.expiry_date || "";
+                byId("status").value = product.status || "Available";
+                byId("is_organic").checked = Boolean(product.is_organic);
+            }
+
+            byId("cropModal").classList.remove("hidden");
+        }
+
+        function closeModal() {
+            byId("cropModal").classList.add("hidden");
+            editingId = null;
+        }
+
+        byId("addCropBtn").addEventListener("click", () => openModal());
+        byId("closeModalBtn").addEventListener("click", closeModal);
+        byId("cancelBtn").addEventListener("click", closeModal);
+
+        byId("cropModal").addEventListener("click", event => {
+            if (event.target === byId("cropModal")) closeModal();
+        });
+
+        ["searchInput", "categoryFilter", "statusFilter", "organicFilter", "sortPrice"]
+            .forEach(id => byId(id).addEventListener("input", renderProducts));
+
+        byId("imageInput").addEventListener("change", () => {
+            const preview = byId("imagePreview");
+            preview.innerHTML = "";
+
+            Array.from(byId("imageInput").files).forEach(file => {
+                const image = document.createElement("img");
+                image.src = URL.createObjectURL(file);
+                image.alt = file.name;
+                image.className = "w-16 h-16 rounded-lg object-cover";
+                preview.appendChild(image);
+            });
+        });
+
+        byId("productTableBody").addEventListener("click", async event => {
+            const editButton = event.target.closest("[data-edit]");
+            const deleteButton = event.target.closest("[data-delete]");
+
+            if (editButton) {
+                const product = allProducts.find(p => String(p.id) === editButton.dataset.edit);
+                if (product) openModal(product);
+            }
+
+            if (deleteButton) {
+                const id = deleteButton.dataset.delete;
+
+                if (!confirm("Are you sure you want to delete this product?")) return;
+
+                try {
+                    const result = await fetchJSON(API + "/products/" + id, {
+                        method: "DELETE"
+                    });
+
+                    showMessage(result.message || "Product deleted.");
+                    await loadProducts();
+                } catch (error) {
+                    showMessage("Delete failed: " + error.message, true);
+                }
+            }
+        });
+
+        byId("productForm").addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const userId = localStorage.getItem("user_id");
+
+            if (!userId) {
+                alert("Please log in first.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("farmer_id", userId);
+            formData.append("category_id", byId("product_category").value);
+            formData.append("name", byId("product_name").value.trim());
+            formData.append("description", byId("description").value);
+            formData.append("quantity", byId("quantity").value);
+            formData.append("unit", byId("unit").value);
+            formData.append("price", byId("price").value);
+            formData.append("stock", byId("stock").value);
+            formData.append("location", "");
+            formData.append("harvest_date", byId("harvest_date").value);
+            formData.append("expiry_date", byId("expiry_date").value);
+            formData.append("is_organic", byId("is_organic").checked);
+            formData.append("status", byId("status").value);
+
+            for (const file of byId("imageInput").files) {
+                formData.append("images", file);
+            }
+
+            try {
+                byId("saveBtn").disabled = true;
+                byId("saveBtn").textContent = "Saving...";
+
+                const url = editingId
+                    ? API + "/products/" + editingId
+                    : API + "/products";
+
+                const result = await fetchJSON(url, {
+                    method: editingId ? "PUT" : "POST",
+                    body: formData
+                });
+
+                showMessage(result.message || "Product saved successfully.");
+                closeModal();
+                await loadProducts();
+            } catch (error) {
+                showMessage("Could not save product: " + error.message, true);
+            } finally {
+                byId("saveBtn").disabled = false;
+                byId("saveBtn").textContent = editingId ? "Update Product" : "Save Product";
+            }
+        });
+
+        async function initializePage() {
+            await loadCategories();
+            await loadProducts();
+            if (window.lucide) lucide.createIcons();
+        }
+
+        initializePage();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1020">
+    <title>AgroVerse AI | Farmer Community</title>
+    <style>
+        :root {
+            --bg: #0b1020;
+            --panel: #121a2c;
+            --panel-2: #19243a;
+            --border: #293650;
+            --text: #edf3ff;
+            --muted: #9baac3;
+            --green: #36d399;
+            --green-dark: #123f36;
+            --blue: #60a5fa;
+            --danger: #fb7185;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: var(--text);
+            background: var(--bg);
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button, input, textarea, select {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .topbar {
+            height: 68px;
+            padding: 0 5%;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            background: rgba(11, 16, 32, .94);
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(16px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 19px;
+            white-space: nowrap;
+        }
+
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            color: #06180f;
+            background: var(--green);
+        }
+
+        .search {
+            width: min(380px, 40%);
+            padding: 11px 15px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            outline: none;
+            color: var(--text);
+            background: var(--panel);
+        }
+
+        .search:focus, .field:focus, textarea:focus {
+            border-color: var(--green);
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-btn, .primary-btn, .secondary-btn {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 14px;
+            color: var(--text);
+            background: var(--panel);
+        }
+
+        .primary-btn {
+            border-color: var(--green);
+            color: #06180f;
+            background: var(--green);
+            font-weight: 750;
+        }
+
+        .secondary-btn:hover, .icon-btn:hover {
+            background: var(--panel-2);
+        }
+
+        .layout {
+            width: min(1440px, 94%);
+            margin: 26px auto;
+            display: grid;
+            grid-template-columns: 245px minmax(0, 680px) 280px;
+            justify-content: center;
+            align-items: start;
+            gap: 22px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            position: sticky;
+            top: 90px;
+        }
+
+        .profile-card {
+            padding: 22px 18px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .avatar {
+            width: 58px;
+            height: 58px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            color: #062018;
+            background: var(--green);
+            font-weight: 800;
+            font-size: 21px;
+            object-fit: cover;
+        }
+
+        .profile-name {
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .nav {
+            padding: 10px;
+        }
+
+        .nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 10px;
+            color: #c5d0e4;
+            font-size: 14px;
+        }
+
+        .nav a:hover, .nav a.active {
+            color: var(--green);
+            background: var(--green-dark);
+        }
+
+        .nav-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .center {
+            min-width: 0;
+        }
+
+        .page-heading {
+            margin: 0 0 5px;
+            font-size: 25px;
+        }
+
+        .page-subheading {
+            margin: 0 0 20px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .stories {
+            display: flex;
+            gap: 15px;
+            padding: 16px;
+            overflow-x: auto;
+            margin-bottom: 18px;
+        }
+
+        .story {
+            min-width: 64px;
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .story-ring {
+            width: 54px;
+            height: 54px;
+            padding: 3px;
+            margin: 0 auto 7px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--green), var(--blue));
+        }
+
+        .story-inner {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            place-items: center;
+            border: 3px solid var(--panel);
+            border-radius: 50%;
+            background: var(--panel-2);
+            color: var(--text);
+            font-size: 20px;
+        }
+
+        .composer {
+            padding: 17px;
+            margin-bottom: 20px;
+        }
+
+        .composer-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .composer-top .avatar {
+            width: 42px;
+            height: 42px;
+            margin: 0;
+            flex-shrink: 0;
+            font-size: 16px;
+        }
+
+        .composer-trigger {
+            flex: 1;
+            text-align: left;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 12px 16px;
+            color: var(--muted);
+            background: var(--bg);
+        }
+
+        .composer-tools {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .composer-tools button {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            background: var(--panel-2);
+        }
+
+        .composer-form {
+            display: none;
+            margin-top: 16px;
+        }
+
+        .composer-form.open {
+            display: block;
+        }
+
+        textarea, .field {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            color: var(--text);
+            background: var(--bg);
+        }
+
+        textarea {
+            min-height: 105px;
+            resize: vertical;
+        }
+
+        .file-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            min-width: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .preview {
+            display: none;
+            margin: 12px 0;
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 12px;
+            object-fit: contain;
+        }
+
+        .post {
+            margin-bottom: 18px;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 17px 17px 10px;
+        }
+
+        .post-header .avatar {
+            width: 43px;
+            height: 43px;
+            margin: 0;
+            flex-shrink: 0;
+            font-size: 15px;
+        }
+
+        .post-author {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .post-author strong {
+            display: block;
+            overflow-wrap: anywhere;
+        }
+
+        .post-meta {
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .post-content {
+            padding: 5px 17px 14px;
+            line-height: 1.65;
+            font-size: 14px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .post-media {
+            display: block;
+            width: 100%;
+            max-height: 520px;
+            object-fit: contain;
+            background: #080d18;
+        }
+
+        video.post-media {
+            max-height: 480px;
+        }
+
+        .post-stats {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 17px;
+            color: var(--muted);
+            font-size: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .post-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            padding: 9px;
+        }
+
+        .post-actions button {
+            padding: 11px 5px;
+            border: 0;
+            border-radius: 9px;
+            color: #c5d0e4;
+            background: transparent;
+        }
+
+        .post-actions button:hover {
+            background: var(--panel-2);
+        }
+
+        .post-actions button.liked {
+            color: var(--green);
+        }
+
+        .comments {
+            padding: 0 15px 15px;
+        }
+
+        .comment-list {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .comment-item {
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--panel-2);
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .comment-item strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .comment-form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .comment-form input {
+            min-width: 0;
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            color: var(--text);
+            background: var(--bg);
+        }
+
+        .right-panel {
+            position: sticky;
+            top: 90px;
+        }
+
+        .right-section {
+            padding: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .right-section:last-child {
+            border-bottom: 0;
+        }
+
+        .right-section h3 {
+            margin: 0 0 15px;
+            font-size: 15px;
+        }
+
+        .tip {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .tip:last-child {
+            margin-bottom: 0;
+        }
+
+        .tip-icon {
+            font-size: 20px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 6px 9px;
+            margin: 0 4px 7px 0;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            color: #b8c8df;
+            font-size: 11px;
+        }
+
+        .status {
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--muted);
+            background: var(--panel);
+            font-size: 13px;
+        }
+
+        .status.error {
+            color: #fecdd3;
+            border-color: #7f1d1d;
+        }
+
+        .empty {
+            padding: 32px 18px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .footer {
+            padding: 15px 18px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 1120px) {
+            .layout {
+                grid-template-columns: 210px minmax(0, 680px);
+            }
+
+            .right-panel {
+                display: none;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .topbar {
+                height: auto;
+                min-height: 62px;
+                padding: 12px 4%;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .brand {
+                font-size: 16px;
+            }
+
+            .brand-icon {
+                width: 34px;
+                height: 34px;
+            }
+
+            .search {
+                order: 3;
+                width: 100%;
+            }
+
+            .top-actions .optional {
+                display: none;
+            }
+
+            .layout {
+                width: 94%;
+                margin-top: 18px;
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .sidebar {
+                position: static;
+            }
+
+            .profile-card {
+                display: none;
+            }
+
+            .nav {
+                display: flex;
+                gap: 5px;
+                overflow-x: auto;
+                padding: 7px;
+            }
+
+            .nav a {
+                flex-shrink: 0;
+                padding: 10px;
+            }
+
+            .nav a span:last-child {
+                display: none;
+            }
+
+            .nav-icon {
+                width: auto;
+            }
+
+            .page-heading {
+                font-size: 22px;
+            }
+
+            .post-media {
+                max-height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/social/home.html">
+            <span class="brand-icon">🌱</span>
+            <span>AgroVerse AI</span>
+        </a>
+
+        <input id="searchInput" class="search" type="search" placeholder="Search farmers, crops, posts..." aria-label="Search posts">
+
+        <div class="top-actions">
+            <button class="icon-btn optional" onclick="location.href='/social/notifications.html'" title="Notifications">🔔</button>
+            <button class="primary-btn" onclick="openComposer()">＋ Create</button>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar panel">
+            <div class="profile-card">
+                <img id="sidebarAvatar" class="avatar hidden" alt="Profile">
+                <div id="sidebarInitial" class="avatar">F</div>
+                <div id="sidebarName" class="profile-name">Farmer</div>
+                <p class="muted">AgroVerse AI Community</p>
+                <a class="muted" href="/social/profile.html">View profile →</a>
+            </div>
+
+            <nav class="nav">
+                <a class="active" href="/social/home.html"><span class="nav-icon">🏠</span><span>Home Feed</span></a>
+                <a href="/social/profile.html"><span class="nav-icon">👤</span><span>My Profile</span></a>
+                <a href="/social/groups.html"><span class="nav-icon">👥</span><span>Farmer Groups</span></a>
+                <a href="/social/stories.html"><span class="nav-icon">⭕</span><span>Stories</span></a>
+                <a href="/social/reels.html"><span class="nav-icon">🎬</span><span>Reels</span></a>
+                <a href="/social/videos.html"><span class="nav-icon">▶️</span><span>Videos</span></a>
+                <a href="/social/saved.html"><span class="nav-icon">🔖</span><span>Saved Posts</span></a>
+                <a href="/social/search.html"><span class="nav-icon">🔎</span><span>Explore</span></a>
+                <a href="/social/notifications.html"><span class="nav-icon">🔔</span><span>Notifications</span></a>
+            </nav>
+        </aside>
+
+        <main class="center">
+            <h1 class="page-heading">Farmer Community</h1>
+            <p class="page-subheading">Share your farming journey, learn from others, and grow together.</p>
+
+            <div id="feedStatus" class="status">Connecting to the community feed...</div>
+
+            <section class="stories panel">
+                <a class="story" href="/social/stories.html">
+                    <div class="story-ring"><div class="story-inner">＋</div></div>
+                    Your story
+                </a>
+                <a class="story" href="/social/stories.html">
+                    <div class="story-ring"><div class="story-inner">🌾</div></div>
+                    Crops
+                </a>
+                <a class="story" href="/social/stories.html">
+                    <div class="story-ring"><div class="story-inner">🚜</div></div>
+                    Farming
+                </a>
+                <a class="story" href="/social/stories.html">
+                    <div class="story-ring"><div class="story-inner">🌱</div></div>
+                    Growth
+                </a>
+                <a class="story" href="/social/stories.html">
+                    <div class="story-ring"><div class="story-inner">💧</div></div>
+                    Irrigation
+                </a>
+                <a class="story" href="/social/stories.html">
+                    <div class="story-ring"><div class="story-inner">🧑‍🌾</div></div>
+                    Farmers
+                </a>
+            </section>
+
+            <section class="composer panel">
+                <div class="composer-top">
+                    <img id="composerAvatar" class="avatar hidden" alt="Your profile">
+                    <div id="composerInitial" class="avatar">F</div>
+                    <button class="composer-trigger" onclick="openComposer()">Share something with farmers...</button>
+                </div>
+
+                <div class="composer-tools">
+                    <button onclick="chooseMedia('image')">🖼️ Photo</button>
+                    <button onclick="chooseMedia('video')">🎥 Video</button>
+                    <button onclick="openComposer()">✍️ Write a post</button>
+                </div>
+
+                <form id="composerForm" class="composer-form">
+                    <textarea id="postContent" maxlength="10000" placeholder="What is happening on your farm?"></textarea>
+
+                    <div class="file-row">
+                        <input id="imageFile" type="file" accept="image/*">
+                        <input id="videoFile" type="file" accept="video/*">
+                    </div>
+
+                    <img id="imagePreview" class="preview" alt="Image preview">
+                    <video id="videoPreview" class="preview" controls></video>
+
+                    <div class="file-row">
+                        <button type="submit" class="primary-btn" id="publishButton">Publish post</button>
+                        <button type="button" class="secondary-btn" onclick="closeComposer()">Cancel</button>
+                    </div>
+                    <p class="muted">Choose a file from your device. The file must be uploaded to the backend before other users can view it.</p>
+                </form>
+            </section>
+
+            <section id="feed"></section>
+            <div id="feedEnd" class="empty hidden">You have reached the end of the feed.</div>
+        </main>
+
+        <aside class="right-panel">
+            <section class="panel right-section">
+                <h3>🌿 Farming insights</h3>
+                <div class="tip">
+                    <span class="tip-icon">💧</span>
+                    <div><strong>Smart irrigation</strong><br><span class="muted">Share water-saving practices with your community.</span></div>
+                </div>
+                <div class="tip">
+                    <span class="tip-icon">🌱</span>
+                    <div><strong>Crop health</strong><br><span class="muted">Discuss disease prevention and crop monitoring.</span></div>
+                </div>
+                <div class="tip">
+                    <span class="tip-icon">🌤️</span>
+                    <div><strong>Weather readiness</strong><br><span class="muted">Exchange seasonal planning tips with farmers.</span></div>
+                </div>
+            </section>
+
+            <section class="panel right-section">
+                <h3>Explore topics</h3>
+                <a class="tag" href="/social/search.html?q=crops">#Crops</a>
+                <a class="tag" href="/social/search.html?q=irrigation">#Irrigation</a>
+                <a class="tag" href="/social/search.html?q=soil">#SoilHealth</a>
+                <a class="tag" href="/social/search.html?q=technology">#AgriTech</a>
+                <a class="tag" href="/social/search.html?q=market">#Markets</a>
+                <a class="tag" href="/social/search.html?q=organic">#OrganicFarming</a>
+            </section>
+
+            <section class="panel footer">
+                AgroVerse AI<br>
+                A community for better farming.<br>
+                Share responsibly and respect other farmers.
+            </section>
+        </aside>
+    </div>
+
+    <script>
+        const API = {
+            feed: "/social/feed",
+            profile: "/auth/profile",
+            createPost: "/social/posts",
+            upload: "/social/posts",
+            like: id => `/social/posts/${id}/like`,
+            comments: id => `/social/posts/${id}/comments`
+        };
+
+        const state = {
+            page: 1,
+            limit: 10,
+            loading: false,
+            hasMore: true,
+            posts: [],
+            profile: null,
+            search: ""
+        };
+
+        const feed = document.getElementById("feed");
+        const feedStatus = document.getElementById("feedStatus");
+        const composerForm = document.getElementById("composerForm");
+        const postContent = document.getElementById("postContent");
+        const imageFile = document.getElementById("imageFile");
+        const videoFile = document.getElementById("videoFile");
+        const imagePreview = document.getElementById("imagePreview");
+        const videoPreview = document.getElementById("videoPreview");
+        const publishButton = document.getElementById("publishButton");
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
+        }
+
+        function initials(name) {
+            return String(name || "Farmer")
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(part => part[0] || "")
+                .join("")
+                .toUpperCase() || "F";
+        }
+
+        function localMediaPath(value, kind) {
+            if (!value) return "";
+
+            const raw = String(value).trim();
+
+            if (/^https?:\/\//i.test(raw) || raw.startsWith("data:") || raw.startsWith("blob:")) {
+                return raw;
+            }
+
+            if (raw.startsWith("/uploads/")) {
+                return raw;
+            }
+
+            const filename = raw.split(/[\\/]/).pop();
+
+            if (!filename || filename === "." || filename === "..") {
+                return "";
+            }
+
+            return `/uploads/social/${kind}/${filename.split("/").map(encodeURIComponent).join("/")}`;
+        }
+
+        function formatDate(value) {
+            if (!value) return "Recently";
+            const date = new Date(value);
+            if (Number.isNaN(date.getTime())) return "Recently";
+            return date.toLocaleString([], {
+                dateStyle: "medium",
+                timeStyle: "short"
+            });
+        }
+
+        async function apiRequest(url, options = {}) {
+            const response = await fetch(url, {
+                credentials: "include",
+                ...options,
+                headers: {
+                    ...(options.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+                    ...(options.headers || {})
+                }
+            });
+
+            if (!response.ok) {
+                let message = `Request failed (${response.status})`;
+                try {
+                    const data = await response.json();
+                    message = data.detail || data.message || message;
+                } catch (_) {}
+                throw new Error(message);
+            }
+
+            if (response.status === 204) return null;
+            return response.json();
+        }
+
+        function setStatus(message, error = false) {
+            feedStatus.textContent = message;
+            feedStatus.classList.toggle("error", error);
+            feedStatus.classList.remove("hidden");
+        }
+
+        function clearStatus() {
+            feedStatus.classList.add("hidden");
+        }
+
+        async function loadProfile() {
+            try {
+                const data = await apiRequest(API.profile);
+                state.profile = data.user || data.profile || data;
+                const name = state.profile.full_name || state.profile.name || "Farmer";
+                document.getElementById("sidebarName").textContent = name;
+
+                const avatarPath = state.profile.profile_image || state.profile.avatar_url;
+                if (avatarPath) {
+                    const path = avatarPath.startsWith("/uploads/")
+                        ? avatarPath
+                        : avatarPath;
+
+                    ["sidebarAvatar", "composerAvatar"].forEach(id => {
+                        const img = document.getElementById(id);
+                        img.src = path;
+                        img.classList.remove("hidden");
+                    });
+
+                    document.getElementById("sidebarInitial").classList.add("hidden");
+                    document.getElementById("composerInitial").classList.add("hidden");
+                } else {
+                    document.getElementById("sidebarInitial").textContent = initials(name);
+                    document.getElementById("composerInitial").textContent = initials(name);
+                }
+            } catch (_) {
+                state.profile = null;
+            }
+        }
+
+        function normalizePosts(data) {
+            if (Array.isArray(data)) return data;
+            return data.posts || data.items || data.results || [];
+        }
+
+        async function loadFeed(reset = false) {
+            if (state.loading || (!state.hasMore && !reset)) return;
+
+            if (reset) {
+                state.page = 1;
+                state.hasMore = true;
+                state.posts = [];
+                feed.innerHTML = "";
+            }
+
+            state.loading = true;
+            setStatus("Loading posts...");
+
+            try {
+                const params = new URLSearchParams({
+                    page: String(state.page),
+                    limit: String(state.limit)
+                });
+
+                const data = await apiRequest(`${API.feed}?${params}`);
+                const posts = normalizePosts(data);
+
+                if (reset) state.posts = [];
+
+                state.posts.push(...posts);
+                state.hasMore = posts.length === state.limit;
+
+                renderFeed();
+                state.page += 1;
+                clearStatus();
+
+                if (!state.posts.length) {
+                    feed.innerHTML = '<div class="panel empty">No public posts yet. Be the first to share something with the farming community.</div>';
+                }
+            } catch (error) {
+                setStatus(`${error.message}. Check that GET /social/feed is registered and you are using the correct server.`, true);
+            } finally {
+                state.loading = false;
+            }
+        }
+
+        function renderFeed() {
+            const query = state.search.toLowerCase().trim();
+            const posts = state.posts.filter(post => {
+                const text = `${post.content || ""} ${post.author_name || ""}`.toLowerCase();
+                return !query || text.includes(query);
+            });
+
+            feed.innerHTML = "";
+
+            if (!posts.length && state.posts.length && query) {
+                feed.innerHTML = '<div class="panel empty">No posts match your search.</div>';
+                return;
+            }
+
+            posts.forEach(post => feed.appendChild(createPostElement(post)));
+        }
+
+        function createPostElement(post) {
+            const article = document.createElement("article");
+            article.className = "post panel";
+            article.dataset.postId = post.id;
+
+            const authorName = post.author_name || post.full_name || post.username || "Farmer";
+            const authorImage = post.author_image || post.profile_image;
+            const likes = Number(post.likes_count ?? post.like_count ?? 0);
+            const comments = Number(post.comments_count ?? post.comment_count ?? 0);
+            const liked = Boolean(post.is_liked || post.liked_by_me);
+
+            const header = document.createElement("div");
+            header.className = "post-header";
+
+            if (authorImage) {
+                const avatar = document.createElement("img");
+                avatar.className = "avatar";
+                avatar.src = authorImage;
+                avatar.alt = authorName;
+                avatar.onerror = () => {
+                    const replacement = document.createElement("div");
+                    replacement.className = "avatar";
+                    replacement.textContent = initials(authorName);
+                    avatar.replaceWith(replacement);
+                };
+                header.appendChild(avatar);
+            } else {
+                const avatar = document.createElement("div");
+                avatar.className = "avatar";
+                avatar.textContent = initials(authorName);
+                header.appendChild(avatar);
+            }
+
+            const author = document.createElement("div");
+            author.className = "post-author";
+            author.innerHTML = `<strong>${escapeHTML(authorName)}</strong><div class="post-meta">${escapeHTML(formatDate(post.created_at))}</div>`;
+            header.appendChild(author);
+
+            const menu = document.createElement("span");
+            menu.className = "muted";
+            menu.textContent = post.visibility || "Public";
+            header.appendChild(menu);
+
+            article.appendChild(header);
+
+            if (post.content) {
+                const content = document.createElement("div");
+                content.className = "post-content";
+                content.textContent = post.content;
+                article.appendChild(content);
+            }
+
+            const imageValue = post.image_url || post.image_path || post.image;
+            const videoValue = post.video_url || post.video_path || post.video;
+            const mediaValue = post.media_url || post.media_path;
+            const isVideo = Boolean(videoValue) || (mediaValue && /\.(mp4|webm|ogg|mov)$/i.test(mediaValue));
+
+            if (imageValue || videoValue || mediaValue) {
+                const path = imageValue
+                    ? localMediaPath(imageValue, "images")
+                    : localMediaPath(videoValue || mediaValue, isVideo ? "videos" : "images");
+
+                if (path) {
+                    if (isVideo) {
+                        const video = document.createElement("video");
+                        video.className = "post-media";
+                        video.controls = true;
+                        video.preload = "metadata";
+                        video.src = path;
+                        video.onerror = () => {
+                            video.replaceWith(createMediaError("Video file not found. Check the local uploads folder."));
+                        };
+                        article.appendChild(video);
+                    } else {
+                        const image = document.createElement("img");
+                        image.className = "post-media";
+                        image.loading = "lazy";
+                        image.src = path;
+                        image.alt = "Farmer's post";
+                        image.onerror = () => {
+                            image.replaceWith(createMediaError("Image file not found. Check the local uploads folder."));
+                        };
+                        article.appendChild(image);
+                    }
+                }
+            }
+
+            const stats = document.createElement("div");
+            stats.className = "post-stats";
+            stats.innerHTML = `<span>${likes} likes</span><span>${comments} comments</span>`;
+            article.appendChild(stats);
+
+            const actions = document.createElement("div");
+            actions.className = "post-actions";
+
+            const likeButton = document.createElement("button");
+            likeButton.className = liked ? "liked" : "";
+            likeButton.textContent = liked ? "♥ Liked" : "♡ Like";
+            likeButton.addEventListener("click", () => toggleLike(post, likeButton, stats));
+
+            const commentButton = document.createElement("button");
+            commentButton.textContent = "💬 Comment";
+            commentButton.addEventListener("click", () => {
+                const form = article.querySelector(".comment-form input");
+                if (form) form.focus();
+            });
+
+            const saveButton = document.createElement("button");
+            saveButton.textContent = "🔖 Save";
+            saveButton.addEventListener("click", () => savePost(post.id));
+
+            actions.append(likeButton, commentButton, saveButton);
+            article.appendChild(actions);
+
+            const commentSection = document.createElement("div");
+            commentSection.className = "comments";
+            commentSection.innerHTML = `
+                <div class="comment-list"></div>
+                <form class="comment-form">
+                    <input type="text" maxlength="2000" placeholder="Write a comment..." aria-label="Write a comment">
+                    <button class="primary-btn" type="submit">Send</button>
+                </form>
+            `;
+
+            commentSection.querySelector(".comment-form").addEventListener("submit", async event => {
+                event.preventDefault();
+                const input = event.currentTarget.querySelector("input");
+                const text = input.value.trim();
+                if (!text) return;
+
+                try {
+                    await apiRequest(API.comments(post.id), {
+                        method: "POST",
+                        body: JSON.stringify({ content: text, text })
+                    });
+                    input.value = "";
+                    await loadComments(post.id, commentSection, stats);
+                } catch (error) {
+                    alert(`Could not add comment: ${error.message}`);
+                }
+            });
+
+            article.appendChild(commentSection);
+            loadComments(post.id, commentSection, stats, true);
+
+            return article;
+        }
+
+        function createMediaError(message) {
+            const element = document.createElement("div");
+            element.className = "empty";
+            element.textContent = message;
+            return element;
+        }
+
+        async function loadComments(postId, section, stats, quiet = false) {
+            try {
+                const data = await apiRequest(API.comments(postId));
+                const items = Array.isArray(data) ? data : data.comments || data.items || [];
+                const list = section.querySelector(".comment-list");
+                list.innerHTML = "";
+
+                items.slice(-5).forEach(comment => {
+                    const item = document.createElement("div");
+                    item.className = "comment-item";
+
+                    const author = document.createElement("strong");
+                    author.textContent = comment.author_name || comment.full_name || comment.username || "Farmer";
+
+                    const content = document.createElement("div");
+                    content.textContent = comment.content || comment.text || "";
+
+                    item.append(author, content);
+                    list.appendChild(item);
+                });
+
+                const oldCount = stats.querySelector("span:last-child");
+                if (oldCount) oldCount.textContent = `${data.total ?? items.length} comments`;
+            } catch (error) {
+                if (!quiet) alert(`Could not load comments: ${error.message}`);
+            }
+        }
+
+        async function toggleLike(post, button, stats) {
+            try {
+                const data = await apiRequest(API.like(post.id), { method: "POST" });
+                post.is_liked = data.is_liked ?? data.liked ?? !post.is_liked;
+                post.likes_count = data.likes_count ?? data.like_count ??
+                    Math.max(0, Number(post.likes_count || 0) + (post.is_liked ? 1 : -1));
+
+                button.classList.toggle("liked", post.is_liked);
+                button.textContent = post.is_liked ? "♥ Liked" : "♡ Like";
+
+                const count = stats.querySelector("span:first-child");
+                if (count) count.textContent = `${post.likes_count} likes`;
+            } catch (error) {
+                alert(`Could not update like: ${error.message}`);
+            }
+        }
+
+        async function savePost(postId) {
+            try {
+                await apiRequest(`/social/posts/${postId}/save`, { method: "POST" });
+                alert("Post saved.");
+            } catch (error) {
+                alert(`Could not save post: ${error.message}`);
+            }
+        }
+
+        function openComposer() {
+            composerForm.classList.add("open");
+            postContent.focus();
+        }
+
+        function closeComposer() {
+            composerForm.classList.remove("open");
+            composerForm.reset();
+            clearPreview();
+        }
+
+        function chooseMedia(type) {
+            openComposer();
+            if (type === "image") imageFile.click();
+            else videoFile.click();
+        }
+
+        function clearPreview() {
+            imagePreview.removeAttribute("src");
+            imagePreview.style.display = "none";
+            videoPreview.removeAttribute("src");
+            videoPreview.load();
+            videoPreview.style.display = "none";
+        }
+
+        imageFile.addEventListener("change", () => {
+            videoFile.value = "";
+            clearPreview();
+
+            const file = imageFile.files[0];
+            if (!file) return;
+
+            imagePreview.src = URL.createObjectURL(file);
+            imagePreview.style.display = "block";
+        });
+
+        videoFile.addEventListener("change", () => {
+            imageFile.value = "";
+            clearPreview();
+
+            const file = videoFile.files[0];
+            if (!file) return;
+
+            videoPreview.src = URL.createObjectURL(file);
+            videoPreview.style.display = "block";
+        });
+
+        async function uploadMedia(file, type) {
+            const formData = new FormData();
+            formData.append("file", file);
+
+            const response = await fetch("/social/upload", {
+                method: "POST",
+                credentials: "include",
+                body: formData
+            });
+
+            if (!response.ok) {
+                let detail = `Media upload failed (${response.status}).`;
+                try {
+                    const data = await response.json();
+                    detail = data.detail || detail;
+                } catch (_) {}
+                throw new Error(detail);
+            }
+
+            const data = await response.json();
+            const path = data.url || data.file_url || data.path || data.image_url || data.video_url;
+
+            if (!path) {
+                throw new Error("The upload endpoint did not return a media path.");
+            }
+
+            return { path, type };
+        }
+
+        composerForm.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            const content = postContent.value.trim();
+            const image = imageFile.files[0];
+            const video = videoFile.files[0];
+
+            if (!content && !image && !video) {
+                alert("Write something or select an image or video.");
+                return;
+            }
+
+            if (image && video) {
+                alert("Please select one media file per post.");
+                return;
+            }
+
+            publishButton.disabled = true;
+            publishButton.textContent = "Publishing...";
+
+            try {
+                let imagePath = null;
+                let videoPath = null;
+
+                if (image) {
+                    const uploaded = await uploadMedia(image, "image");
+                    imagePath = uploaded.path;
+                }
+
+                if (video) {
+                    const uploaded = await uploadMedia(video, "video");
+                    videoPath = uploaded.path;
+                }
+
+                const payload = {
+                    content,
+                    image_url: imagePath,
+                    video_url: videoPath,
+                    visibility: "public"
+                };
+
+                await apiRequest(API.createPost, {
+                    method: "POST",
+                    body: JSON.stringify(payload)
+                });
+
+                closeComposer();
+                await loadFeed(true);
+            } catch (error) {
+                alert(`Could not publish post: ${error.message}. Verify the upload and create-post API paths in your backend.`);
+            } finally {
+                publishButton.disabled = false;
+                publishButton.textContent = "Publish post";
+            }
+        });
+
+        document.getElementById("searchInput").addEventListener("input", event => {
+            state.search = event.target.value;
+            renderFeed();
+        });
+
+        loadProfile();
+        loadFeed(true);
+    </script>
+</body>
+</html>
