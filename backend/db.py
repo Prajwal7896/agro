@@ -27,8 +27,12 @@ if not DATABASE_URL:
 
 database_url = make_url(DATABASE_URL)
 
-if database_url.drivername != "postgresql+psycopg":
+if database_url.drivername == "postgresql":
+    database_url = database_url.set(drivername="postgresql+psycopg")
+elif database_url.drivername != "postgresql+psycopg":
     raise RuntimeError("Only PostgreSQL with psycopg is supported.")
+
+DATABASE_URL = database_url.render_as_string(hide_password=False)
 
 if not database_url.password:
     raise RuntimeError("Database password must be configured.")
