@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenOasis | 3D Botanical & Eco Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-color: #06281e;
+        }
+
+        /* Full-screen interactive 3D background canvas */
+        #bg-3d-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: auto;
+        }
+
+        /* Glassmorphic UI layer floating above the 3D world */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+        }
+
+        .glass-dark {
+            background: rgba(6, 46, 34, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(52, 211, 153, 0.2);
+        }
+
+        /* Individual 3D product stage inside cards */
+        .product-3d-stage {
+            width: 100%;
+            height: 230px;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 40%, #ecfdf5 0%, #a7f3d0 100%);
+            cursor: grab;
+            position: relative;
+        }
+
+        .product-3d-stage:active {
+            cursor: grabbing;
+        }
+
+        .product-3d-stage canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .product-card {
+            transform: translateY(0);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 22px 40px -12px rgba(6, 78, 59, 0.28);
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #06281e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #10b981;
+            border-radius: 9999px;
+        }
+
+        @media (max-width: 640px) {
+            .product-3d-stage {
+                height: 205px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 relative selection:bg-emerald-500 selection:text-white">
+
+    <!-- Full-Viewport Interactive Three.js Botanical Showroom -->
+    <canvas id="bg-3d-canvas"></canvas>
+
+    <!-- Top Navigation Bar -->
+    <nav class="glass-dark text-emerald-50 sticky top-0 z-30 px-4 py-3.5 shadow-lg">
+        <div class="container mx-auto max-w-6xl flex justify-between items-center">
+            <div class="flex items-center gap-3 sm:gap-4">
+                <a href="/index.html"
+                   class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-800/80 hover:bg-emerald-700 border border-emerald-600/40 transition text-sm font-medium">
+                    <span>&larr;</span>
+                    <span class="hidden sm:inline">Back</span>
+                </a>
+
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-md">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-none">GreenOasis</h1>
+                        <span class="text-[11px] text-emerald-300 tracking-wider uppercase font-medium">3D Eco Showroom</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive 3D Environment Controls & User Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="toggleSceneModeBtn"
+                        title="Toggle 3D Lighting Theme"
+                        class="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-900/70 hover:bg-emerald-800 border border-emerald-500/30 text-xs font-medium text-emerald-200 transition">
+                    <span id="sceneModeDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+                    <span id="sceneModeLabel">Sunlit Conservatory</span>
+                </button>
+
+                <!-- Wishlist Trigger -->
+                <button id="openWishlistBtn"
+                        aria-label="Open Wishlist"
+                        class="relative p-2.5 hover:bg-emerald-800/80 rounded-xl transition text-emerald-100 hover:text-pink-300">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                    </svg>
+                    <span id="wishlistBadge" class="hidden absolute -top-0.5 -right-0.5 bg-pink-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-bold shadow">0</span>
+                </button>
+
+                <!-- Cart Trigger -->
+                <button id="openCartBtn"
+                        aria-label="Open Cart"
+                        class="relative p-2.5 hover:bg-emerald-800/80 rounded-xl transition text-emerald-100">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    <span id="cartBadge" class="absolute -top-0.5 -right-0.5 bg-emerald-400 text-emerald-950 text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-bold shadow">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Storefront Content -->
+    <main class="relative z-10 flex-grow container mx-auto px-4 py-8 pointer-events-none">
+        <section class="max-w-5xl mx-auto">
+
+            <!-- Hero / Interactive 3D Hint & Search Header -->
+            <header class="mb-10 text-center pointer-events-auto">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-950/70 border border-emerald-400/30 text-emerald-200 text-xs font-medium mb-4 backdrop-blur-md shadow">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>Drag background to orbit 3D greenhouse • Move cursor over cards to inspect in 3D</span>
+                </div>
+
+                <h2 class="text-3xl sm:text-4xl font-bold text-white tracking-tight drop-shadow-md mb-2">
+                    Explore Living Greenery &amp; Eco Essentials
+                </h2>
+                <p class="text-emerald-100/85 text-sm sm:text-base max-w-xl mx-auto mb-7">
+                    Every item is rendered in interactive 3D space. Rotate, inspect, and curate your sustainable sanctuary.
+                </p>
+
+                <!-- Search Input -->
+                <div class="relative max-w-md mx-auto mb-6">
+                    <input
+                        id="searchInput"
+                        type="text"
+                        placeholder="Search plants, planters, sustainable goods..."
+                        class="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white/95 text-slate-800 placeholder-slate-400 border border-emerald-200/80 focus:outline-none focus:ring-2 focus:ring-emerald-400 shadow-lg backdrop-blur-md">
+                    <svg class="absolute left-4 top-4 w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+
+                <!-- Category Filters & Sort Dropdown -->
+                <div class="flex flex-wrap justify-center items-center gap-3 sm:gap-4">
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button data-category="All"
+                            class="px-4 py-2 rounded-xl bg-emerald-500 text-white text-sm font-semibold shadow-md transition">
+                            All
+                        </button>
+
+                        <button data-category="Plants"
+                            class="px-4 py-2 rounded-xl bg-white/90 text-emerald-900 text-sm font-medium hover:bg-white shadow-sm transition">
+                            Plants
+                        </button>
+
+                        <button data-category="Sustainability"
+                            class="px-4 py-2 rounded-xl bg-white/90 text-emerald-900 text-sm font-medium hover:bg-white shadow-sm transition">
+                            Sustainability
+                        </button>
+                    </div>
+
+                    <select id="sortSelect"
+                        class="px-4 py-2 rounded-xl bg-white/90 text-emerald-900 text-sm font-medium border border-emerald-200/60 focus:outline-none focus:ring-2 focus:ring-emerald-400 shadow-sm cursor-pointer">
+                        <option value="default">Sort by: Featured</option>
+                        <option value="newest">Newest Arrivals</option>
+                        <option value="low">Price: Low to High</option>
+                        <option value="high">Price: High to Low</option>
+                    </select>
+                </div>
+
+                <!-- Subtle Data Source Banner (shown only if local API is offline) -->
+                <div id="demoBanner" class="hidden mt-4 inline-block px-4 py-1.5 rounded-xl bg-amber-500/20 border border-amber-300/40 text-amber-100 text-xs backdrop-blur-md">
+                    Showing curated 3D showroom collection (FastAPI server at 127.0.0.1:8000 unreachable)
+                </div>
+            </header>
+
+            <!-- 3D Product Grid -->
+            <div id="content-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pointer-events-auto">
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 text-center p-6 text-emerald-200/80 text-sm mt-12">
+        <p>&copy; 2026 GreenOasis. Crafted in interactive 3D with tranquility.</p>
+    </footer>
+
+    <!-- Slide-Over Drawer for Cart & Wishlist -->
+    <div id="drawerBackdrop" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+    <aside id="sideDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-5 bg-emerald-900 text-white flex justify-between items-center">
+            <h3 id="drawerTitle" class="text-lg font-bold">Your Cart</h3>
+            <button id="closeDrawerBtn" class="p-2 rounded-lg hover:bg-emerald-800 transition text-emerald-200 hover:text-white">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <div id="drawerItems" class="flex-grow overflow-y-auto p-5 space-y-4"></div>
+        <div id="drawerFooter" class="p-5 border-t border-slate-200 bg-slate-50"></div>
+    </aside>
+
+    <!-- Custom Modal for 3D Quick Inspection -->
+    <div id="inspectModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-emerald-100 animate-fade-in">
+            <div id="modal3dStage" class="w-full h-72 bg-gradient-to-b from-emerald-50 to-emerald-200 relative cursor-grab">
+                <button id="closeModalBtn" class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-800 flex items-center justify-center shadow-md font-bold">
+                    &times;
+                </button>
+                <span class="absolute bottom-3 left-4 z-10 bg-emerald-950/75 text-emerald-100 text-xs px-3 py-1 rounded-full backdrop-blur-xs">
+                    Drag to rotate 360°
+                </span>
+            </div>
+            <div class="p-6">
+                <div class="flex justify-between items-start gap-3">
+                    <div>
+                        <span id="modalCategory" class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Plants</span>
+                        <h3 id="modalTitle" class="text-2xl font-bold text-slate-900 mt-0.5">Product Name</h3>
+                    </div>
+                    <span id="modalPrice" class="text-2xl font-bold text-emerald-700">₹0</span>
+                </div>
+                <p id="modalDesc" class="text-slate-600 text-sm mt-3 leading-relaxed"></p>
+                <div class="mt-4 flex items-center gap-3 text-xs text-slate-500">
+                    <span id="modalStock" class="px-2.5 py-1 rounded-lg bg-slate-100 font-medium">In Stock</span>
+                    <span id="modalOrganic" class="hidden px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">100% Organic</span>
+                </div>
+                <div class="mt-6 flex gap-3">
+                    <button id="modalAddCartBtn" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md transition">
+                        Add to Cart
+                    </button>
+                    <a id="modalFullPageLink" href="#" class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm flex items-center justify-center transition">
+                        Full Details &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification (Replaces alert()) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Three.js Application Module -->
+    <script type="module">
+        import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+        // =========================================================================
+        // 1. FULL-SCREEN 3D BOTANICAL ENVIRONMENT (THREE.JS)
+        // =========================================================================
+        const bgCanvas = document.getElementById("bg-3d-canvas");
+        const bgScene = new THREE.Scene();
+        bgScene.background = new THREE.Color("#06281e");
+        bgScene.fog = new THREE.FogExp2("#06281e", 0.038);
+
+        const bgCamera = new THREE.PerspectiveCamera(
+            50,
+            window.innerWidth / window.innerHeight,
+            0.1,
+            100
+        );
+        bgCamera.position.set(0, 3.2, 13);
+
+        const bgRenderer = new THREE.WebGLRenderer({
+            canvas: bgCanvas,
+            antialias: true,
+            powerPreference: "high-performance"
+        });
+        bgRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+        bgRenderer.setSize(window.innerWidth, window.innerHeight);
+        bgRenderer.outputColorSpace = THREE.SRGBColorSpace;
+        bgRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+        bgRenderer.toneMappingExposure = 1.15;
+
+        // Lighting Setup (Sunlit Conservatory vs Twilight Bioluminescence)
+        let isTwilight = false;
+        const ambientLight = new THREE.AmbientLight(0xd1fae5, 1.3);
+        bgScene.add(ambientLight);
+
+        const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.6);
+        sunLight.position.set(8, 14, 10);
+        bgScene.add(sunLight);
+
+        const rimLight = new THREE.PointLight(0x34d399, 18, 30);
+        rimLight.position.set(-7, 5, -5);
+        bgScene.add(rimLight);
+
+        // Procedural 3D Botanical Elements in Background
+        const worldGroup = new THREE.Group();
+        bgScene.add(worldGroup);
+
+        // Subtle reflective moss/stone terrace rings
+        const ringGeo = new THREE.RingGeometry(4.5, 16, 64);
+        const ringMat = new THREE.MeshStandardMaterial({
+            color: "#09382a",
+            roughness: 0.85,
+            metalness: 0.1,
+            side: THREE.DoubleSide
+        });
+        const groundRing = new THREE.Mesh(ringGeo, ringMat);
+        groundRing.rotation.x = -Math.PI / 2;
+        groundRing.position.y = -3.5;
+        worldGroup.add(groundRing);
+
+        // Create floating geometric botanical islands & stylized 3D plants
+        const floatingBotanicals = [];
+        const leafPalette = ["#10b981", "#059669", "#34d399", "#6ee7b7", "#047857"];
+
+        function createStylizedPlantCluster(scale = 1) {
+            const cluster = new THREE.Group();
+
+            // Terracotta / Ceramic 3D Pot
+            const potGeo = new THREE.CylinderGeometry(0.55 * scale, 0.38 * scale, 0.7 * scale, 20);
+            const potMat = new THREE.MeshStandardMaterial({
+                color: "#d97706",
+                roughness: 0.55
+            });
+            const pot = new THREE.Mesh(potGeo, potMat);
+            cluster.add(pot);
+
+            // Soil disc
+            const soil = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.5 * scale, 0.5 * scale, 0.08 * scale, 16),
+                new THREE.MeshStandardMaterial({ color: "#291d18", roughness: 0.9 })
+            );
+            soil.position.y = 0.33 * scale;
+            cluster.add(soil);
+
+            // Procedural 3D Leaves radiating outward
+            const leafCount = 7;
+            for (let i = 0; i < leafCount; i++) {
+                const angle = (i / leafCount) * Math.PI * 2;
+                const leafShape = new THREE.ConeGeometry(0.22 * scale, 0.95 * scale, 5);
+                leafShape.scale(1, 1, 0.25);
+                const leafMat = new THREE.MeshStandardMaterial({
+                    color: leafPalette[i % leafPalette.length],
+                    roughness: 0.4
+                });
+                const leaf = new THREE.Mesh(leafShape, leafMat);
+                leaf.position.set(
+                    Math.cos(angle) * 0.25 * scale,
+                    0.65 * scale + (i % 2) * 0.15 * scale,
+                    Math.sin(angle) * 0.25 * scale
+                );
+                leaf.rotation.z = -Math.cos(angle) * 0.55;
+                leaf.rotation.x = Math.sin(angle) * 0.55;
+                cluster.add(leaf);
+            }
+
+            return cluster;
+        }
+
+        for (let i = 0; i < 14; i++) {
+            const angle = (i / 14) * Math.PI * 2;
+            const radius = 6.5 + (i % 3) * 2.8;
+            const plant = createStylizedPlantCluster(0.75 + (i % 3) * 0.35);
+
+            plant.position.set(
+                Math.cos(angle) * radius,
+                -2.2 + Math.sin(i * 1.7) * 2.4,
+                Math.sin(angle) * radius - 3
+            );
+
+            worldGroup.add(plant);
+            floatingBotanicals.push({
+                mesh: plant,
+                baseY: plant.position.y,
+                speed: 0.6 + (i % 4) * 0.22,
+                offset: i * 0.9
+            });
+        }
+
+        // Floating golden-emerald pollen spores (Particle System)
+        const sporeCount = 260;
+        const sporePositions = new Float32Array(sporeCount * 3);
+        for (let i = 0; i < sporeCount; i++) {
+            sporePositions[i * 3] = (Math.random() - 0.5) * 32;
+            sporePositions[i * 3 + 1] = (Math.random() - 0.5) * 18;
+            sporePositions[i * 3 + 2] = (Math.random() - 0.5) * 26;
+        }
+        const sporeGeo = new THREE.BufferGeometry();
+        sporeGeo.setAttribute("position", new THREE.BufferAttribute(sporePositions, 3));
+        const sporeMat = new THREE.PointsMaterial({
+            color: 0xa7f3d0,
+            size: 0.11,
+            transparent: true,
+            opacity: 0.75
+        });
+        const spores = new THREE.Points(sporeGeo, sporeMat);
+        bgScene.add(spores);
+
+        // Interactive Camera Drag / Orbit on Background Canvas
+        let isDraggingWorld = false;
+        let prevPointer = { x: 0, y: 0 };
+        let worldRotationY = 0;
+        let worldRotationX = 0.08;
+        let targetWorldRotY = 0;
+        let targetWorldRotX = 0.08;
+
+        bgCanvas.addEventListener("pointerdown", e => {
+            isDraggingWorld = true;
+            prevPointer = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener("pointermove", e => {
+            if (!isDraggingWorld) return;
+            const dx = e.clientX - prevPointer.x;
+            const dy = e.clientY - prevPointer.y;
+            targetWorldRotY += dx * 0.005;
+            targetWorldRotX = Math.max(-0.25, Math.min(0.45, targetWorldRotX + dy * 0.003));
+            prevPointer = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener("pointerup", () => {
+            isDraggingWorld = false;
+        });
+
+        // Toggle Conservatory Theme Button
+        document.getElementById("toggleSceneModeBtn").addEventListener("click", () => {
+            isTwilight = !isTwilight;
+            const dot = document.getElementById("sceneModeDot");
+            const label = document.getElementById("sceneModeLabel");
+
+            if (isTwilight) {
+                bgScene.background.set("#031512");
+                bgScene.fog.color.set("#031512");
+                sunLight.color.set("#38bdf8");
+                sunLight.intensity = 1.4;
+                rimLight.color.set("#34d399");
+                rimLight.intensity = 32;
+                sporeMat.color.set("#fde047");
+                dot.classList.replace("bg-amber-300", "bg-cyan-400");
+                label.textContent = "Twilight Biolume";
+            } else {
+                bgScene.background.set("#06281e");
+                bgScene.fog.color.set("#06281e");
+                sunLight.color.set("#fffbeb");
+                sunLight.intensity = 2.6;
+                rimLight.color.set("#34d399");
+                rimLight.intensity = 18;
+                sporeMat.color.set("#a7f3d0");
+                dot.classList.replace("bg-cyan-400", "bg-amber-300");
+                label.textContent = "Sunlit Conservatory";
+            }
+        });
+
+        const bgClock = new THREE.Clock();
+        function animateBackground() {
+            requestAnimationFrame(animateBackground);
+            const t = bgClock.getElapsedTime();
+
+            // Gentle continuous rotation + user drag inertia
+            if (!isDraggingWorld) {
+                targetWorldRotY += 0.0012;
+            }
+            worldRotationY += (targetWorldRotY - worldRotationY) * 0.06;
+            worldRotationX += (targetWorldRotX - worldRotationX) * 0.06;
+
+            worldGroup.rotation.y = worldRotationY;
+            worldGroup.rotation.x = worldRotationX;
+
+            // Float each 3D botanical cluster smoothly
+            floatingBotanicals.forEach(item => {
+                item.mesh.position.y = item.baseY + Math.sin(t * item.speed + item.offset) * 0.28;
+                item.mesh.rotation.y += 0.004;
+            });
+
+            spores.rotation.y = t * 0.03;
+            spores.position.y = Math.sin(t * 0.5) * 0.35;
+
+            bgRenderer.render(bgScene, bgCamera);
+        }
+
+        window.addEventListener("resize", () => {
+            bgCamera.aspect = window.innerWidth / window.innerHeight;
+            bgCamera.updateProjectionMatrix();
+            bgRenderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // =========================================================================
+        // 2. PRODUCT CARD 3D STAGE RENDERERS (THREE.JS)
+        // =========================================================================
+        let allProducts = [];
+        let activeCategory = "All";
+        let cart = [];
+        let wishlist = [];
+        const productRenderers = [];
+
+        // Fallback curated catalog in case FastAPI server isn't running locally
+        const FALLBACK_PRODUCTS = [
+            {
+                id: 101,
+                name: "Monstera Deliciosa Swiss",
+                description: "Lush air-purifying tropical statement plant in a breathable matte ceramic planter.",
+                price: 899,
+                stock: 14,
+                unit: "pots",
+                category: "Plants",
+                is_organic: true,
+                created_at: "2026-11-18",
+                images: ["https://images.unsplash.com/photo-1614594975525-e45190c55d0b?auto=format&fit=crop&w=600&q=80"]
+            },
+            {
+                id: 102,
+                name: "Bamboo Zero-Waste Kit",
+                description: "Complete sustainable daily essentials bundle crafted from 100% organic Moso bamboo.",
+                price: 649,
+                stock: 28,
+                unit: "sets",
+                category: "Sustainability",
+                is_organic: true,
+                created_at: "2026-11-20",
+                images: ["https://images.unsplash.com/photo-1584305574647-0cc949a2bb9f?auto=format&fit=crop&w=600&q=80"]
+            },
+            {
+                id: 103,
+                name: "Fiddle Leaf Fig Tree",
+                description: "Sculptural indoor tree with broad violin-shaped leaves that elevate sunlit living spaces.",
+                price: 1299,
+                stock: 7,
+                unit: "trees",
+                category: "Plants",
+                is_organic: true,
+                created_at: "2026-11-15",
+                images: ["https://images.unsplash.com/photo-1597055181300-e3633a917c9c?auto=format&fit=crop&w=600&q=80"]
+            },
+            {
+                id: 104,
+                name: "Self-Watering Terracotta Orb",
+                description: "Porous clay irrigation system that slowly releases hydration directly to plant roots.",
+                price: 450,
+                stock: 35,
+                unit: "units",
+                category: "Sustainability",
+                is_organic: false,
+                created_at: "2026-11-10",
+                images: ["https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=600&q=80"]
+            },
+            {
+                id: 105,
+                name: "Snake Plant Laurentii",
+                description: "Resilient nocturnal oxygen-producing succulent with striking golden-edged foliage.",
+                price: 549,
+                stock: 22,
+                unit: "pots",
+                category: "Plants",
+                is_organic: true,
+                created_at: "2026-11-21",
+                images: ["https://images.unsplash.com/photo-1593482892290-f54927ae1bb6?auto=format&fit=crop&w=600&q=80"]
+            },
+            {
+                id: 106,
+                name: "Organic Coco-Peat Soil Mix",
+                description: "Nutrient-rich peat-free potting medium enriched with worm castings and mycorrhizae.",
+                price: 320,
+                stock: 50,
+                unit: "bags",
+                category: "Sustainability",
+                is_organic: true,
+                created_at: "2026-11-19",
+                images: ["https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=600&q=80"]
+            }
+        ];
+
+        function disposeProductRenderers() {
+            productRenderers.forEach(item => {
+                item.renderer.setAnimationLoop(null);
+                item.resizeObserver.disconnect();
+
+                item.scene.traverse(object => {
+                    if (object.geometry) object.geometry.dispose();
+                    if (object.material) {
+                        const materials = Array.isArray(object.material)
+                            ? object.material
+                            : [object.material];
+                        materials.forEach(material => {
+                            if (material.map) material.map.dispose();
+                            material.dispose();
+                        });
+                    }
+                });
+
+                item.renderer.dispose();
+                item.renderer.forceContextLoss();
+            });
+            productRenderers.length = 0;
+        }
+
+        function createProduct3D(stage, imageUrl, category = "Plants", allowFullDrag = false) {
+            const width = stage.clientWidth;
+            const height = stage.clientHeight;
+            if (!width || !height) return null;
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
+            camera.position.set(0, 0, 5.8);
+
+            const renderer = new THREE.WebGLRenderer({
+                antialias: true,
+                alpha: true
+            });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+            renderer.setSize(width, height);
+            renderer.outputColorSpace = THREE.SRGBColorSpace;
+            stage.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 2.1));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 2.8);
+            dirLight.position.set(3, 4, 5);
+            scene.add(dirLight);
+
+            const productGroup = new THREE.Group();
+            scene.add(productGroup);
+
+            // 3D Floating Framed Plinth with Emerald Metallic Trim
+            const frameMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(3.15, 2.08, 0.18),
+                new THREE.MeshStandardMaterial({
+                    color: "#ffffff",
+                    roughness: 0.28,
+                    metalness: 0.08
+                })
+            );
+            productGroup.add(frameMesh);
+
+            // Back Accent Plate
+            const backAccent = new THREE.Mesh(
+                new THREE.BoxGeometry(3.22, 2.15, 0.06),
+                new THREE.MeshStandardMaterial({
+                    color: "#059669",
+                    roughness: 0.4,
+                    metalness: 0.25
+                })
+            );
+            backAccent.position.z = -0.08;
+            productGroup.add(backAccent);
+
+            // Front Product Texture Plane
+            const imageMaterial = new THREE.MeshBasicMaterial({ color: "#d1fae5" });
+            const imagePlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.98, 1.92),
+                imageMaterial
+            );
+            imagePlane.position.z = 0.095;
+            productGroup.add(imagePlane);
+
+            // Decorative 3D Corner Leaf Badge
+            const badgeGeo = new THREE.OctahedronGeometry(0.18, 0);
+            const badgeMat = new THREE.MeshStandardMaterial({
+                color: category.toLowerCase() === "plants" ? "#10b981" : "#0ea5e9",
+                roughness: 0.3,
+                metalness: 0.3
+            });
+            const floatingGem = new THREE.Mesh(badgeGeo, badgeMat);
+            floatingGem.position.set(-1.42, 0.88, 0.22);
+            productGroup.add(floatingGem);
+
+            const loader = new THREE.TextureLoader();
+            loader.setCrossOrigin("anonymous");
+            loader.load(
+                imageUrl,
+                texture => {
+                    texture.colorSpace = THREE.SRGBColorSpace;
+                    imageMaterial.map = texture;
+                    imageMaterial.color.set("#ffffff");
+                    imageMaterial.needsUpdate = true;
+                },
+                undefined,
+                () => {
+                    // Fallback procedural canvas texture if external image fails
+                    const fallbackCanvas = document.createElement("canvas");
+                    fallbackCanvas.width = 512;
+                    fallbackCanvas.height = 340;
+                    const ctx = fallbackCanvas.getContext("2d");
+                    ctx.fillStyle = "#ecfdf5";
+                    ctx.fillRect(0, 0, 512, 340);
+                    ctx.fillStyle = "#065f46";
+                    ctx.font = "bold 28px Inter, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText("GreenOasis 3D", 256, 165);
+                    ctx.font = "18px Inter, sans-serif";
+                    ctx.fillText(category, 256, 200);
+                    const fallbackTex = new THREE.CanvasTexture(fallbackCanvas);
+                    fallbackTex.colorSpace = THREE.SRGBColorSpace;
+                    imageMaterial.map = fallbackTex;
+                    imageMaterial.color.set("#ffffff");
+                    imageMaterial.needsUpdate = true;
+                }
+            );
+
+            let targetX = 0;
+            let targetY = 0;
+            let dragging = false;
+            let startX = 0;
+            let startY = 0;
+
+            stage.addEventListener("pointerdown", e => {
+                if (!allowFullDrag) return;
+                dragging = true;
+                startX = e.clientX;
+                startY = e.clientY;
+            });
+
+            stage.addEventListener("pointermove", event => {
+                const rect = stage.getBoundingClientRect();
+                if (allowFullDrag && dragging) {
+                    targetY += (event.clientX - startX) * 0.015;
+                    targetX += (event.clientY - startY) * 0.015;
+                    startX = event.clientX;
+                    startY = event.clientY;
+                } else if (!allowFullDrag) {
+                    targetY = ((event.clientX - rect.left) / rect.width - 0.5) * 0.65;
+                    targetX = ((event.clientY - rect.top) / rect.height - 0.5) * 0.42;
+                }
+            });
+
+            window.addEventListener("pointerup", () => {
+                dragging = false;
+            });
+
+            stage.addEventListener("pointerleave", () => {
+                if (!allowFullDrag) {
+                    targetX = 0;
+                    targetY = 0;
+                }
+            });
+
+            const clock = new THREE.Clock();
+            renderer.setAnimationLoop(() => {
+                const elapsed = clock.getElapsedTime();
+                productGroup.rotation.x += (targetX - productGroup.rotation.x) * 0.08;
+                productGroup.rotation.y += (targetY - productGroup.rotation.y) * 0.08;
+                productGroup.position.y = Math.sin(elapsed * 1.6) * 0.04;
+                floatingGem.rotation.y = elapsed * 1.8;
+                floatingGem.rotation.x = elapsed * 1.1;
+                renderer.render(scene, camera);
+            });
+
+            const resizeObserver = new ResizeObserver(() => {
+                const w = stage.clientWidth;
+                const h = stage.clientHeight;
+                if (!w || !h) return;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+            resizeObserver.observe(stage);
+
+            const record = { renderer, resizeObserver, scene };
+            productRenderers.push(record);
+            return record;
+        }
+
+        // =========================================================================
+        // 3. DATA LOADING, FILTERING & UI RENDERING
+        // =========================================================================
+        async function loadProducts() {
+            const grid = document.getElementById("content-grid");
+            grid.innerHTML = `
+                <div class="col-span-full text-center py-14 glass-panel rounded-3xl">
+                    <div class="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+                    <p class="text-emerald-900 font-medium">Initializing 3D Showroom...</p>
+                </div>
+            `;
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 2200);
+
+                const response = await fetch("http://127.0.0.1:8000/store/products", {
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+
+                if (!response.ok) throw new Error(`API error: ${response.status}`);
+                const data = await response.json();
+                if (!Array.isArray(data)) throw new Error("Invalid API payload");
+
+                allProducts = data;
+            } catch (error) {
+                // Gracefully use built-in 3D catalog when local backend isn't running
+                allProducts = FALLBACK_PRODUCTS;
+                document.getElementById("demoBanner").classList.remove("hidden");
+            }
+
+            const keyword = new URLSearchParams(window.location.search).get("search") || "";
+            document.getElementById("searchInput").value = keyword;
+            filterAndDisplayProducts();
+        }
+
+        function filterAndDisplayProducts() {
+            const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+
+            let filtered = allProducts.filter(product => {
+                const searchableText = [
+                    product.name,
+                    product.description,
+                    product.category,
+                    product.location
+                ]
+                    .map(v => String(v || "").toLowerCase())
+                    .join(" ");
+
+                const matchesSearch = searchableText.includes(keyword);
+                const category = String(product.category || "").toLowerCase();
+                const matchesCategory =
+                    activeCategory === "All" || category === activeCategory.toLowerCase();
+
+                return matchesSearch && matchesCategory;
+            });
+
+            const sortValue = document.getElementById("sortSelect").value;
+            if (sortValue === "low") {
+                filtered.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+            } else if (sortValue === "high") {
+                filtered.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+            } else if (sortValue === "newest") {
+                filtered.sort(
+                    (a, b) =>
+                        new Date(b.created_at || b.harvest_date || 0) -
+                        new Date(a.created_at || a.harvest_date || 0)
+                );
+            }
+
+            displayProducts(filtered);
+        }
+
+        function resolveProductImage(product) {
+            const imagePath = Array.isArray(product.images) ? product.images[0] : product.images;
+            if (!imagePath) return "https://placehold.co/600x400/ecfdf5/065f46?text=GreenOasis+3D";
+            const str = String(imagePath);
+            if (str.startsWith("http") || str.startsWith("/")) return str;
+            return "/" + str;
+        }
+
+        function displayProducts(products) {
+            disposeProductRenderers();
+
+            const grid = document.getElementById("content-grid");
+            grid.innerHTML = "";
+
+            if (!products.length) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-16 glass-panel rounded-3xl">
+                        <h2 class="text-2xl font-bold text-slate-800">No 3D Products Found</h2>
+                        <p class="text-slate-600 mt-2">Try clearing your search filter or switching categories.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            products.forEach(product => {
+                const image = resolveProductImage(product);
+                const isWishlisted = wishlist.some(item => item.id === product.id);
+
+                const card = document.createElement("div");
+                card.className = "product-card glass-panel rounded-3xl shadow-xl overflow-hidden flex flex-col";
+
+                card.innerHTML = `
+                    <div class="product-3d-stage relative">
+                        <div class="absolute top-3 left-3 z-10 bg-emerald-950/75 text-emerald-100 text-[11px] font-semibold px-2.5 py-1 rounded-full backdrop-blur-xs">
+                            ${escapeHTML(product.category || "Eco")}
+                        </div>
+                        <div class="absolute top-3 right-3 z-10 bg-white/85 text-emerald-900 text-[11px] font-bold px-3 py-1 rounded-full shadow-xs">
+                            3D VIEW
+                        </div>
+                    </div>
+
+                    <div class="p-5 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start gap-2">
+                                <h2 class="font-bold text-lg text-slate-900 leading-snug">
+                                    ${escapeHTML(product.name || "Unnamed Product")}
+                                </h2>
+                                ${
+                                    product.is_organic
+                                        ? `<span class="shrink-0 bg-emerald-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">Organic</span>`
+                                        : ""
+                                }
+                            </div>
+
+                            <p class="text-sm text-slate-600 mt-2 line-clamp-2">
+                                ${escapeHTML(product.description || "")}
+                            </p>
+                        </div>
+
+                        <div>
+                            <div class="mt-4 pt-3 border-t border-emerald-900/10 flex justify-between items-center">
+                                <span class="text-emerald-800 font-bold text-xl">
+                                    ₹${escapeHTML(product.price ?? 0)}
+                                </span>
+                                <span class="text-xs font-medium text-slate-500 bg-emerald-100/70 px-2.5 py-1 rounded-lg">
+                                    ${escapeHTML(product.stock ?? product.quantity ?? 0)} ${escapeHTML(product.unit || "left")}
+                                </span>
+                            </div>
+
+                            <div class="flex gap-2 mt-4">
+                                <button data-action="inspect"
+                                    class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-medium text-sm py-2.5 rounded-xl transition">
+                                    360° Inspect
+                                </button>
+
+                                <button data-action="wishlist"
+                                    aria-label="Toggle Wishlist"
+                                    class="px-3.5 ${isWishlisted ? "bg-pink-500 text-white" : "bg-pink-100 text-pink-600 hover:bg-pink-200"} rounded-xl transition font-bold">
+                                    ♥
+                                </button>
+
+                                <button data-action="cart"
+                                    class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-2.5 rounded-xl shadow-sm transition">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                card.querySelector('[data-action="inspect"]').addEventListener("click", () => openInspectModal(product));
+                card.querySelector('[data-action="wishlist"]').addEventListener("click", () => toggleWishlist(product));
+                card.querySelector('[data-action="cart"]').addEventListener("click", () => addToCart(product));
+
+                grid.appendChild(card);
+
+                const stage = card.querySelector(".product-3d-stage");
+                createProduct3D(stage, image, product.category, false);
+            });
+        }
+
+        // =========================================================================
+        // 4. CART, WISHLIST, 360° MODAL & TOAST SYSTEM
+        // =========================================================================
+        function showToast(message) {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = "bg-emerald-950 text-emerald-50 border border-emerald-500/40 px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5 transition-all duration-300";
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(8px)";
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function updateBadges() {
+            const totalCartItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById("cartBadge").textContent = totalCartItems;
+
+            const wishBadge = document.getElementById("wishlistBadge");
+            wishBadge.textContent = wishlist.length;
+            wishBadge.classList.toggle("hidden", wishlist.length === 0);
+        }
+
+        function addToCart(product) {
+            const existing = cart.find(item => item.id === product.id);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            updateBadges();
+            showToast(`Added "${product.name}" to your cart`);
+        }
+
+        function toggleWishlist(product) {
+            const idx = wishlist.findIndex(item => item.id === product.id);
+            if (idx > -1) {
+                wishlist.splice(idx, 1);
+                showToast(`Removed "${product.name}" from wishlist`);
+            } else {
+                wishlist.push(product);
+                showToast(`Saved "${product.name}" to wishlist`);
+            }
+            updateBadges();
+            filterAndDisplayProducts();
+        }
+
+        // Slide-over Drawer Logic
+        const sideDrawer = document.getElementById("sideDrawer");
+        const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+        function openDrawer(mode) {
+            const title = document.getElementById("drawerTitle");
+            const itemsContainer = document.getElementById("drawerItems");
+            const footer = document.getElementById("drawerFooter");
+
+            drawerBackdrop.classList.remove("hidden");
+            sideDrawer.classList.remove("translate-x-full");
+
+            if (mode === "cart") {
+                title.textContent = `Your Cart (${cart.reduce((s, i) => s + i.qty, 0)})`;
+                if (!cart.length) {
+                    itemsContainer.innerHTML = `<p class="text-slate-500 text-center py-12">Your botanical cart is empty.</p>`;
+                    footer.innerHTML = "";
+                } else {
+                    itemsContainer.innerHTML = cart.map(item => `
+                        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                            <div>
+                                <h4 class="font-semibold text-slate-900 text-sm">${escapeHTML(item.name)}</h4>
+                                <p class="text-xs text-emerald-700 font-bold mt-0.5">₹${item.price} × ${item.qty}</p>
+                            </div>
+                            <button data-remove-cart="${item.id}" class="text-xs text-red-600 hover:underline font-medium">Remove</button>
+                        </div>
+                    `).join("");
+
+                    itemsContainer.querySelectorAll("[data-remove-cart]").forEach(btn => {
+                        btn.addEventListener("click", () => {
+                            const id = Number(btn.dataset.removeCart);
+                            cart = cart.filter(i => i.id !== id);
+                            updateBadges();
+                            openDrawer("cart");
+                        });
+                    });
+
+                    const total = cart.reduce((sum, item) => sum + Number(item.price) * item.qty, 0);
+                    footer.innerHTML = `
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-slate-600 font-medium">Subtotal</span>
+                            <span class="text-xl font-bold text-emerald-800">₹${total}</span>
+                        </div>
+                        <button id="checkoutBtn" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md transition">
+                            Proceed to Checkout
+                        </button>
+                    `;
+                    document.getElementById("checkoutBtn").addEventListener("click", () => {
+                        cart = [];
+                        updateBadges();
+                        closeDrawer();
+                        showToast("Order placed! Thank you for shopping sustainably.");
+                    });
+                }
+            } else {
+                title.textContent = `Saved Wishlist (${wishlist.length})`;
+                footer.innerHTML = "";
+                if (!wishlist.length) {
+                    itemsContainer.innerHTML = `<p class="text-slate-500 text-center py-12">No saved plants or eco items yet.</p>`;
+                } else {
+                    itemsContainer.innerHTML = wishlist.map(item => `
+                        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-pink-50/60 border border-pink-100">
+                            <div>
+                                <h4 class="font-semibold text-slate-900 text-sm">${escapeHTML(item.name)}</h4>
+                                <p class="text-xs text-emerald-700 font-bold mt-0.5">₹${item.price}</p>
+                            </div>
+                            <button data-move-cart="${item.id}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Move to Cart</button>
+                        </div>
+                    `).join("");
+
+                    itemsContainer.querySelectorAll("[data-move-cart]").forEach(btn => {
+                        btn.addEventListener("click", () => {
+                            const id = Number(btn.dataset.moveCart);
+                            const found = wishlist.find(i => i.id === id);
+                            if (found) {
+                                addToCart(found);
+                                wishlist = wishlist.filter(i => i.id !== id);
+                                updateBadges();
+                                filterAndDisplayProducts();
+                                openDrawer("wishlist");
+                            }
+                        });
+                    });
+                }
+            }
+        }
+
+        function closeDrawer() {
+            sideDrawer.classList.add("translate-x-full");
+            drawerBackdrop.classList.add("hidden");
+        }
+
+        document.getElementById("openCartBtn").addEventListener("click", () => openDrawer("cart"));
+        document.getElementById("openWishlistBtn").addEventListener("click", () => openDrawer("wishlist"));
+        document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+        drawerBackdrop.addEventListener("click", closeDrawer);
+
+        // 360° Interactive Modal Logic
+        let modalRendererRecord = null;
+        function openInspectModal(product) {
+            const modal = document.getElementById("inspectModal");
+            const stage = document.getElementById("modal3dStage");
+
+            // Remove old canvas if present
+            const oldCanvas = stage.querySelector("canvas");
+            if (oldCanvas) oldCanvas.remove();
+
+            document.getElementById("modalCategory").textContent = product.category || "Eco Collection";
+            document.getElementById("modalTitle").textContent = product.name;
+            document.getElementById("modalPrice").textContent = `₹${product.price}`;
+            document.getElementById("modalDesc").textContent = product.description || "";
+            document.getElementById("modalStock").textContent = `${product.stock ?? 0} ${product.unit || "units"} available`;
+            document.getElementById("modalOrganic").classList.toggle("hidden", !product.is_organic);
+            document.getElementById("modalFullPageLink").href = `/admin/product_details.html?id=${encodeURIComponent(product.id)}`;
+
+            document.getElementById("modalAddCartBtn").onclick = () => {
+                addToCart(product);
+                closeInspectModal();
+            };
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+
+            modalRendererRecord = createProduct3D(
+                stage,
+                resolveProductImage(product),
+                product.category,
+                true
+            );
+        }
+
+        function closeInspectModal() {
+            const modal = document.getElementById("inspectModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            if (modalRendererRecord) {
+                modalRendererRecord.renderer.setAnimationLoop(null);
+                modalRendererRecord.resizeObserver.disconnect();
+                modalRendererRecord.renderer.dispose();
+                modalRendererRecord = null;
+            }
+        }
+
+        document.getElementById("closeModalBtn").addEventListener("click", closeInspectModal);
+        document.getElementById("inspectModal").addEventListener("click", e => {
+            if (e.target.id === "inspectModal") closeInspectModal();
+        });
+
+        function escapeHTML(value) {
+            return String(value).replace(/[&<>"']/g, ch => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[ch]);
+        }
+
+        // Search, Sort & Category Events
+        document.getElementById("searchInput").addEventListener("input", filterAndDisplayProducts);
+        document.getElementById("sortSelect").addEventListener("change", filterAndDisplayProducts);
+
+        document.querySelectorAll("[data-category]").forEach(button => {
+            button.addEventListener("click", () => {
+                activeCategory = button.dataset.category;
+                document.querySelectorAll("[data-category]").forEach(btn => {
+                    btn.classList.remove("bg-emerald-500", "text-white", "font-semibold", "shadow-md");
+                    btn.classList.add("bg-white/90", "text-emerald-900", "font-medium");
+                });
+                button.classList.remove("bg-white/90", "text-emerald-900", "font-medium");
+                button.classList.add("bg-emerald-500", "text-white", "font-semibold", "shadow-md");
+                filterAndDisplayProducts();
+            });
+        });
+
+        // Start 3D World & Load Catalog on Window Load
+        window.addEventListener("load", () => {
+            animateBackground();
+            loadProducts();
+        });
+    </script>
+</body>
+</html>

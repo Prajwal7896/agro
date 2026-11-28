@@ -8,11 +8,18 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 from sqlalchemy.sql import func
+from pathlib import Path
 
 import os
 from sqlalchemy import create_engine
 from sqlalchemy.engine import make_url
-
+from dotenv import load_dotenv
+BASE_DIR = Path(__file__).resolve().parent.parent
+ENV_FILE = BASE_DIR / ".env"
+load_dotenv(dotenv_path=ENV_FILE, override=True)
+print("ENV FILE:", ENV_FILE)
+print("ENV EXISTS:", ENV_FILE.exists())
+print("DATABASE_URL LOADED:", bool(os.getenv("DATABASE_URL")))
 DATABASE_URL = os.getenv("DATABASE_URL")
 
 if not DATABASE_URL:

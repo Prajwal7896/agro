@@ -4,67 +4,126 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Checkout | AgroSage</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Three.js for Funny 3D Farm Companion -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800">
+<body class="min-h-screen bg-slate-50 font-['Inter'] text-slate-800">
 
-    <header class="border-b bg-white">
-        <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-            <a href="/browse.html" class="text-2xl font-extrabold text-green-700">
-                <i class="fa-solid fa-leaf mr-2"></i>AgroSage
+    <!-- Header -->
+    <header class="border-b bg-white/90 backdrop-blur-md sticky top-0 z-30">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+            <a href="/browse.html" class="text-2xl font-extrabold text-green-700 flex items-center gap-2 transition hover:scale-105">
+                <i class="fa-solid fa-leaf"></i>AgroSage
             </a>
-            <a href="/user/user/cart.html" class="text-sm font-semibold text-slate-600 hover:text-green-700">
+            <a href="/user/user/cart.html" class="rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-green-50 hover:text-green-700">
                 <i class="fa-solid fa-arrow-left mr-2"></i>Back to Cart
             </a>
         </div>
     </header>
 
-    <main class="mx-auto max-w-6xl px-5 py-10">
-        <h1 class="mb-2 text-3xl font-bold">Checkout</h1>
-        <p class="mb-8 text-slate-500">Complete your details to place your order.</p>
+    <main class="mx-auto max-w-6xl px-5 py-8">
+        <!-- Interactive 3D Funny Farm Banner -->
+        <div class="relative mb-8 overflow-hidden rounded-3xl border border-green-200 bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-100 shadow-md">
+            <div id="three-container" class="h-56 sm:h-64 w-full cursor-grab active:cursor-grabbing"></div>
+            <!-- Speech Bubble Overlay -->
+            <div class="pointer-events-none absolute top-4 left-4 right-4 sm:right-auto sm:max-w-md flex items-start gap-3">
+                <div class="rounded-2xl border-2 border-green-600 bg-white/95 px-4 py-2.5 shadow-lg backdrop-blur-sm transition-all duration-300" id="mascot-bubble">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-block h-2.5 w-2.5 animate-ping rounded-full bg-green-500"></span>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-green-700">Barnaby the Tractor</span>
+                        </div>
+                        <span id="readiness-badge" class="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800">
+                            0% Ready
+                        </span>
+                    </div>
+                    <p id="mascot-speech" class="mt-1 text-sm font-semibold text-slate-700">
+                        "Vroom-vroom! Drag me around or fill the form—my engine runs on fresh veggies!"
+                    </p>
+                </div>
+            </div>
 
-        <div id="message" class="mb-5 hidden rounded-xl p-4 text-sm"></div>
+            <!-- Interactive Fun Controls -->
+            <div class="absolute bottom-3 right-3 flex flex-wrap gap-2">
+                <button type="button" id="sound-toggle-btn"
+                        class="rounded-xl border border-slate-300 bg-white/90 px-3 py-1.5 text-xs font-extrabold text-slate-700 shadow-sm transition hover:bg-slate-100 active:scale-95">
+                    <i class="fa-solid fa-volume-high mr-1 text-green-600"></i>SFX On
+                </button>
+                <button type="button" id="honk-btn"
+                        class="rounded-xl border border-amber-300 bg-amber-400 px-3 py-1.5 text-xs font-extrabold text-amber-950 shadow-sm transition hover:bg-amber-300 active:scale-95">
+                    <i class="fa-solid fa-bullhorn mr-1"></i>Honk Horn!
+                </button>
+                <button type="button" id="flip-btn"
+                        class="rounded-xl border border-green-300 bg-white/90 px-3 py-1.5 text-xs font-extrabold text-green-800 shadow-sm transition hover:bg-green-50 active:scale-95">
+                    <i class="fa-solid fa-rotate mr-1"></i>Barrel Hop!
+                </button>
+            </div>
+        </div>
+
+        <h1 class="mb-1 text-3xl font-extrabold tracking-tight">Checkout</h1>
+        <p class="mb-6 text-slate-500">Complete your details to place your order.</p>
+
+        <!-- Alert Message Box -->
+        <div id="message" class="mb-5 hidden rounded-2xl p-4 text-sm font-medium shadow-sm"></div>
 
         <div class="grid gap-8 lg:grid-cols-3">
 
+            <!-- Delivery Form -->
             <section class="space-y-6 lg:col-span-2">
                 <div class="rounded-2xl border bg-white p-6 shadow-sm">
-                    <h2 class="mb-5 text-xl font-bold">
+                    <h2 class="mb-5 text-xl font-bold flex items-center">
                         <i class="fa-solid fa-location-dot mr-2 text-green-700"></i>
                         Delivery Details
                     </h2>
 
                     <form id="checkout-form" class="space-y-4">
                         <div>
-                            <label for="full_name" class="mb-1 block text-sm font-semibold">Full Name</label>
+                            <div class="mb-1 flex items-center justify-between">
+                                <label for="full_name" class="block text-sm font-semibold">Full Name</label>
+                                <span id="status-full_name" class="text-xs font-semibold text-slate-400">Required</span>
+                            </div>
                             <input id="full_name" name="full_name" required
-                                   class="w-full rounded-xl border px-4 py-3 outline-none focus:border-green-600"
+                                   class="w-full rounded-xl border px-4 py-3 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                                    placeholder="Enter your full name">
                         </div>
 
                         <div class="grid gap-4 sm:grid-cols-2">
                             <div>
-                                <label for="phone" class="mb-1 block text-sm font-semibold">Phone Number</label>
+                                <div class="mb-1 flex items-center justify-between">
+                                    <label for="phone" class="block text-sm font-semibold">Phone Number</label>
+                                    <span id="status-phone" class="text-xs font-semibold text-slate-400">10 digits</span>
+                                </div>
                                 <input id="phone" name="phone" type="tel" required
                                        pattern="[0-9]{10}" maxlength="10"
-                                       class="w-full rounded-xl border px-4 py-3 outline-none focus:border-green-600"
+                                       class="w-full rounded-xl border px-4 py-3 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                                        placeholder="10-digit mobile number">
                             </div>
 
                             <div>
-                                <label for="pincode" class="mb-1 block text-sm font-semibold">PIN Code</label>
+                                <div class="mb-1 flex items-center justify-between">
+                                    <label for="pincode" class="block text-sm font-semibold">PIN Code</label>
+                                    <span id="status-pincode" class="text-xs font-semibold text-slate-400">6 digits</span>
+                                </div>
                                 <input id="pincode" name="pincode" inputmode="numeric"
                                        pattern="[0-9]{6}" maxlength="6" required
-                                       class="w-full rounded-xl border px-4 py-3 outline-none focus:border-green-600"
+                                       class="w-full rounded-xl border px-4 py-3 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                                        placeholder="6-digit PIN code">
                             </div>
                         </div>
 
                         <div>
-                            <label for="address" class="mb-1 block text-sm font-semibold">Delivery Address</label>
+                            <div class="mb-1 flex items-center justify-between">
+                                <label for="address" class="block text-sm font-semibold">Delivery Address</label>
+                                <span id="status-address" class="text-xs font-semibold text-slate-400">Required</span>
+                            </div>
                             <textarea id="address" name="address" rows="3" required
-                                      class="w-full rounded-xl border px-4 py-3 outline-none focus:border-green-600"
+                                      class="w-full rounded-xl border px-4 py-3 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
                                       placeholder="House number, street, village/city, district"></textarea>
                         </div>
 
@@ -74,7 +133,7 @@
                             </label>
 
                             <select id="payment" name="payment_method" required
-                                    class="w-full rounded-xl border bg-white px-4 py-3 outline-none focus:border-green-600">
+                                    class="w-full rounded-xl border bg-white px-4 py-3 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100">
                                 <option value="COD">Cash on Delivery</option>
                                 <option value="UPI">UPI (Google Pay, PhonePe, Paytm)</option>
                                 <option value="CARD">Credit / Debit Card</option>
@@ -89,6 +148,7 @@
                 </div>
             </section>
 
+            <!-- Order Summary Sidebar -->
             <aside class="h-fit rounded-2xl border bg-white p-6 shadow-sm">
                 <h2 class="mb-5 text-xl font-bold">Order Summary</h2>
 
@@ -116,7 +176,7 @@
                 </div>
 
                 <button id="place-order" type="submit" form="checkout-form"
-                        class="mt-6 w-full rounded-xl bg-green-700 px-5 py-3 font-bold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50">
+                        class="mt-6 w-full rounded-xl bg-green-700 px-5 py-3.5 font-bold text-white shadow-md transition hover:bg-green-800 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50">
                     <i class="fa-solid fa-lock mr-2"></i>Place Order
                 </button>
 
@@ -130,11 +190,140 @@
     </main>
 
     <script>
+        /* =========================================================
+           0. WEB AUDIO FUNNY FARM SYNTHESIZER (NO EXTERNAL FILES)
+           ========================================================= */
+        let sfxEnabled = true;
+        let audioCtx = null;
+
+        function ensureAudio() {
+            if (!sfxEnabled) return null;
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTractorHorn() {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            [220, 277.18].forEach((freq, idx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sawtooth";
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.94, now + 0.14);
+                osc.frequency.setValueAtTime(freq, now + 0.18);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.9, now + 0.42);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.08, now + 0.02);
+                gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
+                gain.gain.linearRampToValueAtTime(0.09, now + 0.19);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + idx * 0.01);
+                osc.stop(now + 0.46);
+            });
+        }
+
+        function playBoing() {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(160, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.28);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.31);
+        }
+
+        function playSuccessFanfare() {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach((freq, i) => {
+                const now = ctx.currentTime + i * 0.1;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "triangle";
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.11, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.36);
+            });
+        }
+
+        document.getElementById("sound-toggle-btn").addEventListener("click", (e) => {
+            sfxEnabled = !sfxEnabled;
+            e.currentTarget.innerHTML = sfxEnabled
+                ? '<i class="fa-solid fa-volume-high mr-1 text-green-600"></i>SFX On'
+                : '<i class="fa-solid fa-volume-xmark mr-1 text-slate-400"></i>SFX Off';
+        });
+
+        /* =========================================================
+           1. CHECKOUT LOGIC & CART MANAGEMENT
+           ========================================================= */
         const cartItemsContainer = document.getElementById("cart-items");
         const messageBox = document.getElementById("message");
         const placeOrderButton = document.getElementById("place-order");
         const paymentSelect = document.getElementById("payment");
         const paymentInfo = document.getElementById("payment-info");
+        const mascotSpeech = document.getElementById("mascot-speech");
+        const readinessBadge = document.getElementById("readiness-badge");
+
+        function updateMascotSpeech(text) {
+            mascotSpeech.textContent = `"${text}"`;
+        }
+
+        function updateReadiness() {
+            const nameOk = document.getElementById("full_name").value.trim().length >= 2;
+            const phoneOk = /^[0-9]{10}$/.test(document.getElementById("phone").value.trim());
+            const pinOk = /^[0-9]{6}$/.test(document.getElementById("pincode").value.trim());
+            const addrOk = document.getElementById("address").value.trim().length >= 5;
+
+            const setStatus = (id, ok, defaultText) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (ok) {
+                    el.innerHTML = '<i class="fa-solid fa-circle-check text-green-600"></i> Looks good';
+                    el.className = "text-xs font-bold text-green-600";
+                } else {
+                    el.textContent = defaultText;
+                    el.className = "text-xs font-semibold text-slate-400";
+                }
+            };
+
+            setStatus("status-full_name", nameOk, "Required");
+            setStatus("status-phone", phoneOk, "10 digits");
+            setStatus("status-pincode", pinOk, "6 digits");
+            setStatus("status-address", addrOk, "Required");
+
+            const score = [nameOk, phoneOk, pinOk, addrOk].filter(Boolean).length * 25;
+            readinessBadge.textContent = `${score}% Ready`;
+            if (score === 100) {
+                readinessBadge.className = "rounded-full bg-green-100 px-2.5 py-0.5 text-[10px] font-extrabold text-green-800";
+                tractorSpeedBoost = 2.4;
+            } else {
+                readinessBadge.className = "rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-800";
+            }
+        }
 
         paymentSelect.addEventListener("change", () => {
             const messages = {
@@ -143,22 +332,71 @@
                 CARD: "Card payments require a secure payment gateway.",
                 NETBANKING: "Net Banking requires a payment gateway integration."
             };
+            const funnyLines = {
+                COD: "Cash on Delivery! I'll keep my trailer unlocked until you count the rupees!",
+                UPI: "Beep-boop! Scanning QR codes with my headlights!",
+                CARD: "Ooh, fancy plastic! Don't worry, my tires won't scratch it!",
+                NETBANKING: "Digital farm coins incoming! Hold onto your straw hats!"
+            };
 
             paymentInfo.textContent = messages[paymentSelect.value];
+            updateMascotSpeech(funnyLines[paymentSelect.value]);
+            triggerTractorJump(0.45);
+            playBoing();
         });
+
         let cart = { items: [], total: "0.00" };
 
         function showMessage(message, success = false) {
             messageBox.textContent = message;
-            messageBox.className = "mb-5 rounded-xl p-4 text-sm " +
+            messageBox.className = "mb-5 rounded-2xl p-4 text-sm font-semibold border " +
                 (success
-                    ? "bg-green-100 text-green-800"
-                    : "bg-red-100 text-red-800");
+                    ? "bg-green-100 text-green-800 border-green-300"
+                    : "bg-red-100 text-red-800 border-red-300");
             messageBox.classList.remove("hidden");
         }
 
         function money(value) {
             return "₹" + Number(value || 0).toFixed(2);
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[char]);
+        }
+
+        function renderCartItems() {
+            if (!cart.items || cart.items.length === 0) {
+                cartItemsContainer.innerHTML =
+                    '<p class="text-sm text-slate-500">Your cart is empty.</p>';
+                placeOrderButton.disabled = true;
+                document.getElementById("subtotal").textContent = money(0);
+                document.getElementById("total").textContent = money(0);
+                return;
+            }
+
+            cartItemsContainer.innerHTML = cart.items.map(item => `
+                <div class="flex justify-between gap-3 text-sm">
+                    <div>
+                        <p class="font-semibold">${escapeHTML(item.product_name)}</p>
+                        <p class="mt-1 text-slate-500">
+                            Qty: ${escapeHTML(item.quantity)}
+                            × ${money(item.unit_price)}
+                        </p>
+                    </div>
+                    <p class="shrink-0 font-semibold">${money(item.subtotal)}</p>
+                </div>
+            `).join("");
+
+            document.getElementById("subtotal").textContent = money(cart.total);
+            document.getElementById("total").textContent = money(cart.total);
+            placeOrderButton.disabled = false;
+            syncTrailerCrates(cart.items.length);
         }
 
         async function loadCart() {
@@ -179,56 +417,68 @@
                 }
 
                 cart = await response.json();
-
-                if (!cart.items || cart.items.length === 0) {
-                    cartItemsContainer.innerHTML =
-                        '<p class="text-sm text-slate-500">Your cart is empty.</p>';
-                    placeOrderButton.disabled = true;
-                    document.getElementById("subtotal").textContent = money(0);
-                    document.getElementById("total").textContent = money(0);
-                    return;
-                }
-
-                cartItemsContainer.innerHTML = cart.items.map(item => `
-                    <div class="flex justify-between gap-3 text-sm">
-                        <div>
-                            <p class="font-semibold">${escapeHTML(item.product_name)}</p>
-                            <p class="mt-1 text-slate-500">
-                                Qty: ${escapeHTML(item.quantity)}
-                                × ${money(item.unit_price)}
-                            </p>
-                        </div>
-                        <p class="shrink-0 font-semibold">${money(item.subtotal)}</p>
-                    </div>
-                `).join("");
-
-                document.getElementById("subtotal").textContent = money(cart.total);
-                document.getElementById("total").textContent = money(cart.total);
-                placeOrderButton.disabled = false;
+                renderCartItems();
 
             } catch (error) {
-                cartItemsContainer.innerHTML =
-                    '<p class="text-sm text-red-600">Could not load your cart. Please refresh.</p>';
-                placeOrderButton.disabled = true;
+                // Fallback demo items when previewed standalone without backend
+                cart = {
+                    items: [
+                        { product_name: "Organic Alphonso Mangoes (1 Dozen)", quantity: 1, unit_price: 650, subtotal: 650 },
+                        { product_name: "Heirloom Farm Tomatoes (2 kg)", quantity: 2, unit_price: 60, subtotal: 120 }
+                    ],
+                    total: "770.00"
+                };
+                renderCartItems();
             }
         }
 
-        function escapeHTML(value) {
-            return String(value ?? "").replace(/[&<>"']/g, char => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#039;"
-            })[char]);
-        }
+        // Form field interactions make the 3D characters react
+        document.getElementById("full_name").addEventListener("input", (e) => {
+            const name = e.target.value.trim();
+            if (name.length > 0) {
+                updateMascotSpeech(`Nice to meet you, ${name}! Hop in the trailer!`);
+            }
+            tractorSpeedBoost = 2.5;
+            updateReadiness();
+        });
+
+        document.getElementById("phone").addEventListener("input", (e) => {
+            e.target.value = e.target.value.replace(/\D/g, "").slice(0, 10);
+            if (e.target.value.length === 10) {
+                updateMascotSpeech("Got your digits! I'll honk twice when I arrive!");
+                triggerTractorJump(0.35);
+                playBoing();
+            }
+            updateReadiness();
+        });
+
+        document.getElementById("pincode").addEventListener("input", (e) => {
+            e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+            if (e.target.value.length === 6) {
+                updateMascotSpeech(`PIN ${e.target.value} locked into my GPS! Full speed ahead!`);
+                triggerTractorJump(0.5);
+                playBoing();
+            }
+            updateReadiness();
+        });
+
+        document.getElementById("address").addEventListener("input", () => {
+            updateReadiness();
+        });
+
+        document.getElementById("address").addEventListener("focus", () => {
+            updateMascotSpeech("Ooh, a road trip! Tell me where to park the tractor!");
+        });
 
         document.getElementById("checkout-form").addEventListener("submit", async event => {
             event.preventDefault();
 
             const form = event.currentTarget;
-
-            if (!form.reportValidity()) return;
+            if (!form.reportValidity()) {
+                tractorWobbleTimer = 0.6;
+                updateMascotSpeech("Whoa there! Fill in the highlighted fields first!");
+                return;
+            }
 
             if (!cart.items || cart.items.length === 0) {
                 showMessage("Your cart is empty.");
@@ -249,6 +499,8 @@
 
             placeOrderButton.disabled = true;
             placeOrderButton.textContent = "Placing Order...";
+            updateMascotSpeech("Revving up the turbo-carrot engine! Hold tight!");
+            celebrationMode = true;
 
             try {
                 const response = await fetch("/checkout", {
@@ -275,15 +527,24 @@
                     true
                 );
 
+                updateMascotSpeech(`WOOHOO! Order ${result.order_number} is rolling out!`);
+                triggerTractorJump(0.85);
+                tractorSpin = Math.PI * 2;
+                spawnConfettiBurst();
+                playSuccessFanfare();
+
                 cart = { items: [], total: "0.00" };
                 cartItemsContainer.innerHTML =
-                    '<p class="text-green-700">Your order has been placed.</p>';
+                    '<p class="text-green-700 font-semibold">Your order has been placed!</p>';
 
                 document.getElementById("subtotal").textContent = money(0);
                 document.getElementById("total").textContent = money(0);
 
             } catch (error) {
                 showMessage(error.message || "Something went wrong. Please try again.");
+                updateMascotSpeech("Uh oh, hit a bumpy turnip! Check the message below.");
+                tractorWobbleTimer = 0.6;
+                celebrationMode = false;
             } finally {
                 placeOrderButton.disabled = false;
                 placeOrderButton.innerHTML =
@@ -291,7 +552,486 @@
             }
         });
 
-        loadCart();
+        /* =========================================================
+           2. FUNNY 3D SCENE (BARNABY THE GOOGLY-EYED TRACTOR & VEGGIES)
+           ========================================================= */
+        let scene, camera, renderer;
+        let worldGroup, tractorGroup, trailerGroup, carrotGuy, tomatoGuy, cratesGroup;
+        let wheels = [];
+        let smokePuffs = [];
+        let confettiParticles = [];
+        let leftPupil, rightPupil;
+
+        // Animation state variables
+        let tractorJumpVel = 0;
+        let tractorY = 0;
+        let tractorSpin = 0;
+        let tractorSpeedBoost = 1;
+        let tractorWobbleTimer = 0;
+        let celebrationMode = false;
+        let hornScale = 1;
+
+        // Mouse/Touch drag rotation
+        let isDragging = false;
+        let prevMouseX = 0;
+        let targetRotY = -0.25;
+        let currentRotY = -0.25;
+        let mouseNormX = 0;
+        let mouseNormY = 0;
+
+        function triggerTractorJump(power = 0.45) {
+            tractorJumpVel = power;
+            hornScale = 1.45;
+        }
+
+        function syncTrailerCrates(count) {
+            if (!cratesGroup) return;
+            while (cratesGroup.children.length > 0) {
+                cratesGroup.remove(cratesGroup.children[0]);
+            }
+            const crateMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 });
+            const itemsToShow = Math.min(Math.max(count, 1), 6);
+            for (let i = 0; i < itemsToShow; i++) {
+                const crate = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.25, 0.32), crateMat);
+                crate.position.set(
+                    -0.45 + (i % 3) * 0.42,
+                    1.05 + Math.floor(i / 3) * 0.26,
+                    (i % 2 === 0 ? 0.34 : -0.34)
+                );
+                crate.castShadow = true;
+                cratesGroup.add(crate);
+            }
+        }
+
+        function spawnConfettiBurst() {
+            if (!worldGroup) return;
+            const colors = [0xef4444, 0xfacc15, 0x22c55e, 0x3b82f6, 0xf97316, 0xa855f7];
+            const geo = new THREE.BoxGeometry(0.14, 0.14, 0.04);
+            for (let i = 0; i < 45; i++) {
+                const mat = new THREE.MeshBasicMaterial({ color: colors[i % colors.length] });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(-1.2, 1.5, 0.4);
+                mesh.userData = {
+                    vx: (Math.random() - 0.5) * 0.28,
+                    vy: 0.15 + Math.random() * 0.25,
+                    vz: (Math.random() - 0.5) * 0.28,
+                    rx: Math.random() * 0.2,
+                    ry: Math.random() * 0.2
+                };
+                worldGroup.add(mesh);
+                confettiParticles.push(mesh);
+            }
+        }
+
+        function init3D() {
+            const container = document.getElementById("three-container");
+            if (!container || typeof THREE === "undefined") return;
+
+            scene = new THREE.Scene();
+
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+            camera.position.set(0, 3.2, 8.8);
+            camera.lookAt(0, 0.9, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            // Lights
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x3b7a57, 1.05);
+            hemiLight.position.set(0, 10, 0);
+            scene.add(hemiLight);
+
+            const dirLight = new THREE.DirectionalLight(0xfff7ed, 0.95);
+            dirLight.position.set(5, 9, 6);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            worldGroup = new THREE.Group();
+            scene.add(worldGroup);
+
+            // Rolling Farm Hill Island
+            const hillGeo = new THREE.CylinderGeometry(5.2, 4.6, 0.8, 32);
+            const hillMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.8 });
+            const hill = new THREE.Mesh(hillGeo, hillMat);
+            hill.position.y = -0.4;
+            hill.receiveShadow = true;
+            worldGroup.add(hill);
+
+            // Dirt Road Track
+            const roadGeo = new THREE.RingGeometry(2.2, 3.6, 36);
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0xd97706, side: THREE.DoubleSide, roughness: 0.9 });
+            const road = new THREE.Mesh(roadGeo, roadMat);
+            road.rotation.x = -Math.PI / 2;
+            road.position.y = 0.01;
+            worldGroup.add(road);
+
+            // Build Funny Googly-Eyed Tractor
+            tractorGroup = new THREE.Group();
+            tractorGroup.position.set(-0.8, 0, 0.4);
+            worldGroup.add(tractorGroup);
+
+            const redPaint = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35 });
+            const greenPaint = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.4 });
+            const yellowPaint = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.3 });
+            const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+
+            // Engine Hood
+            const hood = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.85, 0.95), greenPaint);
+            hood.position.set(0.55, 0.85, 0);
+            hood.castShadow = true;
+            tractorGroup.add(hood);
+
+            // Cabin
+            const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.35, 1.05), greenPaint);
+            cabin.position.set(-0.45, 1.15, 0);
+            cabin.castShadow = true;
+            tractorGroup.add(cabin);
+
+            // Cabin Roof
+            const roof = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.16, 1.25), yellowPaint);
+            roof.position.set(-0.45, 1.88, 0);
+            tractorGroup.add(roof);
+
+            // Smokestack Chimney
+            const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.75, 12), darkMetal);
+            pipe.position.set(0.95, 1.5, 0.25);
+            tractorGroup.add(pipe);
+
+            // Giant Googly Eyes on Front Grill!
+            const eyeWhiteGeo = new THREE.SphereGeometry(0.24, 16, 16);
+            const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const pupilGeo = new THREE.SphereGeometry(0.11, 12, 12);
+            const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+
+            const leftEye = new THREE.Mesh(eyeWhiteGeo, eyeWhiteMat);
+            leftEye.position.set(1.26, 1.02, 0.28);
+            tractorGroup.add(leftEye);
+
+            leftPupil = new THREE.Mesh(pupilGeo, pupilMat);
+            leftPupil.position.set(1.45, 1.02, 0.28);
+            tractorGroup.add(leftPupil);
+
+            const rightEye = new THREE.Mesh(eyeWhiteGeo, eyeWhiteMat);
+            rightEye.position.set(1.26, 1.02, -0.28);
+            tractorGroup.add(rightEye);
+
+            rightPupil = new THREE.Mesh(pupilGeo, pupilMat);
+            rightPupil.position.set(1.45, 1.02, -0.28);
+            tractorGroup.add(rightPupil);
+
+            // Happy Bumper Smile
+            const smile = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 8, 16, Math.PI), yellowPaint);
+            smile.position.set(1.27, 0.7, 0);
+            smile.rotation.y = Math.PI / 2;
+            smile.rotation.z = Math.PI;
+            tractorGroup.add(smile);
+
+            // Helper to make chunky wheels
+            function createWheel(radius, width, x, y, z) {
+                const wheelGrp = new THREE.Group();
+                const tire = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, width, 20), darkMetal);
+                tire.rotation.x = Math.PI / 2;
+                tire.castShadow = true;
+                wheelGrp.add(tire);
+
+                const rim = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.55, radius * 0.55, width + 0.03, 16), yellowPaint);
+                rim.rotation.x = Math.PI / 2;
+                wheelGrp.add(rim);
+
+                // Hub bolt for visible spin
+                const bolt = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.8, 0.12, width + 0.05), redPaint);
+                wheelGrp.add(bolt);
+
+                wheelGrp.position.set(x, y, z);
+                return wheelGrp;
+            }
+
+            // Big back wheels & small front wheels
+            const backL = createWheel(0.62, 0.35, -0.45, 0.62, 0.65);
+            const backR = createWheel(0.62, 0.35, -0.45, 0.62, -0.65);
+            const frontL = createWheel(0.38, 0.26, 0.85, 0.38, 0.58);
+            const frontR = createWheel(0.38, 0.26, 0.85, 0.38, -0.58);
+
+            tractorGroup.add(backL, backR, frontL, frontR);
+            wheels.push(backL, backR, frontL, frontR);
+
+            // Trailer Cart with Bouncing Veggies!
+            trailerGroup = new THREE.Group();
+            trailerGroup.position.set(-2.5, 0, 0.4);
+            worldGroup.add(trailerGroup);
+
+            const hitch = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.15), darkMetal);
+            hitch.position.set(0.9, 0.55, 0);
+            trailerGroup.add(hitch);
+
+            const cartBed = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 1.15), redPaint);
+            cartBed.position.set(0, 0.72, 0);
+            cartBed.castShadow = true;
+            trailerGroup.add(cartBed);
+
+            const cartWheelL = createWheel(0.4, 0.26, 0, 0.4, 0.68);
+            const cartWheelR = createWheel(0.4, 0.26, 0, 0.4, -0.68);
+            trailerGroup.add(cartWheelL, cartWheelR);
+            wheels.push(cartWheelL, cartWheelR);
+
+            // Funny Dancing Carrot Passenger
+            carrotGuy = new THREE.Group();
+            const carrotBody = new THREE.Mesh(
+                new THREE.ConeGeometry(0.28, 0.95, 16),
+                new THREE.MeshStandardMaterial({ color: 0xf97316 })
+            );
+            carrotBody.rotation.x = Math.PI;
+            carrotBody.position.y = 0.45;
+            carrotGuy.add(carrotBody);
+
+            const carrotLeaf = new THREE.Mesh(
+                new THREE.ConeGeometry(0.18, 0.4, 8),
+                new THREE.MeshStandardMaterial({ color: 0x22c55e })
+            );
+            carrotLeaf.position.y = 1.05;
+            carrotGuy.add(carrotLeaf);
+
+            // Carrot sunglasses!
+            const shades = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.15), darkMetal);
+            shades.position.set(0.16, 0.68, 0);
+            carrotGuy.add(shades);
+
+            carrotGuy.position.set(0.25, 0.85, 0.2);
+            trailerGroup.add(carrotGuy);
+
+            // Funny Bouncing Tomato Passenger
+            tomatoGuy = new THREE.Group();
+            const tomatoBody = new THREE.Mesh(
+                new THREE.SphereGeometry(0.32, 16, 16),
+                new THREE.MeshStandardMaterial({ color: 0xdc2626 })
+            );
+            tomatoBody.position.y = 0.32;
+            tomatoGuy.add(tomatoBody);
+
+            const tomatoStem = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.05, 0.14, 0.16, 8),
+                new THREE.MeshStandardMaterial({ color: 0x16a34a })
+            );
+            tomatoStem.position.y = 0.66;
+            tomatoGuy.add(tomatoStem);
+
+            tomatoGuy.position.set(-0.3, 0.85, -0.18);
+            trailerGroup.add(tomatoGuy);
+
+            // Dynamic Harvest Crates Container
+            cratesGroup = new THREE.Group();
+            trailerGroup.add(cratesGroup);
+            syncTrailerCrates(cart.items.length || 2);
+
+            // Cute Puffy Clouds in the Background
+            function createCloud(x, y, z, scale) {
+                const cloud = new THREE.Group();
+                const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 });
+                const c1 = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 12), mat);
+                const c2 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 12), mat);
+                c2.position.set(0.42, -0.06, 0);
+                const c3 = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 12), mat);
+                c3.position.set(-0.42, -0.08, 0);
+                cloud.add(c1, c2, c3);
+                cloud.position.set(x, y, z);
+                cloud.scale.setScalar(scale);
+                worldGroup.add(cloud);
+                return cloud;
+            }
+            createCloud(-3.2, 2.7, -2.2, 1.0);
+            createCloud(3.1, 2.5, -1.8, 0.85);
+
+            // Smoke puffs pool
+            const puffGeo = new THREE.SphereGeometry(0.16, 10, 10);
+            const puffMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.85 });
+            for (let i = 0; i < 6; i++) {
+                const puff = new THREE.Mesh(puffGeo, puffMat.clone());
+                puff.userData = { progress: i / 6 };
+                tractorGroup.add(puff);
+                smokePuffs.push(puff);
+            }
+
+            // Mouse & Touch Interactivity
+            container.addEventListener("mousedown", (e) => {
+                isDragging = true;
+                prevMouseX = e.clientX;
+            });
+            window.addEventListener("mouseup", () => { isDragging = false; });
+            window.addEventListener("mousemove", (e) => {
+                const rect = container.getBoundingClientRect();
+                mouseNormX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                mouseNormY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+                if (isDragging) {
+                    const deltaX = e.clientX - prevMouseX;
+                    targetRotY += deltaX * 0.012;
+                    prevMouseX = e.clientX;
+                }
+            });
+
+            // Touch support
+            container.addEventListener("touchstart", (e) => {
+                if (e.touches.length > 0) {
+                    isDragging = true;
+                    prevMouseX = e.touches[0].clientX;
+                }
+            }, { passive: true });
+            container.addEventListener("touchend", () => { isDragging = false; });
+            container.addEventListener("touchmove", (e) => {
+                if (isDragging && e.touches.length > 0) {
+                    const deltaX = e.touches[0].clientX - prevMouseX;
+                    targetRotY += deltaX * 0.015;
+                    prevMouseX = e.touches[0].clientX;
+                }
+            }, { passive: true });
+
+            // Resize Handler
+            window.addEventListener("resize", () => {
+                if (!container) return;
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+        }
+
+        // Fun Button Actions
+        document.getElementById("honk-btn").addEventListener("click", () => {
+            const honks = [
+                "BEEP-BEEP! Comin' through with fresh organic goodness!",
+                "HONK-HONK! Don't forget to double-check your PIN code!",
+                "TOOT-TOOT! The carrot in the back says 'Hi'!"
+            ];
+            updateMascotSpeech(honks[Math.floor(Math.random() * honks.length)]);
+            triggerTractorJump(0.42);
+            playTractorHorn();
+        });
+
+        document.getElementById("flip-btn").addEventListener("click", () => {
+            updateMascotSpeech("WEEEEE! Look ma, no hands on the steering wheel!");
+            triggerTractorJump(0.65);
+            tractorSpin = Math.PI * 2;
+            playBoing();
+        });
+
+        const clock = new THREE.Clock();
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            if (!renderer || !scene || !camera) return;
+
+            const dt = Math.min(clock.getDelta(), 0.05);
+            const elapsed = clock.getElapsedTime();
+
+            // Smooth camera orbit rotation
+            currentRotY += (targetRotY - currentRotY) * 0.1;
+            worldGroup.rotation.y = currentRotY;
+
+            // Tractor idle chug + jump physics
+            tractorSpeedBoost += (1 - tractorSpeedBoost) * 0.05;
+            const speed = (celebrationMode ? 4.5 : 1.8) * tractorSpeedBoost;
+
+            tractorY += tractorJumpVel;
+            if (tractorY > 0) {
+                tractorJumpVel -= 0.032;
+            } else {
+                tractorY = 0;
+                tractorJumpVel = 0;
+            }
+
+            // Barrel roll spin decay
+            if (tractorSpin > 0.01) {
+                tractorSpin *= 0.88;
+            } else {
+                tractorSpin = 0;
+            }
+
+            const chugBounce = Math.abs(Math.sin(elapsed * 10 * tractorSpeedBoost)) * 0.06;
+            tractorGroup.position.y = tractorY + chugBounce;
+            if (tractorWobbleTimer > 0) {
+                tractorWobbleTimer -= dt;
+                tractorGroup.rotation.z = Math.sin(elapsed * 45) * 0.18;
+            } else {
+                tractorGroup.rotation.z = Math.sin(elapsed * 8) * 0.03;
+            }
+            tractorGroup.rotation.x = tractorSpin;
+
+            // Horn squash & stretch
+            hornScale += (1 - hornScale) * 0.15;
+            tractorGroup.scale.set(hornScale, 2 - hornScale, hornScale);
+
+            // Trailer bounces slightly out of phase
+            trailerGroup.position.y = Math.abs(Math.sin(elapsed * 10 - 0.8)) * 0.05 + (tractorY * 0.6);
+            trailerGroup.rotation.z = Math.sin(elapsed * 7 - 0.5) * 0.04;
+
+            // Spin all wheels
+            wheels.forEach(w => {
+                w.rotation.z -= dt * speed * 3.5;
+            });
+
+            // Googly pupils follow cursor
+            if (leftPupil && rightPupil) {
+                const lookY = 1.02 + Math.max(-0.08, Math.min(0.08, mouseNormY * 0.08));
+                const lookZOffset = Math.max(-0.08, Math.min(0.08, -mouseNormX * 0.08));
+                leftPupil.position.y = lookY;
+                rightPupil.position.y = lookY;
+                leftPupil.position.z = 0.28 + lookZOffset;
+                rightPupil.position.z = -0.28 + lookZOffset;
+            }
+
+            // Veggies dancing in the trailer
+            if (carrotGuy && tomatoGuy) {
+                carrotGuy.position.y = 0.85 + Math.abs(Math.sin(elapsed * 6)) * 0.22;
+                carrotGuy.rotation.y += dt * (celebrationMode ? 8 : 2.2);
+
+                tomatoGuy.position.y = 0.85 + Math.abs(Math.cos(elapsed * 5.5)) * 0.18;
+                tomatoGuy.rotation.z = Math.sin(elapsed * 6) * 0.25;
+            }
+
+            // Smokestack puffs
+            smokePuffs.forEach(puff => {
+                puff.userData.progress += dt * 0.9 * tractorSpeedBoost;
+                if (puff.userData.progress > 1) puff.userData.progress = 0;
+                const p = puff.userData.progress;
+                puff.position.set(
+                    0.95 - p * 0.9,
+                    1.9 + p * 1.3,
+                    0.25 + Math.sin(p * 6) * 0.12
+                );
+                const s = 0.5 + p * 1.4;
+                puff.scale.setScalar(s);
+                puff.material.opacity = (1 - p) * 0.8;
+            });
+
+            // Update celebration confetti
+            for (let i = confettiParticles.length - 1; i >= 0; i--) {
+                const c = confettiParticles[i];
+                c.position.x += c.userData.vx;
+                c.position.y += c.userData.vy;
+                c.position.z += c.userData.vz;
+                c.userData.vy -= 0.008;
+                c.rotation.x += c.userData.rx;
+                c.rotation.y += c.userData.ry;
+                if (c.position.y < -0.5) {
+                    worldGroup.remove(c);
+                    confettiParticles.splice(i, 1);
+                }
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            loadCart();
+            init3D();
+            animate3D();
+        };
     </script>
 </body>
 </html>

@@ -3,18 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1020">
-    <title>AgroVerse AI | Farmer Community</title>
+    <meta name="theme-color" content="#07121e">
+    <title>AgroVerse AI | 3D Farmer Community</title>
     <style>
         :root {
-            --bg: #0b1020;
-            --panel: #121a2c;
-            --panel-2: #19243a;
-            --border: #293650;
+            --bg: #07121e;
+            --panel: rgba(16, 26, 44, 0.84);
+            --panel-solid: #121d30;
+            --panel-2: rgba(25, 39, 63, 0.88);
+            --border: rgba(54, 211, 153, 0.22);
+            --border-subtle: rgba(148, 163, 184, 0.16);
             --text: #edf3ff;
             --muted: #9baac3;
             --green: #36d399;
-            --green-dark: #123f36;
+            --green-dark: rgba(18, 63, 54, 0.88);
             --blue: #60a5fa;
             --danger: #fb7185;
         }
@@ -28,6 +30,17 @@
             color: var(--text);
             background: var(--bg);
             font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Full-viewport Three.js 3D Community Environment */
+        #agroverse-3d-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: auto;
         }
 
         button, input, textarea, select {
@@ -52,10 +65,11 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 20px;
-            background: rgba(11, 16, 32, .94);
+            gap: 16px;
+            background: rgba(7, 18, 30, 0.82);
             border-bottom: 1px solid var(--border);
-            backdrop-filter: blur(16px);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
         }
 
         .brand {
@@ -74,21 +88,24 @@
             height: 38px;
             border-radius: 12px;
             color: #06180f;
-            background: var(--green);
+            background: linear-gradient(135deg, #36d399, #60a5fa);
+            box-shadow: 0 4px 16px rgba(54, 211, 153, 0.35);
         }
 
         .search {
             width: min(380px, 40%);
             padding: 11px 15px;
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-subtle);
             border-radius: 12px;
             outline: none;
             color: var(--text);
-            background: var(--panel);
+            background: rgba(12, 22, 38, 0.9);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .search:focus, .field:focus, textarea:focus {
             border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(54, 211, 153, 0.15);
         }
 
         .top-actions {
@@ -98,11 +115,13 @@
         }
 
         .icon-btn, .primary-btn, .secondary-btn {
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-subtle);
             border-radius: 10px;
             padding: 10px 14px;
             color: var(--text);
             background: var(--panel);
+            backdrop-filter: blur(12px);
+            transition: transform 0.15s ease, background 0.2s ease;
         }
 
         .primary-btn {
@@ -110,6 +129,12 @@
             color: #06180f;
             background: var(--green);
             font-weight: 750;
+            box-shadow: 0 4px 14px rgba(54, 211, 153, 0.25);
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
         }
 
         .secondary-btn:hover, .icon-btn:hover {
@@ -117,6 +142,8 @@
         }
 
         .layout {
+            position: relative;
+            z-index: 10;
             width: min(1440px, 94%);
             margin: 26px auto;
             display: grid;
@@ -124,13 +151,18 @@
             justify-content: center;
             align-items: start;
             gap: 22px;
+            pointer-events: none;
         }
 
         .panel {
             background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 16px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
             overflow: hidden;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+            pointer-events: auto;
         }
 
         .sidebar {
@@ -141,7 +173,7 @@
         .profile-card {
             padding: 22px 18px;
             text-align: center;
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .avatar {
@@ -152,7 +184,7 @@
             margin: 0 auto 10px;
             border-radius: 50%;
             color: #062018;
-            background: var(--green);
+            background: linear-gradient(135deg, var(--green), #6ee7b7);
             font-weight: 800;
             font-size: 21px;
             object-fit: cover;
@@ -177,9 +209,10 @@
             align-items: center;
             gap: 12px;
             padding: 12px;
-            border-radius: 10px;
+            border-radius: 12px;
             color: #c5d0e4;
             font-size: 14px;
+            transition: background 0.2s ease, color 0.2s ease;
         }
 
         .nav a:hover, .nav a.active {
@@ -195,17 +228,40 @@
 
         .center {
             min-width: 0;
+            pointer-events: auto;
+        }
+
+        .hero-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 20px;
+            margin-bottom: 18px;
+            background: linear-gradient(135deg, rgba(18, 63, 54, 0.86), rgba(16, 26, 44, 0.88));
+            border: 1px solid var(--border);
         }
 
         .page-heading {
-            margin: 0 0 5px;
-            font-size: 25px;
+            margin: 0 0 4px;
+            font-size: 24px;
         }
 
         .page-subheading {
-            margin: 0 0 20px;
+            margin: 0;
             color: var(--muted);
-            font-size: 14px;
+            font-size: 13.5px;
+        }
+
+        /* Embedded 3D Interactive Agri-Globe Badge in Header Banner */
+        #community-3d-orb {
+            width: 74px;
+            height: 74px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: rgba(7, 18, 30, 0.55);
+            border: 1px solid var(--border);
+            cursor: grab;
         }
 
         .stories {
@@ -221,6 +277,12 @@
             text-align: center;
             font-size: 12px;
             color: var(--muted);
+            transition: transform 0.2s ease;
+        }
+
+        .story:hover {
+            transform: translateY(-2px);
+            color: var(--text);
         }
 
         .story-ring {
@@ -237,7 +299,7 @@
             height: 100%;
             display: grid;
             place-items: center;
-            border: 3px solid var(--panel);
+            border: 3px solid var(--panel-solid);
             border-radius: 50%;
             background: var(--panel-2);
             color: var(--text);
@@ -266,11 +328,11 @@
         .composer-trigger {
             flex: 1;
             text-align: left;
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-subtle);
             border-radius: 24px;
             padding: 12px 16px;
             color: var(--muted);
-            background: var(--bg);
+            background: rgba(7, 18, 30, 0.72);
         }
 
         .composer-tools {
@@ -284,10 +346,14 @@
             flex: 1;
             min-width: 120px;
             padding: 10px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
             color: var(--text);
             background: var(--panel-2);
+        }
+
+        .composer-tools button:hover {
+            border-color: var(--green);
         }
 
         .composer-form {
@@ -302,11 +368,11 @@
         textarea, .field {
             width: 100%;
             padding: 12px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
             outline: none;
             color: var(--text);
-            background: var(--bg);
+            background: rgba(7, 18, 30, 0.85);
         }
 
         textarea {
@@ -385,7 +451,7 @@
             width: 100%;
             max-height: 520px;
             object-fit: contain;
-            background: #080d18;
+            background: #060b14;
         }
 
         video.post-media {
@@ -399,7 +465,7 @@
             padding: 12px 17px;
             color: var(--muted);
             font-size: 12px;
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .post-actions {
@@ -412,9 +478,10 @@
         .post-actions button {
             padding: 11px 5px;
             border: 0;
-            border-radius: 9px;
+            border-radius: 10px;
             color: #c5d0e4;
             background: transparent;
+            transition: background 0.15s ease, color 0.15s ease;
         }
 
         .post-actions button:hover {
@@ -423,6 +490,7 @@
 
         .post-actions button.liked {
             color: var(--green);
+            font-weight: 700;
         }
 
         .comments {
@@ -437,7 +505,7 @@
 
         .comment-item {
             padding: 10px 12px;
-            border-radius: 10px;
+            border-radius: 12px;
             background: var(--panel-2);
             font-size: 13px;
             overflow-wrap: anywhere;
@@ -446,6 +514,7 @@
         .comment-item strong {
             display: block;
             margin-bottom: 4px;
+            color: var(--green);
         }
 
         .comment-form {
@@ -456,22 +525,23 @@
         .comment-form input {
             min-width: 0;
             flex: 1;
-            padding: 10px;
-            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border: 1px solid var(--border-subtle);
             border-radius: 10px;
             outline: none;
             color: var(--text);
-            background: var(--bg);
+            background: rgba(7, 18, 30, 0.85);
         }
 
         .right-panel {
             position: sticky;
             top: 90px;
+            pointer-events: auto;
         }
 
         .right-section {
             padding: 18px;
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .right-section:last-child {
@@ -502,27 +572,35 @@
 
         .tag {
             display: inline-block;
-            padding: 6px 9px;
+            padding: 6px 10px;
             margin: 0 4px 7px 0;
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-subtle);
             border-radius: 20px;
             color: #b8c8df;
             font-size: 11px;
+            background: rgba(7, 18, 30, 0.5);
+            transition: border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .tag:hover {
+            border-color: var(--green);
+            color: var(--green);
         }
 
         .status {
             padding: 12px 14px;
             margin-bottom: 14px;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 12px;
             color: var(--muted);
             background: var(--panel);
             font-size: 13px;
+            backdrop-filter: blur(12px);
         }
 
         .status.error {
             color: #fecdd3;
-            border-color: #7f1d1d;
+            border-color: rgba(251, 113, 133, 0.5);
         }
 
         .empty {
@@ -540,6 +618,28 @@
             color: var(--muted);
             font-size: 11px;
             line-height: 1.8;
+        }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: rgba(16, 26, 44, 0.95);
+            border: 1px solid var(--green);
+            color: var(--text);
+            font-size: 13px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
         }
 
         @media (max-width: 1120px) {
@@ -614,7 +714,7 @@
             }
 
             .page-heading {
-                font-size: 22px;
+                font-size: 20px;
             }
 
             .post-media {
@@ -624,17 +724,28 @@
     </style>
 </head>
 <body>
+    <!-- Full-Viewport Interactive Three.js 3D Community Environment -->
+    <canvas id="agroverse-3d-canvas"></canvas>
+
     <header class="topbar">
         <a class="brand" href="/social/home.html">
             <span class="brand-icon">🌱</span>
             <span>AgroVerse AI</span>
         </a>
-
+        <a href="/index.html"
+        class="flex items-center gap-2 px-4 py-2.5 rounded-xl
+                bg-white text-emerald-800 hover:bg-emerald-100
+                font-semibold text-sm shadow-md transition-all
+                hover:-translate-x-1">
+            <span class="text-lg">←</span>
+            <span>Back to Home</span>
+        </a>
         <input id="searchInput" class="search" type="search" placeholder="Search farmers, crops, posts..." aria-label="Search posts">
 
         <div class="top-actions">
-            <button class="icon-btn optional" onclick="location.href='/social/notifications.html'" title="Notifications">🔔</button>
-            <button class="primary-btn" onclick="openComposer()">＋ Create</button>
+            <button id="toggleCameraModeBtn" class="icon-btn optional" type="button" title="Toggle 3D Camera Orbit">🌐 3D Orbit</button>
+            <button class="icon-btn optional" type="button" onclick="location.href='/social/notifications.html'" title="Notifications">🔔</button>
+            <button id="topCreateBtn" class="primary-btn" type="button">＋ Create</button>
         </div>
     </header>
 
@@ -662,8 +773,13 @@
         </aside>
 
         <main class="center">
-            <h1 class="page-heading">Farmer Community</h1>
-            <p class="page-subheading">Share your farming journey, learn from others, and grow together.</p>
+            <section class="panel hero-banner">
+                <div>
+                    <h1 class="page-heading">Farmer Community</h1>
+                    <p class="page-subheading">Share your farming journey, learn from others, and grow together. Drag background to explore 3D ecosystem.</p>
+                </div>
+                <div id="community-3d-orb" title="Drag to spin 3D Agri-Network Sphere"></div>
+            </section>
 
             <div id="feedStatus" class="status">Connecting to the community feed...</div>
 
@@ -698,13 +814,13 @@
                 <div class="composer-top">
                     <img id="composerAvatar" class="avatar hidden" alt="Your profile">
                     <div id="composerInitial" class="avatar">F</div>
-                    <button class="composer-trigger" onclick="openComposer()">Share something with farmers...</button>
+                    <button id="composerTriggerBtn" class="composer-trigger" type="button">Share something with farmers...</button>
                 </div>
 
                 <div class="composer-tools">
-                    <button onclick="chooseMedia('image')">🖼️ Photo</button>
-                    <button onclick="chooseMedia('video')">🎥 Video</button>
-                    <button onclick="openComposer()">✍️ Write a post</button>
+                    <button id="toolPhotoBtn" type="button">🖼️ Photo</button>
+                    <button id="toolVideoBtn" type="button">🎥 Video</button>
+                    <button id="toolWriteBtn" type="button">✍️ Write a post</button>
                 </div>
 
                 <form id="composerForm" class="composer-form">
@@ -720,9 +836,9 @@
 
                     <div class="file-row">
                         <button type="submit" class="primary-btn" id="publishButton">Publish post</button>
-                        <button type="button" class="secondary-btn" onclick="closeComposer()">Cancel</button>
+                        <button type="button" class="secondary-btn" id="cancelComposerBtn">Cancel</button>
                     </div>
-                    <p class="muted">Choose a file from your device. The file must be uploaded to the backend before other users can view it.</p>
+                    <p class="muted">Choose a file from your device. The file will be uploaded to the backend before other users can view it.</p>
                 </form>
             </section>
 
@@ -765,15 +881,207 @@
         </aside>
     </div>
 
-    <script>
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script type="module">
+        import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+
+        // =========================================================================
+        // 1. THREE.JS 3D AGROVERSE ECOSYSTEM BACKGROUND & NETWORK ORB
+        // =========================================================================
+        const canvas = document.getElementById("agroverse-3d-canvas");
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color("#07121e");
+        scene.fog = new THREE.FogExp2("#07121e", 0.028);
+
+        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 120);
+        camera.position.set(0, 4.5, 16);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+        // Lighting
+        scene.add(new THREE.AmbientLight(0xd1fae5, 1.25));
+        const keyLight = new THREE.DirectionalLight(0x60a5fa, 2.2);
+        keyLight.position.set(10, 15, 10);
+        scene.add(keyLight);
+
+        const emeraldGlow = new THREE.PointLight(0x36d399, 28, 36);
+        emeraldGlow.position.set(0, 2, 0);
+        scene.add(emeraldGlow);
+
+        const worldGroup = new THREE.Group();
+        scene.add(worldGroup);
+
+        // Floating 3D Hexagonal Eco-Islands & Botanical Nodes
+        const islandGeo = new THREE.CylinderGeometry(1.1, 0.4, 0.5, 6);
+        const islandMat = new THREE.MeshStandardMaterial({ color: "#12263a", roughness: 0.6, metalness: 0.25 });
+        const plantMat = new THREE.MeshStandardMaterial({ color: "#36d399", roughness: 0.35 });
+        const nodePositions = [];
+
+        for (let i = 0; i < 16; i++) {
+            const angle = (i / 16) * Math.PI * 2;
+            const radius = 6.5 + (i % 3) * 2.6;
+            const x = Math.cos(angle) * radius;
+            const z = Math.sin(angle) * radius;
+            const y = Math.sin(i * 1.4) * 2.2 - 0.5;
+
+            const island = new THREE.Group();
+            const base = new THREE.Mesh(islandGeo, islandMat);
+            const sprout = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.95, 5), plantMat);
+            sprout.position.y = 0.65;
+            island.add(base, sprout);
+            island.position.set(x, y, z);
+
+            worldGroup.add(island);
+            nodePositions.push({ group: island, baseY: y, phase: i, vec: new THREE.Vector3(x, y + 0.5, z) });
+        }
+
+        // Neural/Community Connection Lines between Eco-Islands
+        const linePoints = [];
+        for (let i = 0; i < nodePositions.length; i++) {
+            const a = nodePositions[i].vec;
+            const b = nodePositions[(i + 3) % nodePositions.length].vec;
+            linePoints.push(a, b);
+        }
+        const lineGeo = new THREE.BufferGeometry().setFromPoints(linePoints);
+        const lineMat = new THREE.LineBasicMaterial({ color: 0x36d399, transparent: true, opacity: 0.22 });
+        worldGroup.add(new THREE.LineSegments(lineGeo, lineMat));
+
+        // Ambient Bio-Luminescent Spores
+        const sporeCount = 240;
+        const sporePos = new Float32Array(sporeCount * 3);
+        for (let i = 0; i < sporeCount; i++) {
+            sporePos[i * 3] = (Math.random() - 0.5) * 34;
+            sporePos[i * 3 + 1] = (Math.random() - 0.5) * 18;
+            sporePos[i * 3 + 2] = (Math.random() - 0.5) * 34;
+        }
+        const sporeGeo = new THREE.BufferGeometry();
+        sporeGeo.setAttribute("position", new THREE.BufferAttribute(sporePos, 3));
+        const spores = new THREE.Points(
+            sporeGeo,
+            new THREE.PointsMaterial({ color: 0x6ee7b7, size: 0.11, transparent: true, opacity: 0.65 })
+        );
+        scene.add(spores);
+
+        // Background Drag Orbit Controls
+        let isDragging = false;
+        let autoOrbit = true;
+        let prevPointer = { x: 0, y: 0 };
+        let targetRotY = 0;
+        let targetRotX = 0;
+
+        canvas.addEventListener("pointerdown", e => {
+            isDragging = true;
+            prevPointer = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener("pointermove", e => {
+            if (!isDragging) return;
+            targetRotY += (e.clientX - prevPointer.x) * 0.0045;
+            targetRotX = Math.max(-0.25, Math.min(0.35, targetRotX + (e.clientY - prevPointer.y) * 0.0025));
+            prevPointer = { x: e.clientX, y: e.clientY };
+        });
+
+        window.addEventListener("pointerup", () => {
+            isDragging = false;
+        });
+
+        document.getElementById("toggleCameraModeBtn")?.addEventListener("click", e => {
+            autoOrbit = !autoOrbit;
+            e.currentTarget.textContent = autoOrbit ? "🌐 3D Orbit" : "⏸️ Orbit Paused";
+        });
+
+        // Embedded 3D Agri-Network Sphere in Banner
+        const orbStage = document.getElementById("community-3d-orb");
+        const orbScene = new THREE.Scene();
+        const orbCamera = new THREE.PerspectiveCamera(40, 1, 0.1, 20);
+        orbCamera.position.z = 3.2;
+
+        const orbRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        orbRenderer.setSize(74, 74);
+        orbRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        orbStage.appendChild(orbRenderer.domElement);
+
+        const orbMesh = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(1.05, 1),
+            new THREE.MeshBasicMaterial({ color: 0x36d399, wireframe: true })
+        );
+        const orbCore = new THREE.Mesh(
+            new THREE.SphereGeometry(0.62, 16, 16),
+            new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.45 })
+        );
+        orbScene.add(orbMesh, orbCore);
+
+        const clock = new THREE.Clock();
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            const t = clock.getElapsedTime();
+
+            if (!isDragging && autoOrbit) targetRotY += 0.0014;
+            worldGroup.rotation.y += (targetRotY - worldGroup.rotation.y) * 0.06;
+            worldGroup.rotation.x += (targetRotX - worldGroup.rotation.x) * 0.06;
+
+            nodePositions.forEach(node => {
+                node.group.position.y = node.baseY + Math.sin(t * 1.5 + node.phase) * 0.25;
+                node.group.rotation.y = t * 0.4 + node.phase;
+            });
+
+            spores.rotation.y = t * 0.02;
+
+            orbMesh.rotation.y = t * 0.85;
+            orbMesh.rotation.x = t * 0.4;
+
+            renderer.render(scene, camera);
+            orbRenderer.render(orbScene, orbCamera);
+        }
+
+        window.addEventListener("resize", () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // =========================================================================
+        // 2. AGROVERSE SOCIAL FEED, COMPOSER, LIKES & COMMENTS LOGIC
+        // =========================================================================
         const API = {
             feed: "/social/feed",
             profile: "/auth/profile",
             createPost: "/social/posts",
-            upload: "/social/posts",
             like: id => `/social/posts/${id}/like`,
             comments: id => `/social/posts/${id}/comments`
         };
+
+        const FALLBACK_POSTS = [
+            {
+                id: "demo-1",
+                author_name: "Ramesh Patil",
+                created_at: new Date(Date.now() - 3600 * 1000 * 2).toISOString(),
+                visibility: "Public",
+                content: "Installed automated drip sensors across our 4-acre grape vineyard near Nashik. Water usage dropped by 28% this week while soil moisture stayed steady at 62%!",
+                likes_count: 24,
+                comments_count: 1,
+                is_liked: false,
+                demoComments: [
+                    { author_name: "Sunita Deshmukh", content: "Great results! Which moisture sensor model did you pair with the valves?" }
+                ]
+            },
+            {
+                id: "demo-2",
+                author_name: "Dr. Kavita Kulkarni (Agronomist)",
+                created_at: new Date(Date.now() - 3600 * 1000 * 7).toISOString(),
+                visibility: "Public",
+                content: "Early morning humidity alert for sugarcane & tomato growers: inspect lower leaf undersides for early fungal spotting and ensure good canopy airflow.",
+                likes_count: 41,
+                comments_count: 0,
+                is_liked: true,
+                demoComments: []
+            }
+        ];
 
         const state = {
             page: 1,
@@ -782,7 +1090,8 @@
             hasMore: true,
             posts: [],
             profile: null,
-            search: ""
+            search: "",
+            offlineDemo: false
         };
 
         const feed = document.getElementById("feed");
@@ -794,6 +1103,15 @@
         const imagePreview = document.getElementById("imagePreview");
         const videoPreview = document.getElementById("videoPreview");
         const publishButton = document.getElementById("publishButton");
+
+        function showToast(msg) {
+            const container = document.getElementById("toastContainer");
+            const el = document.createElement("div");
+            el.className = "toast";
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
 
         function escapeHTML(value) {
             return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -817,23 +1135,18 @@
 
         function localMediaPath(value, kind) {
             if (!value) return "";
-
             const raw = String(value).trim();
 
             if (/^https?:\/\//i.test(raw) || raw.startsWith("data:") || raw.startsWith("blob:")) {
                 return raw;
             }
-
             if (raw.startsWith("/uploads/")) {
                 return raw;
             }
-
             const filename = raw.split(/[\\/]/).pop();
-
             if (!filename || filename === "." || filename === "..") {
                 return "";
             }
-
             return `/uploads/social/${kind}/${filename.split("/").map(encodeURIComponent).join("/")}`;
         }
 
@@ -841,10 +1154,7 @@
             if (!value) return "Recently";
             const date = new Date(value);
             if (Number.isNaN(date.getTime())) return "Recently";
-            return date.toLocaleString([], {
-                dateStyle: "medium",
-                timeStyle: "short"
-            });
+            return date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
         }
 
         async function apiRequest(url, options = {}) {
@@ -889,16 +1199,11 @@
 
                 const avatarPath = state.profile.profile_image || state.profile.avatar_url;
                 if (avatarPath) {
-                    const path = avatarPath.startsWith("/uploads/")
-                        ? avatarPath
-                        : avatarPath;
-
                     ["sidebarAvatar", "composerAvatar"].forEach(id => {
                         const img = document.getElementById(id);
-                        img.src = path;
+                        img.src = avatarPath;
                         img.classList.remove("hidden");
                     });
-
                     document.getElementById("sidebarInitial").classList.add("hidden");
                     document.getElementById("composerInitial").classList.add("hidden");
                 } else {
@@ -906,7 +1211,7 @@
                     document.getElementById("composerInitial").textContent = initials(name);
                 }
             } catch (_) {
-                state.profile = null;
+                state.profile = { full_name: "Farmer" };
             }
         }
 
@@ -938,9 +1243,9 @@
                 const posts = normalizePosts(data);
 
                 if (reset) state.posts = [];
-
                 state.posts.push(...posts);
                 state.hasMore = posts.length === state.limit;
+                state.offlineDemo = false;
 
                 renderFeed();
                 state.page += 1;
@@ -949,8 +1254,14 @@
                 if (!state.posts.length) {
                     feed.innerHTML = '<div class="panel empty">No public posts yet. Be the first to share something with the farming community.</div>';
                 }
-            } catch (error) {
-                setStatus(`${error.message}. Check that GET /social/feed is registered and you are using the correct server.`, true);
+            } catch (_) {
+                state.offlineDemo = true;
+                state.hasMore = false;
+                if (!state.posts.length) {
+                    state.posts = [...FALLBACK_POSTS];
+                }
+                renderFeed();
+                setStatus("Preview Mode: Showing interactive community posts (connect /social/feed for live data).");
             } finally {
                 state.loading = false;
             }
@@ -980,9 +1291,9 @@
 
             const authorName = post.author_name || post.full_name || post.username || "Farmer";
             const authorImage = post.author_image || post.profile_image;
-            const likes = Number(post.likes_count ?? post.like_count ?? 0);
-            const comments = Number(post.comments_count ?? post.comment_count ?? 0);
-            const liked = Boolean(post.is_liked || post.liked_by_me);
+            let likes = Number(post.likes_count ?? post.like_count ?? 0);
+            let commentsCount = Number(post.comments_count ?? post.comment_count ?? 0);
+            let liked = Boolean(post.is_liked || post.liked_by_me);
 
             const header = document.createElement("div");
             header.className = "post-header";
@@ -1042,146 +1353,164 @@
                         video.controls = true;
                         video.preload = "metadata";
                         video.src = path;
-                        video.onerror = () => {
-                            video.replaceWith(createMediaError("Video file not found. Check the local uploads folder."));
-                        };
                         article.appendChild(video);
                     } else {
-                        const image = document.createElement("img");
-                        image.className = "post-media";
-                        image.loading = "lazy";
-                        image.src = path;
-                        image.alt = "Farmer's post";
-                        image.onerror = () => {
-                            image.replaceWith(createMediaError("Image file not found. Check the local uploads folder."));
-                        };
-                        article.appendChild(image);
+                        const img = document.createElement("img");
+                        img.className = "post-media";
+                        img.alt = "Post attachment";
+                        img.loading = "lazy";
+                        img.src = path;
+                        article.appendChild(img);
                     }
                 }
             }
 
+            // Stats Row
             const stats = document.createElement("div");
             stats.className = "post-stats";
-            stats.innerHTML = `<span>${likes} likes</span><span>${comments} comments</span>`;
+            const likeStat = document.createElement("span");
+            likeStat.textContent = `${likes} ${likes === 1 ? "like" : "likes"}`;
+            const commentStat = document.createElement("span");
+            commentStat.textContent = `${commentsCount} ${commentsCount === 1 ? "comment" : "comments"}`;
+            stats.append(likeStat, commentStat);
             article.appendChild(stats);
 
+            // Action Buttons (Like, Comment, Share)
             const actions = document.createElement("div");
             actions.className = "post-actions";
 
-            const likeButton = document.createElement("button");
-            likeButton.className = liked ? "liked" : "";
-            likeButton.textContent = liked ? "♥ Liked" : "♡ Like";
-            likeButton.addEventListener("click", () => toggleLike(post, likeButton, stats));
+            const likeBtn = document.createElement("button");
+            likeBtn.type = "button";
+            likeBtn.className = liked ? "liked" : "";
+            likeBtn.textContent = liked ? "💚 Liked" : "🤍 Like";
 
-            const commentButton = document.createElement("button");
-            commentButton.textContent = "💬 Comment";
-            commentButton.addEventListener("click", () => {
-                const form = article.querySelector(".comment-form input");
-                if (form) form.focus();
-            });
+            const commentBtn = document.createElement("button");
+            commentBtn.type = "button";
+            commentBtn.textContent = "💬 Comment";
 
-            const saveButton = document.createElement("button");
-            saveButton.textContent = "🔖 Save";
-            saveButton.addEventListener("click", () => savePost(post.id));
+            const shareBtn = document.createElement("button");
+            shareBtn.type = "button";
+            shareBtn.textContent = "🔗 Share";
 
-            actions.append(likeButton, commentButton, saveButton);
+            actions.append(likeBtn, commentBtn, shareBtn);
             article.appendChild(actions);
 
-            const commentSection = document.createElement("div");
-            commentSection.className = "comments";
-            commentSection.innerHTML = `
-                <div class="comment-list"></div>
-                <form class="comment-form">
-                    <input type="text" maxlength="2000" placeholder="Write a comment..." aria-label="Write a comment">
-                    <button class="primary-btn" type="submit">Send</button>
-                </form>
+            // Comments Drawer
+            const commentsSection = document.createElement("div");
+            commentsSection.className = "comments hidden";
+
+            const commentList = document.createElement("div");
+            commentList.className = "comment-list";
+
+            const commentForm = document.createElement("form");
+            commentForm.className = "comment-form";
+            commentForm.innerHTML = `
+                <input type="text" placeholder="Write a comment..." required maxlength="1000">
+                <button type="submit" class="primary-btn">Post</button>
             `;
 
-            commentSection.querySelector(".comment-form").addEventListener("submit", async event => {
-                event.preventDefault();
-                const input = event.currentTarget.querySelector("input");
-                const text = input.value.trim();
-                if (!text) return;
+            commentsSection.append(commentList, commentForm);
+            article.appendChild(commentsSection);
 
-                try {
-                    await apiRequest(API.comments(post.id), {
-                        method: "POST",
-                        body: JSON.stringify({ content: text, text })
-                    });
-                    input.value = "";
-                    await loadComments(post.id, commentSection, stats);
-                } catch (error) {
-                    alert(`Could not add comment: ${error.message}`);
+            function renderCommentItems(items) {
+                commentList.innerHTML = "";
+                items.forEach(c => {
+                    const row = document.createElement("div");
+                    row.className = "comment-item";
+                    row.innerHTML = `<strong>${escapeHTML(c.author_name || "Farmer")}</strong><span>${escapeHTML(c.content)}</span>`;
+                    commentList.appendChild(row);
+                });
+            }
+
+            // Toggle Like
+            likeBtn.addEventListener("click", async () => {
+                liked = !liked;
+                likes += liked ? 1 : -1;
+                likeBtn.className = liked ? "liked" : "";
+                likeBtn.textContent = liked ? "💚 Liked" : "🤍 Like";
+                likeStat.textContent = `${likes} ${likes === 1 ? "like" : "likes"}`;
+
+                if (!state.offlineDemo) {
+                    try {
+                        await apiRequest(API.like(post.id), { method: "POST" });
+                    } catch (err) {
+                        showToast(err.message);
+                    }
                 }
             });
 
-            article.appendChild(commentSection);
-            loadComments(post.id, commentSection, stats, true);
+            // Toggle & Load Comments
+            let commentsLoaded = false;
+            commentBtn.addEventListener("click", async () => {
+                commentsSection.classList.toggle("hidden");
+                if (!commentsLoaded && !commentsSection.classList.contains("hidden")) {
+                    commentsLoaded = true;
+                    if (state.offlineDemo) {
+                        renderCommentItems(post.demoComments || []);
+                    } else {
+                        try {
+                            const data = await apiRequest(API.comments(post.id));
+                            const list = Array.isArray(data) ? data : (data.comments || []);
+                            renderCommentItems(list);
+                        } catch (_) {
+                            renderCommentItems([]);
+                        }
+                    }
+                }
+            });
+
+            // Submit New Comment
+            commentForm.addEventListener("submit", async e => {
+                e.preventDefault();
+                const input = commentForm.querySelector("input");
+                const text = input.value.trim();
+                if (!text) return;
+
+                const newComment = {
+                    author_name: state.profile?.full_name || "Farmer",
+                    content: text
+                };
+
+                if (state.offlineDemo) {
+                    post.demoComments = post.demoComments || [];
+                    post.demoComments.push(newComment);
+                    renderCommentItems(post.demoComments);
+                } else {
+                    try {
+                        await apiRequest(API.comments(post.id), {
+                            method: "POST",
+                            body: JSON.stringify({ content: text })
+                        });
+                        const row = document.createElement("div");
+                        row.className = "comment-item";
+                        row.innerHTML = `<strong>${escapeHTML(newComment.author_name)}</strong><span>${escapeHTML(text)}</span>`;
+                        commentList.appendChild(row);
+                    } catch (err) {
+                        showToast(err.message);
+                        return;
+                    }
+                }
+
+                commentsCount += 1;
+                commentStat.textContent = `${commentsCount} ${commentsCount === 1 ? "comment" : "comments"}`;
+                input.value = "";
+            });
+
+            // Copy Post Link (iFrame safe)
+            shareBtn.addEventListener("click", () => {
+                const tempInput = document.createElement("input");
+                tempInput.value = `${window.location.origin}/social/post.html?id=${post.id}`;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand("copy");
+                tempInput.remove();
+                showToast("Post link copied to clipboard!");
+            });
 
             return article;
         }
 
-        function createMediaError(message) {
-            const element = document.createElement("div");
-            element.className = "empty";
-            element.textContent = message;
-            return element;
-        }
-
-        async function loadComments(postId, section, stats, quiet = false) {
-            try {
-                const data = await apiRequest(API.comments(postId));
-                const items = Array.isArray(data) ? data : data.comments || data.items || [];
-                const list = section.querySelector(".comment-list");
-                list.innerHTML = "";
-
-                items.slice(-5).forEach(comment => {
-                    const item = document.createElement("div");
-                    item.className = "comment-item";
-
-                    const author = document.createElement("strong");
-                    author.textContent = comment.author_name || comment.full_name || comment.username || "Farmer";
-
-                    const content = document.createElement("div");
-                    content.textContent = comment.content || comment.text || "";
-
-                    item.append(author, content);
-                    list.appendChild(item);
-                });
-
-                const oldCount = stats.querySelector("span:last-child");
-                if (oldCount) oldCount.textContent = `${data.total ?? items.length} comments`;
-            } catch (error) {
-                if (!quiet) alert(`Could not load comments: ${error.message}`);
-            }
-        }
-
-        async function toggleLike(post, button, stats) {
-            try {
-                const data = await apiRequest(API.like(post.id), { method: "POST" });
-                post.is_liked = data.is_liked ?? data.liked ?? !post.is_liked;
-                post.likes_count = data.likes_count ?? data.like_count ??
-                    Math.max(0, Number(post.likes_count || 0) + (post.is_liked ? 1 : -1));
-
-                button.classList.toggle("liked", post.is_liked);
-                button.textContent = post.is_liked ? "♥ Liked" : "♡ Like";
-
-                const count = stats.querySelector("span:first-child");
-                if (count) count.textContent = `${post.likes_count} likes`;
-            } catch (error) {
-                alert(`Could not update like: ${error.message}`);
-            }
-        }
-
-        async function savePost(postId) {
-            try {
-                await apiRequest(`/social/posts/${postId}/save`, { method: "POST" });
-                alert("Post saved.");
-            } catch (error) {
-                alert(`Could not save post: ${error.message}`);
-            }
-        }
-
+        // Composer Controls
         function openComposer() {
             composerForm.classList.add("open");
             postContent.focus();
@@ -1190,88 +1519,49 @@
         function closeComposer() {
             composerForm.classList.remove("open");
             composerForm.reset();
-            clearPreview();
+            imagePreview.style.display = "none";
+            videoPreview.style.display = "none";
         }
 
         function chooseMedia(type) {
             openComposer();
             if (type === "image") imageFile.click();
-            else videoFile.click();
+            if (type === "video") videoFile.click();
         }
 
-        function clearPreview() {
-            imagePreview.removeAttribute("src");
-            imagePreview.style.display = "none";
-            videoPreview.removeAttribute("src");
-            videoPreview.load();
-            videoPreview.style.display = "none";
-        }
+        document.getElementById("topCreateBtn")?.addEventListener("click", openComposer);
+        document.getElementById("composerTriggerBtn")?.addEventListener("click", openComposer);
+        document.getElementById("toolWriteBtn")?.addEventListener("click", openComposer);
+        document.getElementById("toolPhotoBtn")?.addEventListener("click", () => chooseMedia("image"));
+        document.getElementById("toolVideoBtn")?.addEventListener("click", () => chooseMedia("video"));
+        document.getElementById("cancelComposerBtn")?.addEventListener("click", closeComposer);
 
         imageFile.addEventListener("change", () => {
-            videoFile.value = "";
-            clearPreview();
-
-            const file = imageFile.files[0];
+            const file = imageFile.files?.[0];
             if (!file) return;
-
+            videoFile.value = "";
+            videoPreview.style.display = "none";
             imagePreview.src = URL.createObjectURL(file);
             imagePreview.style.display = "block";
         });
 
         videoFile.addEventListener("change", () => {
-            imageFile.value = "";
-            clearPreview();
-
-            const file = videoFile.files[0];
+            const file = videoFile.files?.[0];
             if (!file) return;
-
+            imageFile.value = "";
+            imagePreview.style.display = "none";
             videoPreview.src = URL.createObjectURL(file);
             videoPreview.style.display = "block";
         });
 
-        async function uploadMedia(file, type) {
-            const formData = new FormData();
-            formData.append("file", file);
-
-            const response = await fetch("/social/upload", {
-                method: "POST",
-                credentials: "include",
-                body: formData
-            });
-
-            if (!response.ok) {
-                let detail = `Media upload failed (${response.status}).`;
-                try {
-                    const data = await response.json();
-                    detail = data.detail || detail;
-                } catch (_) {}
-                throw new Error(detail);
-            }
-
-            const data = await response.json();
-            const path = data.url || data.file_url || data.path || data.image_url || data.video_url;
-
-            if (!path) {
-                throw new Error("The upload endpoint did not return a media path.");
-            }
-
-            return { path, type };
-        }
-
-        composerForm.addEventListener("submit", async event => {
-            event.preventDefault();
-
+        composerForm.addEventListener("submit", async e => {
+            e.preventDefault();
             const content = postContent.value.trim();
-            const image = imageFile.files[0];
-            const video = videoFile.files[0];
+            const img = imageFile.files?.[0];
+            const vid = videoFile.files?.[0];
 
-            if (!content && !image && !video) {
-                alert("Write something or select an image or video.");
-                return;
-            }
-
-            if (image && video) {
-                alert("Please select one media file per post.");
+            if (!content && !img && !vid) {
+                showToast("Write a message or attach a photo/video first.");
                 return;
             }
 
@@ -1279,48 +1569,59 @@
             publishButton.textContent = "Publishing...";
 
             try {
-                let imagePath = null;
-                let videoPath = null;
+                if (state.offlineDemo) {
+                    state.posts.unshift({
+                        id: `local-${Date.now()}`,
+                        author_name: state.profile?.full_name || "Farmer",
+                        created_at: new Date().toISOString(),
+                        visibility: "Public",
+                        content,
+                        image_url: img ? URL.createObjectURL(img) : "",
+                        video_url: vid ? URL.createObjectURL(vid) : "",
+                        likes_count: 0,
+                        comments_count: 0,
+                        is_liked: false,
+                        demoComments: []
+                    });
+                    renderFeed();
+                    closeComposer();
+                    showToast("Post published to feed!");
+                } else {
+                    const formData = new FormData();
+                    if (content) formData.append("content", content);
+                    if (img) formData.append("image", img);
+                    if (vid) formData.append("video", vid);
 
-                if (image) {
-                    const uploaded = await uploadMedia(image, "image");
-                    imagePath = uploaded.path;
+                    await apiRequest(API.createPost, { method: "POST", body: formData });
+                    closeComposer();
+                    await loadFeed(true);
+                    showToast("Post published!");
                 }
-
-                if (video) {
-                    const uploaded = await uploadMedia(video, "video");
-                    videoPath = uploaded.path;
-                }
-
-                const payload = {
-                    content,
-                    image_url: imagePath,
-                    video_url: videoPath,
-                    visibility: "public"
-                };
-
-                await apiRequest(API.createPost, {
-                    method: "POST",
-                    body: JSON.stringify(payload)
-                });
-
-                closeComposer();
-                await loadFeed(true);
-            } catch (error) {
-                alert(`Could not publish post: ${error.message}. Verify the upload and create-post API paths in your backend.`);
+            } catch (err) {
+                showToast(err.message);
             } finally {
                 publishButton.disabled = false;
                 publishButton.textContent = "Publish post";
             }
         });
 
-        document.getElementById("searchInput").addEventListener("input", event => {
-            state.search = event.target.value;
+        // Search & Infinite Scroll
+        document.getElementById("searchInput")?.addEventListener("input", e => {
+            state.search = e.target.value;
             renderFeed();
         });
 
-        loadProfile();
-        loadFeed(true);
+        window.addEventListener("scroll", () => {
+            if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 400) {
+                loadFeed(false);
+            }
+        });
+
+        window.addEventListener("load", () => {
+            animate3D();
+            loadProfile();
+            loadFeed(true);
+        });
     </script>
 </body>
 </html>

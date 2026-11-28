@@ -12,6 +12,9 @@ from passlib.context import CryptContext
 from backend.db import get_db, User
 from fastapi.responses import RedirectResponse 
 import logging
+import smtplib
+import ssl
+from email.message import EmailMessage
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -47,13 +50,68 @@ class ForgotPasswordRequest(BaseModel):
 
 class ResetPasswordRequest(BaseModel):
     token: str
-    new_password: str = Field(..., min_length=6)
+    new_password: str = Field(..., min_length=8, max_length=72)
 
-def hash_password(password: str):
-    return pwd_context.hash(password)
+def create_password_reset_token(user: User):
+    payload = {
+        "user_id": str(user.id),
+        "type": "password_reset",
+        "token_version": user.token_version,
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=15)
+    }
 
-def verify_password(password: str, hashed: str):
-    return pwd_context.verify(password, hashed)
+    return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def send_password_reset_email(email: str, reset_token: str):
+    smtp_host = os.getenv("SMTP_HOST")
+    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    smtp_user = os.getenv("SMTP_USER")
+    smtp_password = os.getenv("SMTP_PASSWORD")
+    smtp_from = os.getenv("SMTP_FROM")
+    frontend_url = os.getenv(
+        "FRONTEND_BASE_URL",
+        "http://127.0.0.1:8000"
+    ).rstrip("/")
+
+    if not all([smtp_host, smtp_user, smtp_password, smtp_from]):
+        raise RuntimeError("SMTP configuration is incomplete")
+
+    reset_link = (
+        f"{frontend_url}/reset-password.html"
+        f"?token={reset_token}"
+    )
+
+    message = EmailMessage()
+    message["Subject"] = "AgroSage Password Reset"
+    message["From"] = smtp_from
+    message["To"] = email
+
+    message.set_content(
+        f"""Hello,
+
+We received a request to reset your AgroSage password.
+
+Use this link to reset your password:
+
+{reset_link}
+
+This link expires in 15 minutes and can only be used once.
+
+If you did not request this, you can ignore this email.
+
+AgroSage Team
+"""
+    )
+
+    context = ssl.create_default_context()
+
+    with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
+        server.ehlo()
+        server.starttls(context=context)
+        server.ehlo()
+        server.login(smtp_user, smtp_password)
+        server.send_message(message)
 
 def create_access_token(data: dict):
     payload = data.copy()
@@ -372,18 +430,93 @@ def update_profile(
             "is_active": current_user.is_active
         }
     }
-
 @router.post("/forgot-password")
-def forgot_password():
-    raise HTTPException(
-        status_code=503,
-        detail="Password recovery is temporarily unavailable."
+def forgot_password(
+    data: ForgotPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    email = str(data.email).strip().lower()
+
+    user = db.query(User).filter(
+        func.lower(User.email) == email
+    ).first()
+
+    response_message = (
+        "If an account exists for this email, "
+        "a password reset link will be sent."
     )
 
+    if not user or not user.is_active:
+        print("PASSWORD RESET: Account not found or inactive", flush=True)
+        return {"message": response_message}
+
+    try:
+        token = create_password_reset_token(user)
+
+        print("PASSWORD RESET: Sending email...", flush=True)
+
+        send_password_reset_email(user.email, token)
+
+        print("PASSWORD RESET: Email accepted by SMTP server", flush=True)
+
+    except Exception as exc:
+        print("PASSWORD RESET EMAIL FAILED:", repr(exc), flush=True)
+        logger.exception("Password reset email could not be sent")
+
+    return {"message": response_message}
 
 @router.post("/reset-password")
-def reset_password():
-    raise HTTPException(
-        status_code=503,
-        detail="Password recovery is temporarily unavailable."
-    )
+def reset_password(
+    data: ResetPasswordRequest,
+    db: Session = Depends(get_db)
+):
+    try:
+        payload = jwt.decode(
+            data.token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM]
+        )
+
+        if payload.get("type") != "password_reset":
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid or expired reset link."
+            )
+
+        user_id = int(payload.get("user_id"))
+        token_version = payload.get("token_version")
+
+    except (JWTError, ValueError, TypeError):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid or expired reset link."
+        )
+
+    user = db.query(User).filter(User.id == user_id).first()
+
+    if (
+        not user
+        or not user.is_active
+        or user.token_version != token_version
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid or expired reset link."
+        )
+
+    user.password_hash = hash_password(data.new_password)
+    user.token_version += 1
+
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        logger.exception("Password reset database update failed")
+        raise HTTPException(
+            status_code=500,
+            detail="Password reset failed. Please try again."
+        )
+
+    return {
+        "message": "Password reset successful. Please log in."
+    }

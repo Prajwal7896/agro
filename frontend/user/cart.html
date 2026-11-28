@@ -3,15 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Cart | AgroSage</title>
+    <title>My Cart | AgroSage 3D</title>
 
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
                     colors: {
                         brand: {
                             50: "#ecfdf5",
@@ -27,348 +36,717 @@
             }
         };
     </script>
+    <style>
+        #canvas-container canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            outline: none;
+            cursor: grab;
+        }
+        #canvas-container canvas:active {
+            cursor: grabbing;
+        }
+    </style>
 </head>
 
-<body class="min-h-screen bg-slate-50 text-slate-800">
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased">
 
-<nav class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-    <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-        <a href="/" class="flex items-center gap-2 text-2xl font-extrabold text-brand-700">
-            <i class="fa-solid fa-leaf"></i> AgroSage
-        </a>
-
-       <!-- Navbar -->
-        <div class="flex items-center gap-5 text-sm font-semibold">
-            <a href="/profile.html" class="text-slate-600 hover:text-brand-700">
-                <i class="fa-solid fa-gauge mr-1"></i> Dashboard
+    <!-- Sticky Navigation Bar -->
+    <nav class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div class="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+            <a href="#" class="flex items-center gap-2 text-2xl font-extrabold text-brand-700">
+                <i class="fa-solid fa-leaf"></i> AgroSage <span class="rounded-md bg-brand-100 px-2 py-0.5 text-xs font-bold text-brand-800">3D</span>
             </a>
 
-            <a href="/user/cart.html" class="rounded-xl bg-brand-50 px-4 py-2 text-brand-700">
-                <i class="fa-solid fa-cart-shopping mr-1"></i> Cart
-                <span id="cart-count" class="ml-1 rounded-full bg-brand-600 px-2 py-0.5 text-xs text-white">0</span>
-            </a>
-        </div>
-    </div>
-</nav>
-
-<main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-
-    <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-            <p class="mb-2 text-sm font-semibold uppercase tracking-widest text-brand-600">Your shopping basket</p>
-            <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">My Cart</h1>
-            <p class="mt-2 text-slate-500">Review your agricultural products before checkout.</p>
-        </div>
-
-        <a href="/browse.html"
-        class="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-5 py-3 font-semibold shadow-sm hover:border-brand-500 hover:text-brand-700">
-            <i class="fa-solid fa-arrow-left"></i> Continue Shopping
-        </a>
-    </div>
-
-    <div id="notice" class="mb-5 hidden rounded-xl border px-4 py-3 text-sm" role="status"></div>
-
-    <div id="loading" class="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
-        <i class="fa-solid fa-spinner fa-spin text-3xl text-brand-600"></i>
-        <p class="mt-4 font-medium text-slate-500">Loading your cart...</p>
-    </div>
-
-    <div id="empty-cart" class="hidden rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-        <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-            <i class="fa-solid fa-cart-shopping text-3xl"></i>
-        </div>
-        <h2 class="mt-6 text-2xl font-bold text-slate-900">Your cart is empty</h2>
-        <p class="mx-auto mt-2 max-w-md text-slate-500">Discover products for your farm and add them to your cart.</p>
-        <a id="browse-link" href="/user/browse.html" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-700 px-6 py-3 font-semibold text-white hover:bg-brand-800">
-            Explore Products <i class="fa-solid fa-arrow-right"></i>
-        </a>
-    </div>
-
-    <div id="cart-content" class="hidden">
-        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-
-            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-2">
-                <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
-                    <h2 class="font-bold text-slate-900">Cart Items</h2>
-                    <span id="items-label" class="text-sm text-slate-500">0 products</span>
-                </div>
-
-                <div id="cart-items" class="divide-y divide-slate-100"></div>
-
-                <div class="border-t border-slate-100 p-5 sm:px-6">
-                    <button id="clear-cart" type="button" class="text-sm font-semibold text-red-600 hover:text-red-800">
-                        <i class="fa-regular fa-trash-can mr-1"></i> Remove all items
-                    </button>
-                </div>
-            </section>
-
-            <aside class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                <h2 class="text-lg font-bold text-slate-900">Order Summary</h2>
-
-                <div class="mt-6 space-y-4 text-sm">
-                    <div class="flex justify-between gap-4 text-slate-600">
-                        <span>Items subtotal</span>
-                        <span id="subtotal" class="font-semibold text-slate-900">₹0.00</span>
-                    </div>
-
-                    <div class="flex justify-between gap-4 text-slate-600">
-                        <span>Delivery</span>
-                        <span class="font-semibold text-slate-900">Calculated at checkout</span>
-                    </div>
-
-                    <div class="border-t border-dashed border-slate-200 pt-4">
-                        <div class="flex items-center justify-between gap-4">
-                            <span class="font-bold text-slate-900">Total</span>
-                            <span id="total" class="text-2xl font-extrabold text-brand-700">₹0.00</span>
-                        </div>
-                        <p class="mt-2 text-xs text-slate-500">Delivery charges and applicable taxes will be confirmed at checkout.</p>
-                    </div>
-                </div>
-
-                <button id="checkout-btn" type="button" class="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-3.5 font-bold text-white hover:bg-brand-800 disabled:opacity-50">
-                    Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+            <div class="flex items-center gap-4 sm:gap-5 text-sm font-semibold">
+                <button id="demo-reset-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs text-slate-600 hover:border-brand-500 hover:text-brand-700 transition">
+                    <i class="fa-solid fa-rotate-right"></i> Demo Items
                 </button>
 
-                <div class="mt-5 space-y-3 text-xs text-slate-500">
-                    <p><i class="fa-solid fa-shield-halved mr-2 text-brand-600"></i>Secure account-based cart</p>
-                    <p><i class="fa-solid fa-leaf mr-2 text-brand-600"></i>Supporting smarter agriculture</p>
+                <a href="#dashboard" class="text-slate-600 hover:text-brand-700 transition">
+                    <i class="fa-solid fa-gauge mr-1"></i> <span class="hidden sm:inline">Dashboard</span>
+                </a>
+
+                <div class="rounded-xl bg-brand-50 px-4 py-2 text-brand-700">
+                    <i class="fa-solid fa-cart-shopping mr-1"></i> Cart
+                    <span id="cart-count" class="ml-1 rounded-full bg-brand-600 px-2 py-0.5 text-xs text-white">0</span>
                 </div>
-            </aside>
+            </div>
         </div>
-    </div>
-</main>
+    </nav>
 
-<footer class="mt-12 border-t border-slate-200 bg-white">
-    <div class="mx-auto flex max-w-7xl flex-col justify-between gap-2 px-5 py-6 text-sm text-slate-500 sm:flex-row">
-        <p>© <span id="year"></span> AgroSage. All rights reserved.</p>
-        <p>Growing smarter, together.</p>
-    </div>
-</footer>
+    <!-- Main Content -->
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
 
-<script>
-    const API = {
-        cart: "/cart",
-        item: id => `/cart/items/${id}`,
-        clear: "/cart",
-        checkout: "/checkout"
-    };
+        <!-- Header Section -->
+        <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+                <p class="mb-1 text-xs font-bold uppercase tracking-widest text-brand-600">Interactive 3D Harvest Basket</p>
+                <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">My Cart</h1>
+                <p class="mt-1 text-sm text-slate-500">Drag the 3D crate below to inspect your agricultural supplies in real time.</p>
+            </div>
 
-    const $ = id => document.getElementById(id);
-    let cartItems = [];
-    let busy = false;
+            <div class="flex flex-wrap items-center gap-3">
+                <button id="quick-add-btn" type="button" class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 transition">
+                    <i class="fa-solid fa-plus"></i> Add Sample Supply
+                </button>
+            </div>
+        </div>
 
-    $("year").textContent = new Date().getFullYear();
+        <!-- Custom Notification Banner -->
+        <div id="notice" class="mb-5 hidden rounded-xl border px-4 py-3 text-sm transition-all" role="status"></div>
 
-    function showNotice(message, type = "error") {
-        const notice = $("notice");
-        notice.textContent = message;
-        notice.className = "mb-5 rounded-xl border px-4 py-3 text-sm";
-        notice.classList.remove("hidden");
+        <!-- 3D Three.js Interactive Showcase -->
+        <section class="mb-8 overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-b from-emerald-950 via-brand-900 to-slate-900 shadow-lg relative">
+            <div id="canvas-container" class="relative h-[320px] sm:h-[380px] w-full"></div>
 
-        if (type === "success") {
-            notice.classList.add("border-emerald-200", "bg-emerald-50", "text-emerald-800");
-        } else {
-            notice.classList.add("border-red-200", "bg-red-50", "text-red-700");
-        }
-    }
+            <!-- 3D Overlay Controls & Hint -->
+            <div class="pointer-events-none absolute top-4 left-4 flex items-center gap-2 rounded-full bg-black/40 px-3.5 py-1.5 text-xs font-medium text-emerald-100 backdrop-blur-md">
+                <i class="fa-solid fa-cube text-brand-500"></i>
+                <span>3D Crate View • Drag to Rotate</span>
+            </div>
 
-    function hideNotice() {
-        $("notice").classList.add("hidden");
-    }
+            <div class="absolute bottom-4 right-4 flex gap-2">
+                <button id="toggle-spin-btn" type="button" class="rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/25 transition">
+                    <i class="fa-solid fa-sync mr-1"></i> Auto-Rotate: ON
+                </button>
+                <button id="reset-cam-btn" type="button" class="rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/25 transition" title="Reset Camera">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+        </section>
 
-    async function apiRequest(url, options = {}) {
-        const response = await fetch(url, {
-            credentials: "include",
-            ...options,
-            headers: {
-                ...(options.body ? { "Content-Type": "application/json" } : {}),
-                ...options.headers
-            }
-        });
+        <!-- Loading State -->
+        <div id="loading" class="hidden rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-sm">
+            <i class="fa-solid fa-spinner fa-spin text-3xl text-brand-600"></i>
+            <p class="mt-4 font-medium text-slate-500">Loading your cart...</p>
+        </div>
 
-        const data = await response.json().catch(() => ({}));
+        <!-- Empty Cart State -->
+        <div id="empty-cart" class="hidden rounded-3xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm">
+            <div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+                <i class="fa-solid fa-cart-shopping text-3xl"></i>
+            </div>
+            <h2 class="mt-6 text-2xl font-bold text-slate-900">Your 3D crate is empty</h2>
+            <p class="mx-auto mt-2 max-w-md text-slate-500">Add organic seeds, fertilizers, or farm tools to see them populate inside your 3D harvest basket.</p>
+            <button id="empty-add-btn" type="button" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-brand-700 px-6 py-3 font-semibold text-white hover:bg-brand-800 transition">
+                <i class="fa-solid fa-seedling"></i> Populate Sample Products
+            </button>
+        </div>
 
-        if (response.status === 401) {
-            window.location.href = "/login.html";
-            throw new Error("Please log in to manage your cart.");
-        }
+        <!-- Cart Grid -->
+        <div id="cart-content" class="hidden">
+            <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
 
-        if (!response.ok) {
-            throw new Error(data.detail || data.message || "Something went wrong.");
-        }
-
-        return data;
-    }
-
-    function money(value) {
-        return new Intl.NumberFormat("en-IN", {
-            style: "currency",
-            currency: "INR",
-            minimumFractionDigits: 2
-        }).format(Number(value || 0));
-    }
-
-    function escapeHTML(value) {
-        return String(value ?? "").replace(/[&<>"']/g, char => ({
-            "&": "&amp;", "<": "&lt;", ">": "&gt;",
-            '"': "&quot;", "'": "&#39;"
-        })[char]);
-    }
-
-    const getId = item => item.item_id ?? item.id;
-    const getName = item => item.product_name ?? item.name ?? item.product?.name ?? `Product #${item.product_id}`;
-    const getQuantity = item => Number(item.quantity || 0);
-    const getPrice = item => Number(item.unit_price ?? item.price ?? item.product?.price ?? 0);
-    const getSubtotal = item => Number(item.subtotal ?? getPrice(item) * getQuantity(item));
-
-    function renderCart() {
-        $("loading").classList.add("hidden");
-
-        const count = cartItems.reduce((sum, item) => sum + getQuantity(item), 0);
-        $("cart-count").textContent = count;
-
-        const empty = cartItems.length === 0;
-        $("empty-cart").classList.toggle("hidden", !empty);
-        $("cart-content").classList.toggle("hidden", empty);
-
-        if (empty) {
-            $("cart-items").innerHTML = "";
-            $("subtotal").textContent = money(0);
-            $("total").textContent = money(0);
-            return;
-        }
-
-        $("items-label").textContent = `${cartItems.length} ${cartItems.length === 1 ? "product" : "products"}`;
-
-        $("cart-items").innerHTML = cartItems.map(item => {
-            const id = getId(item);
-            const quantity = getQuantity(item);
-            const price = getPrice(item);
-
-            return `
-                <article class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:px-6">
-                    <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                        <i class="fa-solid fa-seedling text-3xl"></i>
+                <!-- Cart Items List -->
+                <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-2">
+                    <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
+                        <h2 class="font-bold text-slate-900">Cart Items</h2>
+                        <span id="items-label" class="text-sm text-slate-500">0 products</span>
                     </div>
 
-                    <div class="min-w-0 flex-1">
-                        <h3 class="break-words font-bold text-slate-900">${escapeHTML(getName(item))}</h3>
-                        <p class="mt-1 text-sm text-slate-500">${money(price)} per unit</p>
-                        <button type="button" data-action="remove" data-id="${escapeHTML(id)}" class="mt-3 text-xs font-semibold text-red-600 hover:text-red-800">
-                            <i class="fa-regular fa-trash-can mr-1"></i> Remove
+                    <div id="cart-items" class="divide-y divide-slate-100"></div>
+
+                    <div class="border-t border-slate-100 p-5 sm:px-6 flex justify-between items-center">
+                        <button id="clear-cart" type="button" class="text-sm font-semibold text-red-600 hover:text-red-800 transition">
+                            <i class="fa-regular fa-trash-can mr-1"></i> Remove all items
                         </button>
                     </div>
+                </section>
 
-                    <div class="flex items-center justify-between gap-5 sm:flex-col sm:items-end">
-                        <div class="flex items-center rounded-lg border border-slate-200">
-                            <button type="button" data-action="decrease" data-id="${escapeHTML(id)}" class="px-3 py-2 hover:bg-slate-100" aria-label="Decrease quantity">
-                                <i class="fa-solid fa-minus text-xs"></i>
-                            </button>
-                            <span class="min-w-10 text-center text-sm font-bold">${escapeHTML(quantity)}</span>
-                            <button type="button" data-action="increase" data-id="${escapeHTML(id)}" class="px-3 py-2 hover:bg-slate-100" aria-label="Increase quantity">
-                                <i class="fa-solid fa-plus text-xs"></i>
+                <!-- Order Summary -->
+                <aside class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <h2 class="text-lg font-bold text-slate-900">Order Summary</h2>
+
+                    <div class="mt-6 space-y-4 text-sm">
+                        <div class="flex justify-between gap-4 text-slate-600">
+                            <span>Items subtotal</span>
+                            <span id="subtotal" class="font-semibold text-slate-900">₹0.00</span>
+                        </div>
+
+                        <div class="flex justify-between gap-4 text-slate-600">
+                            <span>Delivery</span>
+                            <span class="font-semibold text-brand-700">Free Eco-Freight</span>
+                        </div>
+
+                        <div class="border-t border-dashed border-slate-200 pt-4">
+                            <div class="flex items-center justify-between gap-4">
+                                <span class="font-bold text-slate-900">Total</span>
+                                <span id="total" class="text-2xl font-extrabold text-brand-700">₹0.00</span>
+                            </div>
+                            <p class="mt-2 text-xs text-slate-500">Taxes and carbon-neutral packaging included.</p>
+                        </div>
+                    </div>
+
+                    <button id="checkout-btn" type="button" class="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-3.5 font-bold text-white hover:bg-brand-800 transition disabled:opacity-50">
+                        Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                    <div class="mt-5 space-y-3 text-xs text-slate-500">
+                        <p><i class="fa-solid fa-shield-halved mr-2 text-brand-600"></i>Secure account-based cart</p>
+                        <p><i class="fa-solid fa-leaf mr-2 text-brand-600"></i>Supporting smarter agriculture</p>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- Custom Confirmation Modal (Replaces native confirm/alert) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+            <div class="flex items-center gap-3 text-red-600">
+                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-red-100">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Clear Shopping Cart?</h3>
+            </div>
+            <p class="mt-3 text-sm text-slate-600">Are you sure you want to remove all items from your 3D harvest basket? This action cannot be undone.</p>
+            <div class="mt-6 flex justify-end gap-3">
+                <button id="modal-cancel-btn" type="button" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+                <button id="modal-confirm-btn" type="button" class="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Yes, Clear All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-12 border-t border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-7xl flex-col justify-between gap-2 px-5 py-6 text-sm text-slate-500 sm:flex-row">
+            <p>© <span id="year"></span> AgroSage. All rights reserved.</p>
+            <p>Growing smarter, together.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. STATE & SAMPLE CATALOG
+        // ==========================================
+        const SAMPLE_PRODUCTS = [
+            { id: 101, name: "Organic Vermicompost (25kg)", price: 450, quantity: 2, type: "bag", color: 0x059669, icon: "fa-sack-xmark" },
+            { id: 102, name: "Hybrid Heirloom Tomato Seeds", price: 180, quantity: 3, type: "packet", color: 0xef4444, icon: "fa-seedling" },
+            { id: 103, name: "Bio-Neem Pest Control (1L)", price: 320, quantity: 1, type: "bottle", color: 0xf59e0b, icon: "fa-bottle-droplet" },
+            { id: 104, name: "Drip Irrigation Emitter Kit", price: 890, quantity: 1, type: "box", color: 0x0284c7, icon: "fa-box-open" }
+        ];
+
+        const EXTRA_CATALOG = [
+            { name: "Potassium Humate Granules", price: 540, type: "bag", color: 0x10b981, icon: "fa-leaf" },
+            { name: "Liquid Seaweed Extract", price: 410, type: "bottle", color: 0x14b8a6, icon: "fa-flask" },
+            { name: "Sweet Corn F1 Seeds", price: 220, type: "packet", color: 0xeab308, icon: "fa-wheat-awn" }
+        ];
+
+        let cartItems = JSON.parse(JSON.stringify(SAMPLE_PRODUCTS));
+        const $ = id => document.getElementById(id);
+        $("year").textContent = new Date().getFullYear();
+
+        // ==========================================
+        // 2. THREE.JS 3D SCENE SETUP
+        // ==========================================
+        let scene, camera, renderer, crateGroup, itemsGroup, particles;
+        let autoRotate = true;
+        let isDragging = false;
+        let previousMousePosition = { x: 0, y: 0 };
+        let targetRotation = { x: 0.25, y: 0.6 };
+
+        function initThreeJS() {
+            const container = $("canvas-container");
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            // Scene & Fog
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x064e3b, 0.035);
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+            camera.position.set(0, 4.2, 7.8);
+            camera.lookAt(0, 0.6, 0);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xd1fae5, 0.75);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+            dirLight.position.set(5, 10, 6);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            scene.add(dirLight);
+
+            const rimLight = new THREE.PointLight(0x34d399, 0.9, 20);
+            rimLight.position.set(-5, 3, -4);
+            scene.add(rimLight);
+
+            // Ground Pedestal Ring
+            const ringGeo = new THREE.CylinderGeometry(3.4, 3.6, 0.15, 48);
+            const ringMat = new THREE.MeshStandardMaterial({
+                color: 0x065f46,
+                roughness: 0.6,
+                metalness: 0.2
+            });
+            const pedestal = new THREE.Mesh(ringGeo, ringMat);
+            pedestal.position.y = -0.15;
+            pedestal.receiveShadow = true;
+            scene.add(pedestal);
+
+            // Main Interactive Group
+            crateGroup = new THREE.Group();
+            crateGroup.rotation.set(targetRotation.x, targetRotation.y, 0);
+            scene.add(crateGroup);
+
+            buildWoodenCrate(crateGroup);
+
+            // Group holding dynamic cart items
+            itemsGroup = new THREE.Group();
+            crateGroup.add(itemsGroup);
+
+            // Floating Agro-Pollen Particles
+            buildParticles();
+
+            // Mouse & Touch Orbit Controls
+            setupControls(renderer.domElement);
+
+            // Handle Window Resize
+            window.addEventListener("resize", onWindowResize);
+        }
+
+        function buildWoodenCrate(parent) {
+            const woodMat = new THREE.MeshStandardMaterial({
+                color: 0xb47b44,
+                roughness: 0.75,
+                metalness: 0.05
+            });
+            const darkWoodMat = new THREE.MeshStandardMaterial({
+                color: 0x855327,
+                roughness: 0.8
+            });
+
+            // Crate Base
+            const base = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.18, 2.8), darkWoodMat);
+            base.position.y = 0.09;
+            base.castShadow = true;
+            base.receiveShadow = true;
+            parent.add(base);
+
+            // Corner Posts
+            const postGeo = new THREE.BoxGeometry(0.22, 1.45, 0.22);
+            const corners = [
+                [-1.68, 0.72, -1.28],
+                [1.68, 0.72, -1.28],
+                [-1.68, 0.72, 1.28],
+                [1.68, 0.72, 1.28]
+            ];
+            corners.forEach(([x, y, z]) => {
+                const post = new THREE.Mesh(postGeo, darkWoodMat);
+                post.position.set(x, y, z);
+                post.castShadow = true;
+                parent.add(post);
+            });
+
+            // Horizontal Slats (Front/Back & Sides)
+            const slatHeights = [0.38, 0.82, 1.26];
+            slatHeights.forEach(y => {
+                // Front & Back
+                const fbGeo = new THREE.BoxGeometry(3.6, 0.24, 0.1);
+                const frontSlat = new THREE.Mesh(fbGeo, woodMat);
+                frontSlat.position.set(0, y, 1.35);
+                frontSlat.castShadow = true;
+                parent.add(frontSlat);
+
+                const backSlat = new THREE.Mesh(fbGeo, woodMat);
+                backSlat.position.set(0, y, -1.35);
+                backSlat.castShadow = true;
+                parent.add(backSlat);
+
+                // Left & Right
+                const lrGeo = new THREE.BoxGeometry(0.1, 0.24, 2.8);
+                const leftSlat = new THREE.Mesh(lrGeo, woodMat);
+                leftSlat.position.set(-1.75, y, 0);
+                leftSlat.castShadow = true;
+                parent.add(leftSlat);
+
+                const rightSlat = new THREE.Mesh(lrGeo, woodMat);
+                rightSlat.position.set(1.75, y, 0);
+                rightSlat.castShadow = true;
+                parent.add(rightSlat);
+            });
+        }
+
+        function buildParticles() {
+            const count = 70;
+            const geo = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 14;
+                positions[i + 1] = Math.random() * 6;
+                positions[i + 2] = (Math.random() - 0.5) * 14;
+            }
+            geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+            const mat = new THREE.PointsMaterial({
+                color: 0x6ee7b7,
+                size: 0.08,
+                transparent: true,
+                opacity: 0.7
+            });
+            particles = new THREE.Points(geo, mat);
+            scene.add(particles);
+        }
+
+        function create3DItemMesh(type, color) {
+            const group = new THREE.Group();
+            const mat = new THREE.MeshStandardMaterial({
+                color: color,
+                roughness: 0.45,
+                metalness: 0.1
+            });
+
+            if (type === "bag") {
+                // Fertilizer/Soil Sack
+                const bag = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.9, 0.42), mat);
+                bag.position.y = 0.45;
+                bag.castShadow = true;
+                group.add(bag);
+
+                const stripe = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.77, 0.22, 0.44),
+                    new THREE.MeshStandardMaterial({ color: 0xffffff })
+                );
+                stripe.position.y = 0.52;
+                group.add(stripe);
+            } else if (type === "bottle") {
+                // Liquid Bio-Spray Bottle
+                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.85, 20), mat);
+                body.position.y = 0.425;
+                body.castShadow = true;
+                group.add(body);
+
+                const cap = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.12, 0.14, 0.22, 16),
+                    new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+                );
+                cap.position.y = 0.94;
+                group.add(cap);
+            } else if (type === "packet") {
+                // Seed Packet
+                const pkt = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.65, 0.12), mat);
+                pkt.position.y = 0.325;
+                pkt.castShadow = true;
+                group.add(pkt);
+            } else {
+                // Supply Box
+                const box = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.62), mat);
+                box.position.y = 0.31;
+                box.castShadow = true;
+                group.add(box);
+            }
+
+            return group;
+        }
+
+        function sync3DCrateWithCart() {
+            if (!itemsGroup) return;
+
+            // Clear existing 3D items
+            while (itemsGroup.children.length > 0) {
+                itemsGroup.remove(itemsGroup.children[0]);
+            }
+
+            // Expand items by quantity (cap at 18 visual meshes so crate looks neat)
+            const visualList = [];
+            cartItems.forEach(item => {
+                const qty = Math.min(item.quantity, 6);
+                for (let i = 0; i < qty; i++) {
+                    visualList.push(item);
+                }
+            });
+
+            const maxItems = visualList.slice(0, 18);
+            const cols = 3;
+            const rows = 2;
+
+            maxItems.forEach((item, idx) => {
+                const layer = Math.floor(idx / (cols * rows));
+                const posInLayer = idx % (cols * rows);
+                const col = posInLayer % cols;
+                const row = Math.floor(posInLayer / cols);
+
+                const mesh = create3DItemMesh(item.type || "box", item.color || 0x10b981);
+                const x = (col - 1) * 0.98 + (layer * 0.05);
+                const z = (row - 0.5) * 1.05;
+                const y = 0.18 + layer * 0.72;
+
+                mesh.position.set(x, y, z);
+                mesh.rotation.y = ((idx * 37) % 40 - 20) * (Math.PI / 180);
+                // Store base Y for subtle floating entrance
+                mesh.userData = { targetY: y, phase: idx * 0.5 };
+                itemsGroup.add(mesh);
+            });
+        }
+
+        function setupControls(domElement) {
+            domElement.addEventListener("mousedown", e => {
+                isDragging = true;
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener("mouseup", () => {
+                isDragging = false;
+            });
+
+            window.addEventListener("mousemove", e => {
+                if (!isDragging) return;
+                const deltaX = e.clientX - previousMousePosition.x;
+                const deltaY = e.clientY - previousMousePosition.y;
+                targetRotation.y += deltaX * 0.008;
+                targetRotation.x = Math.max(-0.15, Math.min(0.75, targetRotation.x + deltaY * 0.006));
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+            });
+
+            // Touch Support
+            domElement.addEventListener("touchstart", e => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+
+            domElement.addEventListener("touchend", () => {
+                isDragging = false;
+            });
+
+            domElement.addEventListener("touchmove", e => {
+                if (!isDragging || e.touches.length !== 1) return;
+                const deltaX = e.touches[0].clientX - previousMousePosition.x;
+                const deltaY = e.touches[0].clientY - previousMousePosition.y;
+                targetRotation.y += deltaX * 0.01;
+                targetRotation.x = Math.max(-0.15, Math.min(0.75, targetRotation.x + deltaY * 0.008));
+                previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            }, { passive: true });
+        }
+
+        function onWindowResize() {
+            const container = $("canvas-container");
+            if (!container || !renderer || !camera) return;
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const time = performance.now() * 0.002;
+
+            if (crateGroup) {
+                if (autoRotate && !isDragging) {
+                    targetRotation.y += 0.004;
+                }
+                crateGroup.rotation.y += (targetRotation.y - crateGroup.rotation.y) * 0.1;
+                crateGroup.rotation.x += (targetRotation.x - crateGroup.rotation.x) * 0.1;
+            }
+
+            if (particles) {
+                particles.rotation.y = time * 0.08;
+            }
+
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        // ==========================================
+        // 3. CART UI & INTERACTION LOGIC
+        // ==========================================
+        function showNotice(message, type = "success") {
+            const notice = $("notice");
+            notice.textContent = message;
+            notice.className = "mb-5 rounded-xl border px-4 py-3 text-sm font-medium";
+            notice.classList.remove("hidden");
+
+            if (type === "success") {
+                notice.classList.add("border-emerald-200", "bg-emerald-50", "text-emerald-800");
+            } else {
+                notice.classList.add("border-red-200", "bg-red-50", "text-red-700");
+            }
+
+            clearTimeout(notice._timer);
+            notice._timer = setTimeout(() => notice.classList.add("hidden"), 3200);
+        }
+
+        function money(value) {
+            return new Intl.NumberFormat("en-IN", {
+                style: "currency",
+                currency: "INR",
+                minimumFractionDigits: 2
+            }).format(Number(value || 0));
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;",
+                '"': "&quot;", "'": "&#39;"
+            })[char]);
+        }
+
+        function renderCart() {
+            const totalUnits = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+            $("cart-count").textContent = totalUnits;
+
+            const empty = cartItems.length === 0;
+            $("empty-cart").classList.toggle("hidden", !empty);
+            $("cart-content").classList.toggle("hidden", empty);
+
+            sync3DCrateWithCart();
+
+            if (empty) {
+                $("cart-items").innerHTML = "";
+                $("subtotal").textContent = money(0);
+                $("total").textContent = money(0);
+                return;
+            }
+
+            $("items-label").textContent = `${cartItems.length} ${cartItems.length === 1 ? "product" : "products"} (${totalUnits} units)`;
+
+            $("cart-items").innerHTML = cartItems.map(item => {
+                const lineTotal = item.price * item.quantity;
+                return `
+                    <article class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:px-6 hover:bg-slate-50/70 transition">
+                        <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+                            <i class="fa-solid ${escapeHTML(item.icon || 'fa-seedling')} text-2xl"></i>
+                        </div>
+
+                        <div class="min-w-0 flex-1">
+                            <h3 class="break-words font-bold text-slate-900">${escapeHTML(item.name)}</h3>
+                            <p class="mt-0.5 text-sm text-slate-500">${money(item.price)} per unit</p>
+                            <button type="button" data-action="remove" data-id="${item.id}" class="mt-2 text-xs font-semibold text-red-600 hover:text-red-800 transition">
+                                <i class="fa-regular fa-trash-can mr-1"></i> Remove
                             </button>
                         </div>
-                        <p class="font-extrabold text-slate-900">${money(getSubtotal(item))}</p>
-                    </div>
-                </article>`;
-        }).join("");
 
-        const subtotal = cartItems.reduce((sum, item) => sum + getSubtotal(item), 0);
-        $("subtotal").textContent = money(subtotal);
-        $("total").textContent = money(subtotal);
-    }
+                        <div class="flex items-center justify-between gap-5 sm:flex-col sm:items-end">
+                            <div class="flex items-center rounded-xl border border-slate-200 bg-white">
+                                <button type="button" data-action="decrease" data-id="${item.id}" class="px-3 py-2 hover:bg-slate-100 rounded-l-xl transition" aria-label="Decrease quantity">
+                                    <i class="fa-solid fa-minus text-xs"></i>
+                                </button>
+                                <span class="min-w-10 text-center text-sm font-bold">${item.quantity}</span>
+                                <button type="button" data-action="increase" data-id="${item.id}" class="px-3 py-2 hover:bg-slate-100 rounded-r-xl transition" aria-label="Increase quantity">
+                                    <i class="fa-solid fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                            <p class="font-extrabold text-slate-900">${money(lineTotal)}</p>
+                        </div>
+                    </article>
+                `;
+            }).join("");
 
-    async function loadCart() {
-        $("loading").classList.remove("hidden");
-        $("empty-cart").classList.add("hidden");
-        $("cart-content").classList.add("hidden");
-        hideNotice();
+            const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            $("subtotal").textContent = money(subtotal);
+            $("total").textContent = money(subtotal);
+        }
 
-        try {
-            const data = await apiRequest(API.cart);
-            cartItems = Array.isArray(data) ? data : (data.items || data.cart_items || []);
+        // Event Listeners
+        $("cart-items").addEventListener("click", event => {
+            const btn = event.target.closest("button[data-action]");
+            if (!btn) return;
+
+            const id = Number(btn.dataset.id);
+            const action = btn.dataset.action;
+            const index = cartItems.findIndex(item => item.id === id);
+            if (index === -1) return;
+
+            if (action === "increase") {
+                cartItems[index].quantity += 1;
+            } else if (action === "decrease") {
+                if (cartItems[index].quantity > 1) {
+                    cartItems[index].quantity -= 1;
+                } else {
+                    cartItems.splice(index, 1);
+                    showNotice("Item removed from your 3D crate.");
+                }
+            } else if (action === "remove") {
+                cartItems.splice(index, 1);
+                showNotice("Item removed from your 3D crate.");
+            }
             renderCart();
-        } catch (error) {
-            $("loading").classList.add("hidden");
-            showNotice(error.message);
-        }
-    }
+        });
 
-    async function updateQuantity(id, quantity) {
-        if (busy) return;
-        if (quantity <= 0) return removeItem(id);
-
-        busy = true;
-        try {
-            await apiRequest(API.item(id), {
-                method: "PATCH",
-                body: JSON.stringify({ quantity })
-            });
-            await loadCart();
-        } catch (error) {
-            showNotice(error.message);
-        } finally {
-            busy = false;
-        }
-    }
-
-    async function removeItem(id) {
-        if (busy) return;
-        busy = true;
-
-        try {
-            await apiRequest(API.item(id), { method: "DELETE" });
-            cartItems = cartItems.filter(item => String(getId(item)) !== String(id));
+        $("quick-add-btn").addEventListener("click", () => {
+            const randomSample = EXTRA_CATALOG[Math.floor(Math.random() * EXTRA_CATALOG.length)];
+            const existing = cartItems.find(i => i.name === randomSample.name);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cartItems.push({
+                    id: Date.now(),
+                    ...randomSample,
+                    quantity: 1
+                });
+            }
             renderCart();
-            showNotice("Item removed from your cart.", "success");
-        } catch (error) {
-            showNotice(error.message);
-        } finally {
-            busy = false;
-        }
-    }
+            showNotice(`Added "${randomSample.name}" to your 3D crate!`);
+        });
 
-    $("cart-items").addEventListener("click", async event => {
-        const button = event.target.closest("button[data-action]");
-        if (!button) return;
+        $("empty-add-btn").addEventListener("click", () => {
+            cartItems = JSON.parse(JSON.stringify(SAMPLE_PRODUCTS));
+            renderCart();
+            showNotice("Sample agricultural supplies restored to your 3D crate!");
+        });
 
-        const id = button.dataset.id;
-        const item = cartItems.find(current => String(getId(current)) === String(id));
-        if (!item) return;
+        $("demo-reset-btn").addEventListener("click", () => {
+            cartItems = JSON.parse(JSON.stringify(SAMPLE_PRODUCTS));
+            renderCart();
+            showNotice("Demo cart reset.");
+        });
 
-        if (button.dataset.action === "increase") {
-            await updateQuantity(id, getQuantity(item) + 1);
-        } else if (button.dataset.action === "decrease") {
-            await updateQuantity(id, getQuantity(item) - 1);
-        } else if (button.dataset.action === "remove") {
-            await removeItem(id);
-        }
-    });
+        // Custom Modal for Clearing Cart
+        $("clear-cart").addEventListener("click", () => {
+            if (!cartItems.length) return;
+            $("confirm-modal").classList.remove("hidden");
+            $("confirm-modal").classList.add("flex");
+        });
 
-    $("clear-cart").addEventListener("click", async () => {
-        if (busy || !cartItems.length) return;
-        if (!confirm("Are you sure you want to remove all items from your cart?")) return;
+        $("modal-cancel-btn").addEventListener("click", () => {
+            $("confirm-modal").classList.add("hidden");
+            $("confirm-modal").classList.remove("flex");
+        });
 
-        busy = true;
-        try {
-            await apiRequest(API.clear, { method: "DELETE" });
+        $("modal-confirm-btn").addEventListener("click", () => {
             cartItems = [];
+            $("confirm-modal").classList.add("hidden");
+            $("confirm-modal").classList.remove("flex");
             renderCart();
-            showNotice("Your cart has been cleared.", "success");
-        } catch (error) {
-            showNotice(error.message);
-        } finally {
-            busy = false;
-        }
-    });
+            showNotice("Your 3D crate has been cleared.");
+        });
 
-    $("checkout-btn").addEventListener("click", () => {
-        window.location.href = API.checkout;
-    });
+        $("checkout-btn").addEventListener("click", () => {
+            showNotice("Proceeding to AgroSage Eco-Checkout with " + cartItems.reduce((s, i) => s + i.quantity, 0) + " items!");
+        });
 
-    loadCart();
-</script>
+        // 3D Camera & Rotation Controls
+        $("toggle-spin-btn").addEventListener("click", () => {
+            autoRotate = !autoRotate;
+            $("toggle-spin-btn").innerHTML = `<i class="fa-solid fa-sync mr-1"></i> Auto-Rotate: ${autoRotate ? "ON" : "OFF"}`;
+        });
 
+        $("reset-cam-btn").addEventListener("click", () => {
+            targetRotation = { x: 0.25, y: 0.6 };
+        });
+
+        // Initialize on Window Load
+        window.onload = function () {
+            initThreeJS();
+            renderCart();
+            animate();
+        };
+    </script>
 </body>
 </html>

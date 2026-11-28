@@ -10,3 +10,11 @@ backend/ai/crop_disease/dataset/
 backend/ai/crop_disease/model_training/
 
 backend/ai/crop_disease/saved_model/combined/combined_quantized_int8.pth
+
+# Local MLflow files
+mlflow.db
+mlruns/
+
+# Local MLflow files
+mlflow.db
+mlruns/

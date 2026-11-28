@@ -3,229 +3,788 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Farmer Marketplace</title>
+    <title>Login - Farmer Marketplace 3D</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
 
     <style>
-        * {
+        body, html {
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
-
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-            background: linear-gradient(135deg, #064e3b, #16a34a, #bef264);
-        }
-
-        .container {
             width: 100%;
-            max-width: 400px;
-            background: #ffffff;
-            padding: 35px;
-            border-radius: 18px;
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            height: 100%;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+            background: #042f2e;
+        }
+
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            display: block;
+            cursor: grab;
+        }
+
+        #bg-canvas:active {
+            cursor: grabbing;
+        }
+
+        /* 3D Perspective Container for the Card */
+        .perspective-wrapper {
+            perspective: 1200px;
+            z-index: 10;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.65);
             border-top: 6px solid #f97316;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.45), 0 0 30px rgba(34, 197, 94, 0.25);
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out, box-shadow 0.3s ease;
         }
 
-        .icon {
-            text-align: center;
-            font-size: 42px;
-            margin-bottom: 10px;
+        .card-float-element {
+            transform: translateZ(24px);
         }
 
-        h1 {
-            text-align: center;
-            margin-bottom: 8px;
-            color: #166534;
-            font-size: 30px;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #64748b;
-            margin-bottom: 22px;
-            font-size: 14px;
-        }
-
-        input {
-            width: 100%;
-            padding: 13px;
-            margin: 9px 0;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            background: #f8fafc;
-            font-size: 15px;
-            outline: none;
-            transition: 0.3s;
-        }
-
-        input:focus {
-            border-color: #16a34a;
-            background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
-        }
-
-        .login-btn {
-            width: 100%;
-            padding: 13px;
-            margin-top: 15px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            color: white;
-            background: linear-gradient(90deg, #15803d, #22c55e);
-            transition: 0.3s;
-        }
-
-        .login-btn:hover {
-            background: linear-gradient(90deg, #166534, #15803d);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(22, 163, 74, 0.25);
-        }
-
-        .links {
-            margin-top: 22px;
-            text-align: center;
-            font-size: 14px;
-        }
-
-        .links a {
-            text-decoration: none;
-            margin: 0 7px;
-            color: #15803d;
-            font-weight: bold;
-            transition: 0.3s;
-        }
-
-        .links a:hover {
-            color: #f97316;
-            text-decoration: underline;
-        }
-
-        #message {
-            margin-top: 15px;
-            text-align: center;
-            font-size: 14px;
-            color: #dc2626;
-            overflow-wrap: anywhere;
-        }
-
-        .footer {
-            text-align: center;
-            margin-top: 25px;
-            color: #94a3b8;
-            font-size: 12px;
-        }
-
-        @media (max-width: 480px) {
-            .container {
-                padding: 25px 20px;
-            }
+        .card-badge-3d {
+            transform: translateZ(40px);
+            box-shadow: 0 12px 24px rgba(22, 163, 74, 0.35);
         }
     </style>
 </head>
 
-<body>
+<body class="relative flex min-h-screen items-center justify-center p-4 sm:p-6">
 
-<div class="container">
-    <div class="icon">🌱</div>
+    <!-- Fullscreen Interactive 3D Three.js Canvas -->
+    <canvas id="bg-canvas"></canvas>
 
-    <h1>Welcome Back!</h1>
-    <p class="subtitle">Login to your Farmer Marketplace</p>
+    <!-- Floating Top-Left 3D Environment Hint -->
+    <div class="pointer-events-none fixed top-5 left-5 z-20 hidden sm:flex items-center gap-2.5 rounded-full border border-white/20 bg-emerald-950/60 px-4 py-2 text-xs font-semibold text-emerald-100 backdrop-blur-md shadow-lg">
+        <span class="relative flex h-2.5 w-2.5">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+        </span>
+        <span>3D AgroWorld Active • Move cursor or drag background to orbit</span>
+    </div>
 
-    <form id="loginForm">
-        <input
-            type="email"
-            id="email"
-            placeholder="Email Address"
-            autocomplete="email"
-            required
-        >
-
-        <input
-            type="password"
-            id="password"
-            placeholder="Password"
-            autocomplete="current-password"
-            required
-        >
-
-        <button class="login-btn" type="submit">
-            Login
+    <!-- Floating Top-Right Day/Sunset Lighting Toggle -->
+    <div class="fixed top-5 right-5 z-20 flex gap-2">
+        <button id="theme-toggle" type="button" class="flex items-center gap-2 rounded-full border border-white/25 bg-emerald-950/65 px-4 py-2 text-xs font-semibold text-white backdrop-blur-md hover:bg-emerald-900/80 transition shadow-lg">
+            <i class="fa-solid fa-sun text-amber-400"></i>
+            <span id="theme-label">Golden Hour</span>
         </button>
-    </form>
-
-    <div id="message" role="status" aria-live="polite"></div>
-
-    <div class="links">
-        <a href="/register.html">Register</a>
-        <a href="/forgot-password.html">Forgot Password?</a>
     </div>
 
-    <div class="footer">
-        Growing Together 🌾
+    <!-- 3D Tilt Login Card -->
+    <div class="perspective-wrapper w-full max-w-md">
+        <div id="tilt-card" class="glass-card rounded-3xl p-7 sm:p-9">
+            <!-- 3D Pop-out Emblem -->
+            <div class="card-badge-3d mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-green-700 text-3xl text-white">
+                🌱
+            </div>
+
+            <div class="card-float-element text-center">
+                <h1 class="text-3xl font-extrabold tracking-tight text-green-900">Welcome Back!</h1>
+                <p class="mt-1.5 text-sm font-medium text-slate-600">Login to your Farmer Marketplace</p>
+            </div>
+
+            <form id="loginForm" class="card-float-element mt-6 space-y-4">
+                <div>
+                    <label for="email" class="sr-only">Email Address</label>
+                    <div class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                            <i class="fa-solid fa-envelope"></i>
+                        </span>
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="Email Address"
+                            autocomplete="email"
+                            required
+                            class="w-full rounded-xl border border-slate-300 bg-white/90 py-3.5 pl-10 pr-4 text-sm text-slate-800 placeholder-slate-400 outline-none transition focus:border-green-600 focus:bg-white focus:ring-4 focus:ring-green-500/20"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="password" class="sr-only">Password</label>
+                    <div class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="Password"
+                            autocomplete="current-password"
+                            required
+                            class="w-full rounded-xl border border-slate-300 bg-white/90 py-3.5 pl-10 pr-11 text-sm text-slate-800 placeholder-slate-400 outline-none transition focus:border-green-600 focus:bg-white focus:ring-4 focus:ring-green-500/20"
+                        >
+                        <button type="button" id="toggle-pw" class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-green-700 transition" aria-label="Toggle password visibility">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="login-btn" type="submit" class="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-green-700 via-emerald-600 to-green-500 py-3.5 text-base font-bold text-white shadow-lg shadow-green-600/30 transition-all hover:-translate-y-0.5 hover:shadow-xl hover:shadow-green-600/40 active:translate-y-0 disabled:opacity-60">
+                    <span id="btn-text">Login</span>
+                    <i class="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
+                </button>
+            </form>
+
+            <!-- Status / Error Message Box -->
+            <div id="message" role="status" aria-live="polite" class="card-float-element mt-4 hidden rounded-xl px-4 py-2.5 text-center text-sm font-semibold"></div>
+
+            <!-- Navigation Links -->
+            <div class="card-float-element mt-6 flex items-center justify-center gap-4 text-sm font-bold">
+                <a href="/register.html" class="text-green-700 hover:text-orange-500 hover:underline transition">Register</a>
+                <span class="text-slate-300">•</span>
+                <a href="/forgot-password.html" class="text-green-700 hover:text-orange-500 hover:underline transition">Forgot Password?</a>
+            </div>
+
+            <div class="card-float-element mt-6 border-t border-slate-200/70 pt-4 text-center text-xs font-medium text-slate-500">
+                Growing Together 🌾 • Powered by AgroSage 3D
+            </div>
+        </div>
     </div>
-</div>
 
-<script>
-document.getElementById("loginForm").addEventListener("submit", async function (e) {
-    e.preventDefault();
+    <script>
+        // =========================================================
+        // 1. THREE.JS "SUPER 3D" FARMING ISLAND & WINDMILL WORLD
+        // =========================================================
+        let scene, camera, renderer;
+        let worldGroup, windmillBlades, sunMesh, cloudsGroup, particles, treesGroup, tractorGroup;
+        let dirLight, hemiLight;
+        let isGoldenHour = false;
 
-    const email = document.getElementById("email").value.trim().toLowerCase();
-    const password = document.getElementById("password").value;
-    const message = document.getElementById("message");
-    const button = document.querySelector(".login-btn");
+        // Camera & Drag Orbit State
+        let isDragging = false;
+        let prevMouse = { x: 0, y: 0 };
+        let targetOrbit = { x: 0, y: 0 };
+        let currentOrbit = { x: 0, y: 0 };
+        let pointerParallax = { x: 0, y: 0 };
 
-    message.textContent = "";
-    button.disabled = true;
-    button.textContent = "Logging in...";
+        function init3DWorld() {
+            const canvas = document.getElementById("bg-canvas");
+            const width = window.innerWidth;
+            const height = window.innerHeight;
 
-    try {
-        const response = await fetch("/auth/login", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            credentials: "include",
-            body: JSON.stringify({
-                email: email,
-                password: password
-            })
+            // Scene & Atmospheric Fog
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x064e3b);
+            scene.fog = new THREE.FogExp2(0x064e3b, 0.024);
+
+            // Perspective Camera
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 150);
+            camera.position.set(0, 5.5, 16.5);
+            camera.lookAt(0, 1.2, 0);
+
+            // High-DPI WebGL Renderer with Soft Shadows
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            // Lighting Setup
+            hemiLight = new THREE.HemisphereLight(0xd1fae5, 0x065f46, 0.85);
+            scene.add(hemiLight);
+
+            dirLight = new THREE.DirectionalLight(0xfffbeb, 1.3);
+            dirLight.position.set(10, 16, 10);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 1;
+            dirLight.shadow.camera.far = 45;
+            const d = 14;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            scene.add(dirLight);
+
+            // Glowing 3D Sun / Harvest Moon Sphere
+            const sunGeo = new THREE.SphereGeometry(1.8, 32, 32);
+            const sunMat = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+            sunMesh = new THREE.Mesh(sunGeo, sunMat);
+            sunMesh.position.set(11, 11, -14);
+            scene.add(sunMesh);
+
+            // Main Floating Farm Island Group
+            worldGroup = new THREE.Group();
+            scene.add(worldGroup);
+
+            buildFloatingFarmIsland(worldGroup);
+            buildRedBarn(worldGroup);
+            buildWindmill(worldGroup);
+            buildCropRows(worldGroup);
+            buildTrees(worldGroup);
+            buildTractor(worldGroup);
+            buildClouds();
+            buildGoldenPollen();
+
+            setupCanvasInteractions(canvas);
+            window.addEventListener("resize", handleResize);
+        }
+
+        function buildFloatingFarmIsland(parent) {
+            // Top Lush Grass Layer
+            const grassGeo = new THREE.CylinderGeometry(8.5, 8.2, 0.8, 48);
+            const grassMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 });
+            const grass = new THREE.Mesh(grassGeo, grassMat);
+            grass.position.y = -0.4;
+            grass.receiveShadow = true;
+            parent.add(grass);
+
+            // Rich Soil Sub-Layer
+            const soilGeo = new THREE.CylinderGeometry(8.2, 5.2, 2.2, 36);
+            const soilMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
+            const soil = new THREE.Mesh(soilGeo, soilMat);
+            soil.position.y = -1.9;
+            parent.add(soil);
+
+            // Rocky Bedrock Cone Underneath
+            const rockGeo = new THREE.ConeGeometry(5.2, 3.8, 24);
+            const rockMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85, flatShading: true });
+            const rock = new THREE.Mesh(rockGeo, rockMat);
+            rock.rotation.x = Math.PI;
+            rock.position.y = -4.9;
+            parent.add(rock);
+
+            // Rolling Green Hill
+            const hillGeo = new THREE.SphereGeometry(3.6, 32, 24);
+            const hillMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.75 });
+            const hill = new THREE.Mesh(hillGeo, hillMat);
+            hill.scale.set(1.3, 0.55, 1.1);
+            hill.position.set(-3.2, -0.3, -2.5);
+            hill.receiveShadow = true;
+            parent.add(hill);
+        }
+
+        function buildRedBarn(parent) {
+            const barnGroup = new THREE.Group();
+            barnGroup.position.set(-3.6, 1.2, -2.2);
+            barnGroup.rotation.y = 0.45;
+
+            // Main Barn Body
+            const body = new THREE.Mesh(
+                new THREE.BoxGeometry(2.4, 1.8, 3.0),
+                new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 })
+            );
+            body.position.y = 0.9;
+            body.castShadow = true;
+            body.receiveShadow = true;
+            barnGroup.add(body);
+
+            // Gambrel / Pitched Roof
+            const roofGeo = new THREE.ConeGeometry(2.15, 1.2, 4);
+            const roof = new THREE.Mesh(
+                roofGeo,
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 })
+            );
+            roof.position.y = 2.4;
+            roof.rotation.y = Math.PI / 4;
+            roof.scale.set(1, 1, 1.25);
+            roof.castShadow = true;
+            barnGroup.add(roof);
+
+            // White Barn Door Frame
+            const door = new THREE.Mesh(
+                new THREE.BoxGeometry(0.95, 1.2, 0.1),
+                new THREE.MeshStandardMaterial({ color: 0xffffff })
+            );
+            door.position.set(0, 0.6, 1.51);
+            barnGroup.add(door);
+
+            // Grain Silo next to Barn
+            const silo = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.55, 0.55, 2.8, 24),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.3, roughness: 0.4 })
+            );
+            silo.position.set(1.65, 1.4, -0.4);
+            silo.castShadow = true;
+            barnGroup.add(silo);
+
+            const siloDome = new THREE.Mesh(
+                new THREE.SphereGeometry(0.55, 24, 16),
+                new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4 })
+            );
+            siloDome.position.set(1.65, 2.8, -0.4);
+            barnGroup.add(siloDome);
+
+            parent.add(barnGroup);
+        }
+
+        function buildWindmill(parent) {
+            const wmGroup = new THREE.Group();
+            wmGroup.position.set(4.1, 0, -2.6);
+            wmGroup.rotation.y = -0.35;
+
+            // Tapered Tower
+            const tower = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.55, 1.05, 4.4, 16),
+                new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 })
+            );
+            tower.position.y = 2.2;
+            tower.castShadow = true;
+            wmGroup.add(tower);
+
+            // Orange Cap
+            const cap = new THREE.Mesh(
+                new THREE.ConeGeometry(0.75, 0.9, 16),
+                new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.5 })
+            );
+            cap.position.y = 4.8;
+            cap.castShadow = true;
+            wmGroup.add(cap);
+
+            // Rotating Blades Hub
+            windmillBlades = new THREE.Group();
+            windmillBlades.position.set(0, 4.1, 0.68);
+
+            const hub = new THREE.Mesh(
+                new THREE.SphereGeometry(0.22, 16, 16),
+                new THREE.MeshStandardMaterial({ color: 0x78350f })
+            );
+            windmillBlades.add(hub);
+
+            const bladeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+            const frameMat = new THREE.MeshStandardMaterial({ color: 0x92400e });
+
+            for (let i = 0; i < 4; i++) {
+                const arm = new THREE.Group();
+                arm.rotation.z = (i * Math.PI) / 2;
+
+                const spar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.3, 0.08), frameMat);
+                spar.position.y = 1.15;
+                arm.add(spar);
+
+                const sail = new THREE.Mesh(new THREE.BoxGeometry(0.48, 1.7, 0.03), bladeMat);
+                sail.position.set(0.22, 1.35, 0.02);
+                sail.castShadow = true;
+                arm.add(sail);
+
+                windmillBlades.add(arm);
+            }
+
+            wmGroup.add(windmillBlades);
+            parent.add(wmGroup);
+        }
+
+        function buildCropRows(parent) {
+            const cropGroup = new THREE.Group();
+            cropGroup.position.set(1.6, 0, 2.4);
+
+            const soilRowMat = new THREE.MeshStandardMaterial({ color: 0x713f12, roughness: 0.95 });
+            const cropColors = [0x84cc16, 0xfacc15, 0xf97316, 0x4ade80];
+
+            for (let r = 0; r < 4; r++) {
+                const rowZ = (r - 1.5) * 0.95;
+                const furrow = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.16, 0.52), soilRowMat);
+                furrow.position.set(0, 0.08, rowZ);
+                furrow.receiveShadow = true;
+                cropGroup.add(furrow);
+
+                const plantMat = new THREE.MeshStandardMaterial({
+                    color: cropColors[r % cropColors.length],
+                    roughness: 0.5
+                });
+
+                for (let c = 0; c < 7; c++) {
+                    const plantX = (c - 3) * 0.62;
+                    const sprout = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), plantMat);
+                    sprout.position.set(plantX, 0.28, rowZ);
+                    sprout.castShadow = true;
+                    cropGroup.add(sprout);
+                }
+            }
+
+            parent.add(cropGroup);
+        }
+
+        function buildTrees(parent) {
+            treesGroup = new THREE.Group();
+            const trunkMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 });
+            const leafMat1 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65, flatShading: true });
+            const leafMat2 = new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.65, flatShading: true });
+
+            const treeSpots = [
+                [-6.2, 0.5, 1.5, 1.1],
+                [-5.5, 0.2, 3.8, 0.85],
+                [6.0, 0.1, 1.2, 1.0],
+                [0.4, 0.2, -5.6, 1.2],
+                [-2.2, 0.5, -5.8, 0.9]
+            ];
+
+            treeSpots.forEach(([x, y, z, scale], idx) => {
+                const tree = new THREE.Group();
+                tree.position.set(x, y, z);
+                tree.scale.setScalar(scale);
+
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 1.3, 8), trunkMat);
+                trunk.position.y = 0.65;
+                trunk.castShadow = true;
+                tree.add(trunk);
+
+                const foliage = new THREE.Mesh(
+                    new THREE.IcosahedronGeometry(0.95, 1),
+                    idx % 2 === 0 ? leafMat1 : leafMat2
+                );
+                foliage.position.y = 1.75;
+                foliage.castShadow = true;
+                tree.add(foliage);
+
+                treesGroup.add(tree);
+            });
+
+            parent.add(treesGroup);
+        }
+
+        function buildTractor(parent) {
+            tractorGroup = new THREE.Group();
+            tractorGroup.position.set(-2.6, 0, 3.6);
+            tractorGroup.rotation.y = 0.5;
+
+            const bodyMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.4 });
+            const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+            const cabinMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, roughness: 0.2, metalness: 0.5 });
+
+            // Engine Hood
+            const hood = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.55, 0.65), bodyMat);
+            hood.position.set(0.25, 0.52, 0);
+            hood.castShadow = true;
+            tractorGroup.add(hood);
+
+            // Cabin
+            const cab = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.68), cabinMat);
+            cab.position.set(-0.4, 0.95, 0);
+            cab.castShadow = true;
+            tractorGroup.add(cab);
+
+            // Roof
+            const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.1, 0.78), bodyMat);
+            cabRoof.position.set(-0.4, 1.36, 0);
+            tractorGroup.add(cabRoof);
+
+            // Rear Big Wheels
+            const bigWheelGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.24, 20);
+            bigWheelGeo.rotateX(Math.PI / 2);
+            [-0.42, 0.42].forEach(z => {
+                const rw = new THREE.Mesh(bigWheelGeo, wheelMat);
+                rw.position.set(-0.4, 0.42, z);
+                rw.castShadow = true;
+                tractorGroup.add(rw);
+            });
+
+            // Front Small Wheels
+            const smallWheelGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.2, 16);
+            smallWheelGeo.rotateX(Math.PI / 2);
+            [-0.38, 0.38].forEach(z => {
+                const fw = new THREE.Mesh(smallWheelGeo, wheelMat);
+                fw.position.set(0.55, 0.26, z);
+                fw.castShadow = true;
+                tractorGroup.add(fw);
+            });
+
+            parent.add(tractorGroup);
+        }
+
+        function buildClouds() {
+            cloudsGroup = new THREE.Group();
+            const cloudMat = new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                roughness: 0.9,
+                transparent: true,
+                opacity: 0.92
+            });
+
+            const cloudPositions = [
+                [-8, 7.5, -6],
+                [7, 8.2, -5],
+                [0, 9.0, -9]
+            ];
+
+            cloudPositions.forEach(([x, y, z]) => {
+                const c = new THREE.Group();
+                c.position.set(x, y, z);
+
+                const p1 = new THREE.Mesh(new THREE.SphereGeometry(1.1, 16, 16), cloudMat);
+                const p2 = new THREE.Mesh(new THREE.SphereGeometry(0.85, 16, 16), cloudMat);
+                p2.position.set(0.95, -0.15, 0.2);
+                const p3 = new THREE.Mesh(new THREE.SphereGeometry(0.8, 16, 16), cloudMat);
+                p3.position.set(-0.9, -0.2, 0.1);
+
+                c.add(p1, p2, p3);
+                cloudsGroup.add(c);
+            });
+
+            scene.add(cloudsGroup);
+        }
+
+        function buildGoldenPollen() {
+            const count = 130;
+            const geo = new THREE.BufferGeometry();
+            const positions = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i += 3) {
+                positions[i] = (Math.random() - 0.5) * 24;
+                positions[i + 1] = Math.random() * 11 - 2;
+                positions[i + 2] = (Math.random() - 0.5) * 24;
+            }
+            geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+            const mat = new THREE.PointsMaterial({
+                color: 0xfef08a,
+                size: 0.12,
+                transparent: true,
+                opacity: 0.85
+            });
+            particles = new THREE.Points(geo, mat);
+            scene.add(particles);
+        }
+
+        function setupCanvasInteractions(canvas) {
+            // Drag to orbit 3D island
+            canvas.addEventListener("mousedown", e => {
+                isDragging = true;
+                prevMouse = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener("mouseup", () => {
+                isDragging = false;
+            });
+
+            window.addEventListener("mousemove", e => {
+                // Subtle parallax from cursor movement anywhere on screen
+                const nx = (e.clientX / window.innerWidth) * 2 - 1;
+                const ny = (e.clientY / window.innerHeight) * 2 - 1;
+                pointerParallax.x = nx * 0.22;
+                pointerParallax.y = ny * 0.12;
+
+                if (isDragging) {
+                    const dx = e.clientX - prevMouse.x;
+                    const dy = e.clientY - prevMouse.y;
+                    targetOrbit.y += dx * 0.006;
+                    targetOrbit.x = Math.max(-0.25, Math.min(0.45, targetOrbit.x + dy * 0.004));
+                    prevMouse = { x: e.clientX, y: e.clientY };
+                }
+            });
+
+            // Touch orbit support
+            canvas.addEventListener("touchstart", e => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+
+            window.addEventListener("touchend", () => {
+                isDragging = false;
+            });
+
+            window.addEventListener("touchmove", e => {
+                if (isDragging && e.touches.length === 1) {
+                    const dx = e.touches[0].clientX - prevMouse.x;
+                    const dy = e.touches[0].clientY - prevMouse.y;
+                    targetOrbit.y += dx * 0.008;
+                    targetOrbit.x = Math.max(-0.25, Math.min(0.45, targetOrbit.x + dy * 0.005));
+                    prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                }
+            }, { passive: true });
+        }
+
+        function handleResize() {
+            if (!camera || !renderer) return;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            const t = performance.now() * 0.001;
+
+            // Smooth windmill rotation
+            if (windmillBlades) {
+                windmillBlades.rotation.z -= 0.018;
+            }
+
+            // Gentle floating island bobbing + user orbit + parallax
+            if (worldGroup) {
+                worldGroup.position.y = Math.sin(t * 1.1) * 0.18;
+                if (!isDragging) {
+                    targetOrbit.y += 0.0015; // Slow scenic rotation
+                }
+                currentOrbit.y += (targetOrbit.y + pointerParallax.x - currentOrbit.y) * 0.06;
+                currentOrbit.x += (targetOrbit.x + pointerParallax.y - currentOrbit.x) * 0.06;
+                worldGroup.rotation.y = currentOrbit.y;
+                worldGroup.rotation.x = currentOrbit.x;
+            }
+
+            // Drifting clouds
+            if (cloudsGroup) {
+                cloudsGroup.children.forEach((cloud, idx) => {
+                    cloud.position.x += 0.006 * (idx % 2 === 0 ? 1 : -0.8);
+                    if (cloud.position.x > 14) cloud.position.x = -14;
+                    if (cloud.position.x < -14) cloud.position.x = 14;
+                });
+            }
+
+            // Swirling pollen particles
+            if (particles) {
+                particles.rotation.y = t * 0.06;
+                particles.position.y = Math.sin(t * 0.8) * 0.25;
+            }
+
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        // =========================================================
+        // 2. 3D CSS CARD TILT & LIGHTING THEME TOGGLE
+        // =========================================================
+        const tiltCard = document.getElementById("tilt-card");
+        document.addEventListener("mousemove", e => {
+            if (window.innerWidth < 640) return;
+            const rect = tiltCard.getBoundingClientRect();
+            const cardCenterX = rect.left + rect.width / 2;
+            const cardCenterY = rect.top + rect.height / 2;
+            const deltaX = (e.clientX - cardCenterX) / (window.innerWidth / 2);
+            const deltaY = (e.clientY - cardCenterY) / (window.innerHeight / 2);
+
+            const rotateY = Math.max(-10, Math.min(10, deltaX * 9));
+            const rotateX = Math.max(-10, Math.min(10, -deltaY * 9));
+            tiltCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
         });
 
-        const data = await response.json();
+        document.addEventListener("mouseleave", () => {
+            tiltCard.style.transform = "rotateX(0deg) rotateY(0deg)";
+        });
 
-        if (!response.ok) {
-            message.textContent = data.detail || "Invalid email or password.";
-            return;
-        }
+        // Toggle between Lush Emerald Day & Warm Golden Hour Sunset
+        document.getElementById("theme-toggle").addEventListener("click", () => {
+            isGoldenHour = !isGoldenHour;
+            const label = document.getElementById("theme-label");
+            if (isGoldenHour) {
+                scene.background = new THREE.Color(0x431407);
+                scene.fog = new THREE.FogExp2(0x7c2d12, 0.024);
+                dirLight.color.setHex(0xfb923c);
+                sunMesh.material.color.setHex(0xf97316);
+                sunMesh.position.set(10, 6.5, -14);
+                label.textContent = "Emerald Day";
+            } else {
+                scene.background = new THREE.Color(0x064e3b);
+                scene.fog = new THREE.FogExp2(0x064e3b, 0.024);
+                dirLight.color.setHex(0xfffbeb);
+                sunMesh.material.color.setHex(0xfde047);
+                sunMesh.position.set(11, 11, -14);
+                label.textContent = "Golden Hour";
+            }
+        });
 
-        if (data.token) {
-            localStorage.setItem("token", data.token);
-        }
+        // Password Visibility Toggle
+        document.getElementById("toggle-pw").addEventListener("click", function () {
+            const pwInput = document.getElementById("password");
+            const icon = this.querySelector("i");
+            if (pwInput.type === "password") {
+                pwInput.type = "text";
+                icon.classList.replace("fa-eye", "fa-eye-slash");
+            } else {
+                pwInput.type = "password";
+                icon.classList.replace("fa-eye-slash", "fa-eye");
+            }
+        });
 
-        localStorage.setItem("user_id", String(data.user_id));
-        localStorage.setItem("name", data.name);
-        localStorage.setItem("role", data.role);
+        // =========================================================
+        // 3. AUTHENTICATION FORM SUBMISSION (PRESERVED LOGIC)
+        // =========================================================
+        document.getElementById("loginForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
 
-        window.location.replace("/index.html");
+            const email = document.getElementById("email").value.trim().toLowerCase();
+            const password = document.getElementById("password").value;
+            const message = document.getElementById("message");
+            const button = document.getElementById("login-btn");
+            const btnText = document.getElementById("btn-text");
 
-    } catch (error) {
-        console.error("Login error:", error);
-        message.textContent = "Unable to connect to the server. Please try again.";
-    } finally {
-        button.disabled = false;
-        button.textContent = "Login";
-    }
-});
-</script>
+            message.classList.add("hidden");
+            message.textContent = "";
+            button.disabled = true;
+            btnText.textContent = "Logging in...";
 
+            try {
+                const response = await fetch("/auth/login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "include",
+                    body: JSON.stringify({
+                        email: email,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    message.textContent = data.detail || "Invalid email or password.";
+                    message.className = "card-float-element mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-center text-sm font-semibold text-red-600";
+                    return;
+                }
+
+                if (data.token) {
+                    localStorage.setItem("token", data.token);
+                }
+
+                localStorage.setItem("user_id", String(data.user_id));
+                localStorage.setItem("name", data.name);
+                localStorage.setItem("role", data.role);
+
+                window.location.replace("/index.html");
+
+            } catch (error) {
+                console.error("Login error:", error);
+                message.textContent = "Unable to connect to the server. Please try again.";
+                message.className = "card-float-element mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-center text-sm font-semibold text-red-600";
+            } finally {
+                button.disabled = false;
+                btnText.textContent = "Login";
+            }
+        });
+
+        // Start 3D World on Window Load
+        window.onload = function () {
+            init3DWorld();
+            animate3D();
+        };
+    </script>
 </body>
 </html>
