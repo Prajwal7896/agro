@@ -9,7 +9,7 @@ from backend.db import get_db, Order, OrderItem, Product
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
 
-SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key")
+SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 ALGORITHM = "HS256"
 
 

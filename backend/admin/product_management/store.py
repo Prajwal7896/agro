@@ -120,7 +120,7 @@ from fastapi import Request
 from jose import jwt, JWTError
 import os
 
-SECRET_KEY = os.getenv("SECRET_KEY", "your-secret-key")
+SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 ALGORITHM = "HS256"
 
 

@@ -1,3 +1,4 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
 fastapi
 uvicorn[standard]
 sqlalchemy
@@ -10,3 +11,6 @@ jinja2
 itsdangerous
 python-dotenv
 razorpay
+torch==2.14.1
+torchvision==0.29.1
+Pillow==13.0.0

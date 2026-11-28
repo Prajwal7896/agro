@@ -31,7 +31,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
 UPLOAD_DIR = BASE_DIR / "backend" / "uploads"
 
-SECRET_KEY = os.getenv("JWT_SECRET_KEY", "tGkDRI2Lz6e4Ps53CiVcwQmJqWBjHpghxo76cFyvvezq_iSXN1U4jXgFpX0LIae_")
+SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 ALGORITHM = "HS256"
 
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
@@ -48,12 +48,16 @@ app.mount(
     name="social_uploads",
 )
 
+SESSION_SECRET = os.getenv("SESSION_SECRET")
+
+if not SESSION_SECRET or len(SESSION_SECRET) < 32:
+    raise RuntimeError(
+        "SESSION_SECRET must be configured with a strong secret."
+    )
+
 app.add_middleware(
     SessionMiddleware,
-    secret_key=os.getenv(
-        "SESSION_SECRET",
-        "change-this-to-a-long-random-secret"
-    )
+    secret_key=SESSION_SECRET
 )
 
 Base.metadata.create_all(bind=engine)
@@ -146,7 +150,7 @@ async def checkout_page():
 
 @app.get("/browse.html")
 async def browse_page():
-    return FileResponse(FRONTEND_DIR / "browse.html")
+    return FileResponse(FRONTEND_DIR / "user" / "browse.html")
 
 
 @app.get("/register.html")

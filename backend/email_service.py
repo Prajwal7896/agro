@@ -1,10 +1,19 @@
+
+import os
 import smtplib
 from email.mime.text import MIMEText
+from dotenv import load_dotenv
 
-EMAIL = "prajwalsankpal7896@gmail.com"
-PASSWORD = "dqqt nske kjog utsb"
+load_dotenv()
+
+EMAIL = os.getenv("EMAIL_ADDRESS")
+PASSWORD = os.getenv("EMAIL_PASSWORD")
+
 
 def send_email_otp(receiver, otp):
+    if not EMAIL or not PASSWORD:
+        raise RuntimeError("Email credentials are not configured")
+
     msg = MIMEText(f"Your AgroAI verification OTP is {otp}")
     msg["Subject"] = "AgroAI Email Verification"
     msg["From"] = EMAIL

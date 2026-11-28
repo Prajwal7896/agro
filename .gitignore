@@ -1,20 +1,48 @@
+
+# Python
 venv/
 .venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
 
+# Python coverage
+.coverage
+htmlcov/
+
+# ML datasets and training files
 backend/ai/crop_disease/dataset/
 backend/ai/crop_disease/model_training/
 
+# Excluded quantized model
 backend/ai/crop_disease/saved_model/combined/combined_quantized_int8.pth
 
-# Local MLflow files
+# MLflow local files
 mlflow.db
 mlruns/
 
-# Local MLflow files
-mlflow.db
-mlruns/
+# Runtime uploads
+/uploads/
+backend/uploads/
+
+# Local frontend artifacts
+frontend/share/
+
+# Temporary and backup files
+*.log
+*.tmp
+*.bak
+*.backup
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
