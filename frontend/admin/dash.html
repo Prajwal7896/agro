@@ -1,304 +1,1285 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AgroVerse AI | Admin Console</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box}
-body{font-family:Inter,sans-serif;background:#f6f8f7;margin:0}
-.sidebar{background:#fff;border-right:1px solid #e5e7eb}
-.nav-link{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:#64748b;font-size:12px;font-weight:600;transition:.2s}
-.nav-link:hover,.nav-link.active{background:#ecfdf5;color:#047857}
-.panel{background:#fff;border:1px solid #e6ebe8;border-radius:13px}
-.feature{display:flex;align-items:flex-start;gap:11px;padding:13px;border:1px solid #e9eeeb;border-radius:12px;background:#fff;transition:.2s;min-width:0}
-.feature:hover{border-color:#86efac;box-shadow:0 4px 12px #0f172a08;transform:translateY(-1px)}
-.feature-icon{width:36px;height:36px;flex-shrink:0;display:grid;place-items:center;border-radius:10px;background:#ecfdf5;color:#047857}
-.section-heading{font-size:15px;font-weight:800;color:#17211c}
-.muted{color:#7b8780}
-.metric{min-width:0;padding:16px}
-.feature-section{margin-bottom:22px;scroll-margin-top:88px}
-@media(max-width:1023px){
- #sidebar{display:none}
- #sidebar.mobile-open{display:block;position:fixed;inset:72px 0 0 0;z-index:40;overflow-y:auto;box-shadow:0 10px 30px #0001}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroVerse AI | 3D Interactive Admin Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f6f8f7;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      color: #1e293b;
+    }
+
+    /* 3D Canvas Styling */
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 45%, #ffffff 0%, #eef5f1 55%, #e2ece7 100%);
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* Glassmorphic UI Overlay */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(230, 235, 232, 0.9);
+      box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.06);
+    }
+
+    .nav-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+    }
+    .nav-pill:hover, .nav-pill.active {
+      background: #ecfdf5;
+      color: #047857;
+      box-shadow: inset 0 0 0 1px #a7f3d0;
+    }
+
+    /* Floating 3D Node Labels */
+    .node-label {
+      position: absolute;
+      transform: translate(-50%, -135%);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid #d1fae5;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #065f46;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(4, 120, 87, 0.12);
+      transition: transform 0.15s ease, opacity 0.2s ease, background-color 0.2s ease;
+      z-index: 15;
+    }
+    .node-label.highlighted {
+      background: #047857;
+      color: #ffffff;
+      border-color: #047857;
+      transform: translate(-50%, -145%) scale(1.06);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
 </head>
-<body class="text-slate-800">
+<body class="select-none">
 
-<header class="h-[64px] bg-white border-b border-slate-200 sticky top-0 z-50 flex items-center justify-between px-4 md:px-6">
-<div class="flex items-center gap-3">
-<button id="menuButton" class="lg:hidden p-2 rounded-lg hover:bg-slate-100" aria-label="Toggle navigation"><i data-lucide="menu"></i></button>
-<div class="w-9 h-9 rounded-xl bg-emerald-600 text-white grid place-items-center"><i data-lucide="sprout"></i></div>
-<div>
-<h1 class="font-extrabold text-base">AgroVerse <span class="text-emerald-600">AI</span></h1>
-<p class="text-[9px] uppercase tracking-[.15em] muted">Admin workspace</p>
-</div>
-</div>
-<div class="hidden md:block relative w-full max-w-sm mx-6">
-<i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
-<input id="featureSearch" type="search" placeholder="Search features..." class="w-full pl-9 pr-3 py-2.5 rounded-lg bg-slate-50 border border-slate-200 outline-none focus:border-emerald-400 text-sm">
-</div>
-<div class="flex items-center gap-2">
-<span class="hidden sm:flex items-center px-3 py-2 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold"><i data-lucide="shield-check" class="w-4 h-4 mr-2"></i>Admin</span>
-<a href="profile.html" class="p-2 rounded-lg hover:bg-slate-100" aria-label="Profile"><i data-lucide="user-round" class="w-5 h-5"></i></a>
-<a href="/index.html" class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold"><i data-lucide="house" class="w-4 h-4"></i>Home</a>
-</div>
-</header>
+  <!-- Fullscreen 3D Viewport -->
+  <div id="canvas-container"></div>
 
-<div class="flex min-h-[calc(100vh-64px)]">
-<aside id="sidebar" class="sidebar w-[230px] flex-shrink-0 p-3 lg:sticky lg:top-[64px] lg:h-[calc(100vh-64px)]">
-<p class="px-3 mt-2 mb-2 text-[10px] font-extrabold uppercase tracking-[.15em] text-slate-400">Main menu</p>
-<nav class="space-y-1">
-<a href="#overview" class="nav-link active"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Overview</a>
-<a href="#platform" class="nav-link"><i data-lucide="users" class="w-4 h-4"></i>Platform management</a>
-<a href="#farm" class="nav-link"><i data-lucide="sprout" class="w-4 h-4"></i>Farm & marketplace</a>
-<a href="#orders" class="nav-link"><i data-lucide="shopping-cart" class="w-4 h-4"></i>Orders & payments</a>
-<a href="#logistics" class="nav-link"><i data-lucide="truck" class="w-4 h-4"></i>Logistics & traceability</a>
-<a href="#intelligence" class="nav-link"><i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i>AI intelligence</a>
-<a href="#finance" class="nav-link"><i data-lucide="indian-rupee" class="w-4 h-4"></i>Finance & sustainability</a>
-<a href="#settings" class="nav-link"><i data-lucide="settings" class="w-4 h-4"></i>Settings</a>
-</nav>
-<div class="mt-5 p-3 rounded-xl bg-emerald-50 border border-emerald-100">
-<p class="text-xs font-bold text-emerald-900 flex items-center gap-2"><i data-lucide="leaf" class="w-4 h-4"></i>Grow smarter</p>
-<p class="text-[11px] text-emerald-800/75 mt-1 leading-4">Agriculture, commerce and AI in one workspace.</p>
-</div>
-</aside>
+  <!-- Projected 3D Floating Labels Container -->
+  <div id="labels-layer" class="fixed inset-0 pointer-events-none z-10 overflow-hidden"></div>
 
-<main class="flex-1 min-w-0 p-4 md:p-5 xl:p-6 max-w-[1700px]">
-<section id="overview" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
-<div>
-<p class="text-[10px] font-extrabold tracking-[.15em] uppercase text-emerald-700 mb-1">Overview</p>
-<h2 class="text-2xl font-extrabold tracking-tight">Welcome back, <span id="adminName">Admin</span></h2>
-<p class="text-xs muted mt-1">Monitor your marketplace and operations.</p>
-<p id="loadStatus" class="text-[11px] muted mt-1">Loading dashboard...</p>
-</div>
-<a href="products.html" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i data-lucide="plus" class="w-4 h-4"></i>Manage products</a>
-</section>
+  <!-- Top Header Bar -->
+  <header class="fixed top-0 left-0 right-0 h-[64px] glass-panel border-b border-slate-200/80 z-40 flex items-center justify-between px-4 md:px-6">
+    <div class="flex items-center gap-3">
+      <button id="menuButton" class="lg:hidden p-2 rounded-xl hover:bg-emerald-50 text-slate-700 transition" aria-label="Toggle navigation">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+      <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white grid place-items-center shadow-sm shadow-emerald-600/30">
+        <i data-lucide="sprout" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-extrabold text-base tracking-tight text-slate-900">AgroVerse <span class="text-emerald-600">AI</span></h1>
+          <span class="px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 rounded-md">3D Twin</span>
+        </div>
+        <p class="text-[9px] uppercase tracking-[.15em] text-slate-500 font-semibold">Spatial Admin Workspace</p>
+      </div>
+    </div>
 
-<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-6">
-<div class="panel metric">
-<div class="flex justify-between items-center"><p class="text-xs muted font-medium">Listed products</p><span class="feature-icon"><i data-lucide="package" class="w-4 h-4"></i></span></div>
-<h3 id="totalProducts" class="text-2xl font-extrabold mt-3">—</h3>
-<p class="text-[11px] muted mt-1">Marketplace catalogue</p>
-</div>
-<div class="panel metric">
-<div class="flex justify-between items-center"><p class="text-xs muted font-medium">Available stock</p><span class="feature-icon"><i data-lucide="boxes" class="w-4 h-4"></i></span></div>
-<h3 id="totalStock" class="text-2xl font-extrabold mt-3">—</h3>
-<p class="text-[11px] muted mt-1">Total listed units</p>
-</div>
-<div class="panel metric">
-<div class="flex justify-between items-center"><p class="text-xs muted font-medium">Account role</p><span class="feature-icon"><i data-lucide="shield-check" class="w-4 h-4"></i></span></div>
-<h3 id="accountRole" class="text-xl font-extrabold mt-3">—</h3>
-<p class="text-[11px] muted mt-1">Signed-in account</p>
-</div>
-<div class="panel metric text-white border-0" style="background:linear-gradient(135deg,#047857,#10b981)">
-<div class="flex justify-between items-center"><p class="text-xs text-white/80 font-medium">Inventory value</p><span class="w-9 h-9 grid place-items-center rounded-lg bg-white/15"><i data-lucide="indian-rupee" class="w-4 h-4"></i></span></div>
-<h3 id="inventoryValue" class="text-2xl font-extrabold mt-3">—</h3>
-<p class="text-[11px] text-white/75 mt-1">Stock × listed price</p>
-</div>
-</section>
+    <!-- Search Input -->
+    <div class="hidden md:block relative w-full max-w-xs lg:max-w-sm mx-4">
+      <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+      <input id="featureSearch" type="search" placeholder="Search 3D modules or features..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-white/90 border border-slate-200 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 text-xs font-medium transition" />
+    </div>
 
-<section id="platform" class="feature-section">
-<div class="mb-3"><h3 class="section-heading">Platform management</h3><p class="text-xs muted mt-1">Accounts, customer issues and platform reporting.</p></div>
-<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-<a href="platform/users.html" class="feature" data-search="users farmers sellers buyers verification accounts">
-<span class="feature-icon"><i data-lucide="users" class="w-5 h-5"></i></span><span><b class="text-xs">Users & business accounts</b><span class="block text-[11px] muted mt-1 leading-4">Manage buyer, farmer and seller accounts and access.</span></span>
-</a>
-<a href="platform/reviews.html" class="feature" data-search="reviews complaints disputes customer support help">
-<span class="feature-icon"><i data-lucide="messages-square" class="w-5 h-5"></i></span><span><b class="text-xs">Reviews, complaints & support</b><span class="block text-[11px] muted mt-1 leading-4">Handle feedback, disputes and customer requests.</span></span>
-</a>
-<a href="platform/reports.html" class="feature" data-search="reports audit activity logs security sales analytics">
-<span class="feature-icon"><i data-lucide="file-chart-column" class="w-5 h-5"></i></span><span><b class="text-xs">Reports, analytics & audit logs</b><span class="block text-[11px] muted mt-1 leading-4">Review sales, platform activity and audit records.</span></span>
-</a>
-</div>
-</section>
+    <!-- Right Controls -->
+    <div class="flex items-center gap-2">
+      <button id="resetCamBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 text-slate-700 hover:text-emerald-700 text-xs font-semibold transition" title="Reset 3D Camera">
+        <i data-lucide="compass" class="w-4 h-4 text-emerald-600"></i>
+        <span class="hidden sm:inline">Reset View</span>
+      </button>
+      <span class="hidden md:flex items-center px-3 py-2 bg-emerald-50 border border-emerald-200/70 text-emerald-700 rounded-xl text-xs font-bold">
+        <i data-lucide="shield-check" class="w-4 h-4 mr-1.5"></i>Admin
+      </span>
+      <button id="openCatalogBtn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition shadow-sm">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        <span class="hidden sm:inline">All Modules</span>
+      </button>
+    </div>
+  </header>
 
-<section id="farm" class="feature-section">
-<div class="mb-3"><h3 class="section-heading">Farm & marketplace</h3><p class="text-xs muted mt-1">Crop records, product listings and stock control.</p></div>
-<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-<a href="marketplace/farm.html" class="feature" data-search="farm crops fields cultivation agriculture">
-<span class="feature-icon"><i data-lucide="sprout" class="w-5 h-5"></i></span><span><b class="text-xs">Farm & crop records</b><span class="block text-[11px] muted mt-1 leading-4">Manage crop varieties, cultivation and farm activities.</span></span>
-</a>
-<a href="products.html" class="feature" data-search="marketplace products seeds agricultural supplies equipment categories prices">
-<span class="feature-icon"><i data-lucide="store" class="w-5 h-5"></i></span><span><b class="text-xs">Product catalogue</b><span class="block text-[11px] muted mt-1 leading-4">Manage products, categories, pricing and availability.</span></span>
-</a>
-<a href="marketplace/inventory.html" class="feature" data-search="inventory warehouse stock expiry storage alerts">
-<span class="feature-icon"><i data-lucide="warehouse" class="w-5 h-5"></i></span><span><b class="text-xs">Inventory & storage</b><span class="block text-[11px] muted mt-1 leading-4">Monitor stock levels, storage and expiry alerts.</span></span>
-</a>
-</div>
-</section>
+  <!-- Left Navigation Sidebar (Floating Dock) -->
+  <aside id="sidebar" class="fixed top-[76px] left-4 bottom-4 w-[240px] glass-panel rounded-2xl p-3 z-30 flex flex-col justify-between transition-transform duration-300 -translate-x-[120%] lg:translate-x-0 overflow-y-auto">
+    <div>
+      <div class="flex items-center justify-between px-2.5 pt-1 pb-2">
+        <p class="text-[10px] font-extrabold uppercase tracking-[.15em] text-slate-400">3D Ecosystem Hubs</p>
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="Live Telemetry Active"></span>
+      </div>
+      <nav id="hubNav" class="space-y-1">
+        <!-- Populated dynamically via JS -->
+      </nav>
+    </div>
 
-<section id="orders" class="feature-section">
-<div class="mb-3"><h3 class="section-heading">Orders & payments</h3><p class="text-xs muted mt-1">Orders, transactions and refunds.</p></div>
-<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-<a href="orders/orders.html" class="feature" data-search="orders processing cancellation fulfilment purchases">
-<span class="feature-icon"><i data-lucide="shopping-cart" class="w-5 h-5"></i></span><span><b class="text-xs">Order management</b><span class="block text-[11px] muted mt-1 leading-4">Review, process and track buyer orders.</span></span>
-</a>
-<a href="orders/payments.html" class="feature" data-search="payments refunds transactions commissions settlements">
-<span class="feature-icon"><i data-lucide="wallet" class="w-5 h-5"></i></span><span><b class="text-xs">Payments & refunds</b><span class="block text-[11px] muted mt-1 leading-4">Review transactions, refunds and settlements.</span></span>
-</a>
-</div>
-</section>
+    <div class="mt-4 space-y-2.5">
+      <!-- Interactive Simulation Controls -->
+      <div class="p-3 rounded-xl bg-slate-50/90 border border-slate-200/80">
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">Simulation Controls</p>
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span class="font-medium text-slate-700">Auto-Orbit</span>
+          <button id="toggleOrbitBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold transition">ON</button>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-medium text-slate-700">Supply Flows</span>
+          <button id="toggleFlowBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold transition">LIVE</button>
+        </div>
+      </div>
 
-<section id="logistics" class="feature-section">
-<div class="mb-3"><h3 class="section-heading">Logistics & traceability</h3><p class="text-xs muted mt-1">Delivery progress and product provenance.</p></div>
-<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-<a href="logistics/logistics.html" class="feature" data-search="delivery shipping dispatch tracking transport">
-<span class="feature-icon"><i data-lucide="truck" class="w-5 h-5"></i></span><span><b class="text-xs">Delivery & shipping</b><span class="block text-[11px] muted mt-1 leading-4">Manage dispatches and delivery progress.</span></span>
-</a>
-<a href="logistics/traceability.html" class="feature" data-search="QR code traceability batches origin provenance">
-<span class="feature-icon"><i data-lucide="qr-code" class="w-5 h-5"></i></span><span><b class="text-xs">QR traceability</b><span class="block text-[11px] muted mt-1 leading-4">Track product batches, origin and handling details.</span></span>
-</a>
-</div>
-</section>
+      <div class="p-3 rounded-xl bg-emerald-50/90 border border-emerald-100">
+        <p class="text-xs font-bold text-emerald-900 flex items-center gap-2">
+          <i data-lucide="leaf" class="w-4 h-4 text-emerald-600"></i>Grow smarter
+        </p>
+        <p class="text-[11px] text-emerald-800/80 mt-1 leading-4">Click any 3D island or drag to orbit the AgroVerse digital twin.</p>
+      </div>
+    </div>
+  </aside>
 
-<section id="intelligence" class="feature-section">
-<div class="mb-3"><h3 class="section-heading">AI business intelligence</h3><p class="text-xs muted mt-1">Predictions, demand forecasting and market insights.</p></div>
-<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-<a href="ai-dashboard.html" class="feature" data-search="AI price prediction demand forecasting market trends sales intelligence">
-<span class="feature-icon"><i data-lucide="chart-no-axes-combined" class="w-5 h-5"></i></span><span><b class="text-xs">AI intelligence dashboard</b><span class="block text-[11px] muted mt-1 leading-4">Explore price predictions, demand forecasts and market insights.</span></span>
-</a>
-</div>
-</section>
+  <!-- Top KPI Floating Strip -->
+  <section class="fixed top-[76px] left-4 right-4 lg:left-[268px] xl:right-[376px] z-20 pointer-events-none">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pointer-events-auto">
+      <div class="glass-panel rounded-xl p-3">
+        <div class="flex justify-between items-center">
+          <p class="text-[11px] text-slate-500 font-semibold">Listed products</p>
+          <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 grid place-items-center"><i data-lucide="package" class="w-3.5 h-3.5"></i></span>
+        </div>
+        <h3 id="totalProducts" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">—</h3>
+        <p id="productsSubtext" class="text-[10px] text-slate-500 font-semibold mt-0.5">Marketplace catalogue</p>
+      </div>
 
-<section id="finance" class="feature-section">
-<div class="mb-3"><h3 class="section-heading">Finance & sustainability</h3><p class="text-xs muted mt-1">Earnings, trust indicators and sustainable practices.</p></div>
-<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-<a href="finance-sustain/finance.html" class="feature" data-search="finance earnings expenses commissions settlements trust business scores">
-<span class="feature-icon"><i data-lucide="indian-rupee" class="w-5 h-5"></i></span><span><b class="text-xs">Finance, earnings & trust scores</b><span class="block text-[11px] muted mt-1 leading-4">Track expenses, commissions, settlements and business indicators.</span></span>
-</a>
-<a href="finance-sustain/carbon.html" class="feature" data-search="carbon sustainability climate farming environment">
-<span class="feature-icon"><i data-lucide="leaf" class="w-5 h-5"></i></span><span><b class="text-xs">Carbon & sustainability</b><span class="block text-[11px] muted mt-1 leading-4">Record sustainable farming and environmental practices.</span></span>
-</a>
-</div>
-</section>
+      <div class="glass-panel rounded-xl p-3">
+        <div class="flex justify-between items-center">
+          <p class="text-[11px] text-slate-500 font-semibold">Available stock</p>
+          <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 grid place-items-center"><i data-lucide="boxes" class="w-3.5 h-3.5"></i></span>
+        </div>
+        <h3 id="totalStock" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">—</h3>
+        <p class="text-[10px] text-slate-500 mt-0.5">Total listed units</p>
+      </div>
 
-<section id="settings" class="feature-section">
-<div class="mb-3"><h3 class="section-heading">Support & settings</h3><p class="text-xs muted mt-1">Account preferences and configuration.</p></div>
-<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-<a href="profile.html" class="feature" data-search="profile account settings preferences">
-<span class="feature-icon"><i data-lucide="settings" class="w-5 h-5"></i></span><span><b class="text-xs">Profile & settings</b><span class="block text-[11px] muted mt-1 leading-4">Manage account details and preferences.</span></span>
-</a>
-</div>
-</section>
+      <div class="glass-panel rounded-xl p-3">
+        <div class="flex justify-between items-center">
+          <p class="text-[11px] text-slate-500 font-semibold">Account role</p>
+          <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 grid place-items-center"><i data-lucide="shield-check" class="w-3.5 h-3.5"></i></span>
+        </div>
+        <h3 id="accountRole" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">—</h3>
+        <p id="apiSyncStatus" class="text-[10px] text-slate-500 font-semibold mt-0.5">Syncing API...</p>
+      </div>
 
-<p id="noResults" class="hidden text-center text-xs muted py-6">No matching features found.</p>
+      <div class="rounded-xl p-3 text-white shadow-lg shadow-emerald-900/10" style="background: linear-gradient(135deg, #047857, #10b981);">
+        <div class="flex justify-between items-center">
+          <p class="text-[11px] text-white/85 font-semibold">Inventory value</p>
+          <span class="w-7 h-7 rounded-lg bg-white/15 grid place-items-center"><i data-lucide="indian-rupee" class="w-3.5 h-3.5"></i></span>
+        </div>
+        <h3 id="inventoryValue" class="text-lg sm:text-xl font-extrabold mt-1">—</h3>
+        <p class="text-[10px] text-white/80 mt-0.5">Stock × listed price</p>
+      </div>
+    </div>
+  </section>
 
-<footer class="border-t border-slate-200 mt-5 pt-4 pb-3 text-[10px] muted flex flex-wrap justify-between gap-2">
-<span>© AgroVerse AI · Unified Admin Console</span>
-<span>Administrative actions must be authorized by the backend.</span>
-</footer>
-</main>
-</div>
+  <!-- Right Inspector Panel (Selected 3D Hub Details) -->
+  <aside id="inspectorPanel" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:w-[348px] xl:top-[76px] xl:bottom-4 glass-panel rounded-2xl p-4 z-30 flex flex-col justify-between max-h-[52vh] xl:max-h-none overflow-y-auto transition-all duration-300">
+    <div>
+      <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-200/80">
+        <div class="flex items-center gap-2.5">
+          <div id="inspectorIcon" class="w-10 h-10 rounded-xl bg-emerald-600 text-white grid place-items-center shadow-sm">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span id="inspectorBadge" class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Core Hub</span>
+            <h2 id="inspectorTitle" class="text-base font-extrabold text-slate-900 mt-0.5">AgroVerse Central Core</h2>
+          </div>
+        </div>
+        <button id="pulseHubBtn" class="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition" title="Trigger 3D Telemetry Pulse">
+          <i data-lucide="radio" class="w-4 h-4"></i>
+        </button>
+      </div>
 
-<script>
-lucide.createIcons();
+      <p id="inspectorDesc" class="text-xs text-slate-600 leading-relaxed mt-3">
+        Unified spatial command center connecting farm production, marketplace liquidity, QR logistics, and AI price forecasting.
+      </p>
 
-const sidebar = document.getElementById("sidebar");
-document.getElementById("menuButton").addEventListener("click", () => {
-    sidebar.classList.toggle("mobile-open");
-});
+      <!-- Live Hub Telemetry Metrics -->
+      <div id="inspectorMetrics" class="grid grid-cols-2 gap-2 mt-3">
+        <!-- Populated dynamically -->
+      </div>
 
-document.querySelectorAll(".nav-link").forEach(link => {
-    link.addEventListener("click", () => {
-        document.querySelectorAll(".nav-link").forEach(item => item.classList.remove("active"));
-        link.classList.add("active");
-        sidebar.classList.remove("mobile-open");
-    });
-});
+      <!-- Sub-modules List -->
+      <div class="mt-4">
+        <p class="text-[10px] font-extrabold uppercase tracking-[.14em] text-slate-400 mb-2">Workspace Modules</p>
+        <div id="inspectorFeatures" class="space-y-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
 
-document.getElementById("featureSearch").addEventListener("input", event => {
-    const query = event.target.value.trim().toLowerCase();
-    let visibleCount = 0;
+    <div class="mt-4 pt-3 border-t border-slate-200/80 flex items-center justify-between gap-2">
+      <span id="statusTicker" class="text-[11px] text-slate-500 font-medium truncate">Loading account...</span>
+      <button id="launchModuleBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm">
+        <span>Open Console</span>
+        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+  </aside>
 
-    document.querySelectorAll(".feature-section").forEach(section => {
-        let sectionVisible = 0;
+  <!-- Bottom Gesture Hint Pill -->
+  <div class="hidden xl:flex fixed bottom-4 left-[268px] z-20 items-center gap-3 px-3.5 py-2 rounded-full glass-panel text-[11px] text-slate-600 font-medium">
+    <span class="flex items-center gap-1"><i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-emerald-600"></i> Click nodes to inspect</span>
+    <span class="text-slate-300">|</span>
+    <span class="flex items-center gap-1"><i data-lucide="move" class="w-3.5 h-3.5 text-emerald-600"></i> Drag to rotate</span>
+    <span class="text-slate-300">|</span>
+    <span class="flex items-center gap-1"><i data-lucide="zoom-in" class="w-3.5 h-3.5 text-emerald-600"></i> Scroll / Pinch to zoom</span>
+  </div>
 
-        section.querySelectorAll(".feature").forEach(card => {
-            const searchable = (card.innerText + " " + (card.dataset.search || "")).toLowerCase();
-            const visible = searchable.includes(query);
-            card.style.display = visible ? "flex" : "none";
-            if (visible) sectionVisible++;
+  <!-- Full Module Drawer Modal (Accessible via Search or "All Modules") -->
+  <div id="catalogModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white grid place-items-center"><i data-lucide="layers" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="font-extrabold text-sm text-slate-900">AgroVerse AI — Complete Module Directory</h3>
+            <p class="text-[11px] text-slate-500">Select any feature to focus its 3D ecosystem node</p>
+          </div>
+        </div>
+        <button id="closeCatalogBtn" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-4 border-b border-slate-100 bg-slate-50/70">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+          <input id="modalSearchInput" type="search" placeholder="Filter all platform, farm, order, AI, and finance tools..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs outline-none focus:border-emerald-500" />
+        </div>
+      </div>
+      <div id="modalCatalogGrid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Non-Blocking Toast Notification -->
+  <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-300">
+    <div class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl flex items-center gap-2">
+      <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toastText">Action executed</span>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. AGROVERSE DOMAIN DATA & CONFIGURATION
+    // ==========================================
+    const liveStoreState = {
+      loaded: false,
+      productsCount: null,
+      totalStock: null,
+      inventoryValue: null,
+      categoriesCount: null,
+      lowStockCount: null,
+      userRole: null,
+      userName: null
+    };
+
+    const ECOSYSTEM_HUBS = [
+      {
+        id: 'overview',
+        name: 'Central AI Core',
+        shortLabel: 'AgroVerse Core',
+        badge: 'Command Hub',
+        icon: 'layout-dashboard',
+        color: 0x047857,
+        accentColor: 0x10b981,
+        position: { x: 0, y: 0, z: 0 },
+        description: 'Unified spatial command center connecting farm production, marketplace liquidity, QR logistics, and AI price forecasting.',
+        getMetrics: () => [
+          { label: 'Active Modules', value: '7 Hubs' },
+          { label: 'Operator Role', value: liveStoreState.userRole || '—' }
+        ],
+        features: [
+          { title: 'Marketplace Overview', desc: 'Real-time catalogue, stock & operator status.', icon: 'activity', action: 'products.html' },
+          { title: 'Profile & Settings', desc: 'Manage account details, security & preferences.', icon: 'shield-check', action: 'profile.html' }
+        ]
+      },
+      {
+        id: 'farm',
+        name: 'Farm & Marketplace',
+        shortLabel: 'Farm & Crops',
+        badge: 'Production',
+        icon: 'sprout',
+        color: 0x16a34a,
+        accentColor: 0x4ade80,
+        position: { x: -5.2, y: 0.4, z: -2.5 },
+        description: 'Crop records, seasonal cultivation tracking, product catalog management, and warehouse inventory alerts.',
+        getMetrics: () => [
+          { label: 'Listed Products', value: liveStoreState.productsCount !== null ? liveStoreState.productsCount.toLocaleString('en-IN') : '—' },
+          { label: 'Low Stock (<10)', value: liveStoreState.lowStockCount !== null ? liveStoreState.lowStockCount.toLocaleString('en-IN') : '—' }
+        ],
+        features: [
+          { title: 'Farm & crop records', desc: 'Manage crop varieties, cultivation & field logs.', icon: 'sprout', action: 'marketplace/farm.html' },
+          { title: 'Product catalogue', desc: 'Manage seeds, produce, categories & pricing.', icon: 'store', action: 'products.html' },
+          { title: 'Inventory & storage', desc: 'Monitor warehouse levels & expiry alerts.', icon: 'warehouse', action: 'marketplace/inventory.html' }
+        ]
+      },
+      {
+        id: 'intelligence',
+        name: 'AI Business Intelligence',
+        shortLabel: 'AI Forecasting',
+        badge: 'Neural Engine',
+        icon: 'chart-no-axes-combined',
+        color: 0x0d9488,
+        accentColor: 0x2dd4bf,
+        position: { x: 0, y: 1.5, z: -5.5 },
+        description: 'Price predictions, demand forecasting, and market insights driven by your live catalogue and transaction data.',
+        getMetrics: () => [
+          { label: 'Tracked Categories', value: liveStoreState.categoriesCount !== null ? liveStoreState.categoriesCount.toLocaleString('en-IN') : '—' },
+          { label: 'Data Source', value: liveStoreState.loaded ? '/store/products' : 'Awaiting API' }
+        ],
+        features: [
+          { title: 'AI intelligence dashboard', desc: 'Explore price predictions & demand forecasts.', icon: 'chart-no-axes-combined', action: 'ai-dashboard.html' }
+        ]
+      },
+      {
+        id: 'orders',
+        name: 'Orders & Payments',
+        shortLabel: 'Orders & Payments',
+        badge: 'Commerce',
+        icon: 'shopping-cart',
+        color: 0x059669,
+        accentColor: 0x34d399,
+        position: { x: 5.2, y: 0.3, z: -2.2 },
+        description: 'End-to-end buyer order orchestration, transaction settlements, commissions, and refund workflows.',
+        getMetrics: () => [
+          { label: 'Catalogue Value', value: liveStoreState.inventoryValue !== null ? '₹' + liveStoreState.inventoryValue.toLocaleString('en-IN', { maximumFractionDigits: 0 }) : '—' },
+          { label: 'Available Units', value: liveStoreState.totalStock !== null ? liveStoreState.totalStock.toLocaleString('en-IN') : '—' }
+        ],
+        features: [
+          { title: 'Order management', desc: 'Review, process and track buyer orders.', icon: 'shopping-cart', action: 'orders/orders.html' },
+          { title: 'Payments & refunds', desc: 'Review transactions, commissions & settlements.', icon: 'wallet', action: 'orders/payments.html' }
+        ]
+      },
+      {
+        id: 'logistics',
+        name: 'Logistics & Traceability',
+        shortLabel: 'QR Logistics',
+        badge: 'Supply Chain',
+        icon: 'truck',
+        color: 0x0284c7,
+        accentColor: 0x38bdf8,
+        position: { x: 4.6, y: -0.2, z: 3.6 },
+        description: 'Dispatch tracking, delivery progress, and QR batch provenance from farm origin to buyer.',
+        getMetrics: () => [
+          { label: 'Dispatch Console', value: 'logistics.html' },
+          { label: 'QR Provenance', value: 'traceability.html' }
+        ],
+        features: [
+          { title: 'Delivery & shipping', desc: 'Manage dispatches and delivery progress.', icon: 'truck', action: 'logistics/logistics.html' },
+          { title: 'QR traceability', desc: 'Track product batches, origin & handling.', icon: 'qr-code', action: 'logistics/traceability.html' }
+        ]
+      },
+      {
+        id: 'finance',
+        name: 'Finance & Sustainability',
+        shortLabel: 'Carbon & Finance',
+        badge: 'ESG & Ledger',
+        icon: 'indian-rupee',
+        color: 0x65a30d,
+        accentColor: 0xa3e635,
+        position: { x: -4.6, y: -0.2, z: 3.6 },
+        description: 'Expenses, commissions, settlements, business trust indicators, and sustainable farming records.',
+        getMetrics: () => [
+          { label: 'Finance Ledger', value: 'finance.html' },
+          { label: 'ESG Tracking', value: 'carbon.html' }
+        ],
+        features: [
+          { title: 'Finance, earnings & trust', desc: 'Track expenses, settlements & trust scores.', icon: 'indian-rupee', action: 'finance-sustain/finance.html' },
+          { title: 'Carbon & sustainability', desc: 'Record sustainable farming practices.', icon: 'leaf', action: 'finance-sustain/carbon.html' }
+        ]
+      },
+      {
+        id: 'platform',
+        name: 'Platform & Governance',
+        shortLabel: 'Users & Audits',
+        badge: 'Administration',
+        icon: 'users',
+        color: 0x475569,
+        accentColor: 0x94a3b8,
+        position: { x: 0, y: -0.4, z: 5.4 },
+        description: 'Buyer, farmer, and seller account management, customer dispute resolution, and system audit records.',
+        getMetrics: () => [
+          { label: 'Signed-in User', value: liveStoreState.userName || '—' },
+          { label: 'Access Level', value: liveStoreState.userRole || '—' }
+        ],
+        features: [
+          { title: 'Users & business accounts', desc: 'Manage buyer, farmer and seller access.', icon: 'users', action: 'platform/users.html' },
+          { title: 'Reviews & support', desc: 'Handle feedback, disputes & requests.', icon: 'messages-square', action: 'platform/reviews.html' },
+          { title: 'Reports & audit logs', desc: 'Review sales, activity & audit records.', icon: 'file-chart-column', action: 'platform/reports.html' }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 2. THREE.JS SCENE & INTERACTIVE 3D ENGINE
+    // ==========================================
+    let scene, camera, renderer, raycaster, pointer;
+    let hubMeshes = [];
+    let hubGroups = {};
+    let labelElements = {};
+    let flowParticles = [];
+    let selectedHubId = 'overview';
+    let hoveredHubId = null;
+    let autoOrbit = true;
+    let showFlows = true;
+    let pulseWave = null;
+
+    // Camera spherical orbit state
+    const camState = {
+      radius: 15.5,
+      targetRadius: 15.5,
+      theta: 0.45,
+      targetTheta: 0.45,
+      phi: 1.02,
+      targetPhi: 1.02,
+      lookAt: new THREE.Vector3(0, 0.2, 0),
+      targetLookAt: new THREE.Vector3(0, 0.2, 0),
+      isDragging: false,
+      dragMoved: false,
+      prevX: 0,
+      prevY: 0
+    };
+
+    function initThree() {
+      const container = document.getElementById('canvas-container');
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0xeef5f1, 0.024);
+
+      camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120);
+      updateCameraPosition(true);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      raycaster = new THREE.Raycaster();
+      pointer = new THREE.Vector2(-999, -999);
+
+      // Lighting Setup (Soft Studio Daylight + Emerald Rim)
+      const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd1fae5, 0.95);
+      hemiLight.position.set(0, 20, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+      dirLight.position.set(10, 18, 12);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      dirLight.shadow.camera.near = 2;
+      dirLight.shadow.camera.far = 45;
+      const d = 14;
+      dirLight.shadow.camera.left = -d;
+      dirLight.shadow.camera.right = d;
+      dirLight.shadow.camera.top = d;
+      dirLight.shadow.camera.bottom = -d;
+      scene.add(dirLight);
+
+      const emeraldRim = new THREE.PointLight(0x10b981, 1.2, 25);
+      emeraldRim.position.set(0, 5, 0);
+      scene.add(emeraldRim);
+
+      // Ground Grid & Architectural Rings
+      buildGroundEnvironment();
+
+      // Build 3D Ecosystem Islands & Connection Pipelines
+      buildEcosystemNodes();
+      buildSupplyPipelines();
+
+      // Setup Interaction Events (Mouse & Touch)
+      setupInteractions(renderer.domElement);
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function buildGroundEnvironment() {
+      // Subtle topographic grid
+      const gridHelper = new THREE.GridHelper(36, 36, 0xa7f3d0, 0xdbe7e1);
+      gridHelper.position.y = -1.6;
+      gridHelper.material.opacity = 0.55;
+      gridHelper.material.transparent = true;
+      scene.add(gridHelper);
+
+      // Concentric orbital rings
+      [5.8, 10.5].forEach((r, idx) => {
+        const ringGeo = new THREE.RingGeometry(r - 0.03, r + 0.03, 96);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: idx === 0 ? 0x10b981 : 0x94a3b8,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: idx === 0 ? 0.35 : 0.2
         });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = -1.58;
+        scene.add(ring);
+      });
 
-        section.style.display = sectionVisible ? "" : "none";
-        visibleCount += sectionVisible;
-    });
+      // Expanding Telemetry Pulse Ring
+      const pulseGeo = new THREE.RingGeometry(0.4, 0.55, 64);
+      const pulseMat = new THREE.MeshBasicMaterial({
+        color: 0x059669,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0
+      });
+      pulseWave = new THREE.Mesh(pulseGeo, pulseMat);
+      pulseWave.rotation.x = -Math.PI / 2;
+      pulseWave.visible = false;
+      scene.add(pulseWave);
+    }
 
-    document.getElementById("noResults").classList.toggle("hidden", visibleCount > 0);
-});
+    function createHexPlatform(radius, height, topColor, sideColor) {
+      const group = new THREE.Group();
 
-async function loadDashboard() {
-    const status = document.getElementById("loadStatus");
+      // Base soil/slate plinth
+      const baseGeo = new THREE.CylinderGeometry(radius, radius * 0.88, height, 6);
+      const baseMat = new THREE.MeshStandardMaterial({
+        color: sideColor,
+        roughness: 0.65,
+        metalness: 0.1
+      });
+      const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+      baseMesh.castShadow = true;
+      baseMesh.receiveShadow = true;
+      group.add(baseMesh);
 
-    try {
-        const [profileResponse, productsResponse] = await Promise.all([
-            fetch("/auth/profile", { credentials: "include" }),
-            fetch("/store/products", { credentials: "include" })
+      // Top lush turf / emerald cap
+      const topGeo = new THREE.CylinderGeometry(radius * 0.96, radius * 0.98, 0.14, 6);
+      const topMat = new THREE.MeshStandardMaterial({
+        color: topColor,
+        roughness: 0.45,
+        metalness: 0.08
+      });
+      const topMesh = new THREE.Mesh(topGeo, topMat);
+      topMesh.position.y = height / 2 + 0.06;
+      topMesh.receiveShadow = true;
+      group.add(topMesh);
+
+      return group;
+    }
+
+    function buildEcosystemNodes() {
+      const labelsLayer = document.getElementById('labels-layer');
+
+      ECOSYSTEM_HUBS.forEach((hub) => {
+        const group = new THREE.Group();
+        group.position.set(hub.position.x, hub.position.y, hub.position.z);
+
+        const isCore = hub.id === 'overview';
+        const radius = isCore ? 1.75 : 1.25;
+        const height = isCore ? 0.65 : 0.45;
+
+        // Hexagonal Island Base
+        const platform = createHexPlatform(radius, height, hub.color, 0xffffff);
+        group.add(platform);
+
+        // Domain-specific 3D Architectural Props
+        const propsGroup = new THREE.Group();
+        propsGroup.position.y = height / 2 + 0.12;
+
+        if (hub.id === 'overview') {
+          // Central AI Crystal Core + Rotating Gyro Ring
+          const coreGeo = new THREE.OctahedronGeometry(0.68, 0);
+          const coreMat = new THREE.MeshStandardMaterial({
+            color: 0x10b981,
+            emissive: 0x047857,
+            emissiveIntensity: 0.35,
+            roughness: 0.2,
+            metalness: 0.3
+          });
+          const coreCrystal = new THREE.Mesh(coreGeo, coreMat);
+          coreCrystal.position.y = 1.05;
+          coreCrystal.castShadow = true;
+          propsGroup.add(coreCrystal);
+          group.userData.spinner = coreCrystal;
+
+          const haloGeo = new THREE.TorusGeometry(1.05, 0.04, 16, 48);
+          const haloMat = new THREE.MeshStandardMaterial({ color: 0x059669, emissive: 0x10b981, emissiveIntensity: 0.25 });
+          const halo = new THREE.Mesh(haloGeo, haloMat);
+          halo.rotation.x = Math.PI / 2.4;
+          halo.position.y = 1.05;
+          propsGroup.add(halo);
+          group.userData.halo = halo;
+        } else if (hub.id === 'farm') {
+          // Stylized Crop Rows & Greenhouse Dome
+          for (let i = -1; i <= 1; i++) {
+            const rowGeo = new THREE.BoxGeometry(1.1, 0.12, 0.22);
+            const rowMat = new THREE.MeshStandardMaterial({ color: 0x86efac });
+            const row = new THREE.Mesh(rowGeo, rowMat);
+            row.position.set(0, 0.06, i * 0.38);
+            propsGroup.add(row);
+          }
+          // Stylized Trees
+          [[-0.45, -0.35], [0.48, 0.32]].forEach(([tx, tz]) => {
+            const tree = new THREE.Mesh(
+              new THREE.ConeGeometry(0.24, 0.65, 7),
+              new THREE.MeshStandardMaterial({ color: 0x15803d })
+            );
+            tree.position.set(tx, 0.42, tz);
+            tree.castShadow = true;
+            propsGroup.add(tree);
+          });
+        } else if (hub.id === 'intelligence') {
+          // Rising 3D Bar Chart + Floating AI Node
+          const barHeights = [0.45, 0.75, 1.15, 0.9];
+          barHeights.forEach((bh, idx) => {
+            const bar = new THREE.Mesh(
+              new THREE.BoxGeometry(0.22, bh, 0.22),
+              new THREE.MeshStandardMaterial({ color: idx === 2 ? 0x10b981 : 0x5eead4 })
+            );
+            bar.position.set((idx - 1.5) * 0.34, bh / 2, 0);
+            bar.castShadow = true;
+            propsGroup.add(bar);
+          });
+        } else if (hub.id === 'orders') {
+          // Stacked Commerce Crates
+          const cratePositions = [
+            [-0.25, 0.2, -0.15],
+            [0.25, 0.2, -0.15],
+            [0, 0.2, 0.28],
+            [0, 0.56, -0.05]
+          ];
+          cratePositions.forEach(([cx, cy, cz], idx) => {
+            const crate = new THREE.Mesh(
+              new THREE.BoxGeometry(0.36, 0.34, 0.36),
+              new THREE.MeshStandardMaterial({ color: idx === 3 ? 0x10b981 : 0xfbbf24, roughness: 0.4 })
+            );
+            crate.position.set(cx, cy, cz);
+            crate.castShadow = true;
+            propsGroup.add(crate);
+          });
+        } else if (hub.id === 'logistics') {
+          // Stylized Delivery Truck & QR Beacon
+          const truckBody = new THREE.Mesh(
+            new THREE.BoxGeometry(0.75, 0.42, 0.38),
+            new THREE.MeshStandardMaterial({ color: 0x0284c7 })
+          );
+          truckBody.position.set(-0.1, 0.26, 0);
+          truckBody.castShadow = true;
+          propsGroup.add(truckBody);
+
+          const cab = new THREE.Mesh(
+            new THREE.BoxGeometry(0.28, 0.32, 0.36),
+            new THREE.MeshStandardMaterial({ color: 0xe0f2fe })
+          );
+          cab.position.set(0.42, 0.21, 0);
+          propsGroup.add(cab);
+        } else if (hub.id === 'finance') {
+          // Stacked Gold/Emerald Coins & Leaf Emblem
+          for (let c = 0; c < 4; c++) {
+            const coin = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.32, 0.32, 0.09, 20),
+              new THREE.MeshStandardMaterial({ color: c === 3 ? 0x84cc16 : 0xfacc15, metalness: 0.4, roughness: 0.3 })
+            );
+            coin.position.set(-0.22, 0.06 + c * 0.11, 0.1);
+            coin.castShadow = true;
+            propsGroup.add(coin);
+          }
+          const orb = new THREE.Mesh(
+            new THREE.DodecahedronGeometry(0.32, 0),
+            new THREE.MeshStandardMaterial({ color: 0x65a30d })
+          );
+          orb.position.set(0.35, 0.35, -0.15);
+          propsGroup.add(orb);
+        } else if (hub.id === 'platform') {
+          // Three Interconnected Governance Pillars
+          [[-0.36, 0.22], [0.36, 0.22], [0, -0.35]].forEach(([px, pz]) => {
+            const pillar = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.16, 0.18, 0.68, 12),
+              new THREE.MeshStandardMaterial({ color: 0x64748b })
+            );
+            pillar.position.set(px, 0.34, pz);
+            pillar.castShadow = true;
+            propsGroup.add(pillar);
+          });
+        }
+
+        group.add(propsGroup);
+
+        // Selection Ring Indicator around Island
+        const selGeo = new THREE.RingGeometry(radius * 1.06, radius * 1.15, 6);
+        const selMat = new THREE.MeshBasicMaterial({
+          color: 0x059669,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: isCore ? 0.85 : 0.0
+        });
+        const selRing = new THREE.Mesh(selGeo, selMat);
+        selRing.rotation.x = -Math.PI / 2;
+        selRing.rotation.z = Math.PI / 6;
+        selRing.position.y = -height / 2 + 0.02;
+        group.add(selRing);
+        group.userData.selRing = selRing;
+
+        // Invisible Hitbox for Easy Clicking/Tapping
+        const hitGeo = new THREE.CylinderGeometry(radius * 1.2, radius * 1.2, 1.8, 12);
+        const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+        const hitMesh = new THREE.Mesh(hitGeo, hitMat);
+        hitMesh.position.y = 0.4;
+        hitMesh.userData.hubId = hub.id;
+        group.add(hitMesh);
+        hubMeshes.push(hitMesh);
+
+        group.userData.baseY = hub.position.y;
+        group.userData.phase = Math.random() * Math.PI * 2;
+        hubGroups[hub.id] = group;
+        scene.add(group);
+
+        // Create HTML Floating Pill Label
+        const label = document.createElement('div');
+        label.className = 'node-label' + (isCore ? ' highlighted' : '');
+        label.textContent = hub.shortLabel;
+        labelsLayer.appendChild(label);
+        labelElements[hub.id] = label;
+      });
+    }
+
+    function buildSupplyPipelines() {
+      const coreHub = ECOSYSTEM_HUBS[0];
+      const corePos = new THREE.Vector3(coreHub.position.x, coreHub.position.y + 0.2, coreHub.position.z);
+
+      ECOSYSTEM_HUBS.slice(1).forEach((hub) => {
+        const endPos = new THREE.Vector3(hub.position.x, hub.position.y + 0.2, hub.position.z);
+        const midPos = corePos.clone().lerp(endPos, 0.5);
+        midPos.y += 1.15;
+
+        const curve = new THREE.QuadraticBezierCurve3(corePos, midPos, endPos);
+        const tubeGeo = new THREE.TubeGeometry(curve, 32, 0.032, 8, false);
+        const tubeMat = new THREE.MeshBasicMaterial({
+          color: 0x10b981,
+          transparent: true,
+          opacity: 0.32
+        });
+        const tube = new THREE.Mesh(tubeGeo, tubeMat);
+        scene.add(tube);
+
+        // Moving Data/Supply Packets along the Curve
+        for (let p = 0; p < 2; p++) {
+          const packet = new THREE.Mesh(
+            new THREE.SphereGeometry(0.085, 10, 10),
+            new THREE.MeshBasicMaterial({ color: p === 0 ? 0x047857 : 0x34d399 })
+          );
+          scene.add(packet);
+          flowParticles.push({
+            mesh: packet,
+            curve: curve,
+            progress: p * 0.5 + Math.random() * 0.2,
+            speed: 0.0035 + Math.random() * 0.0015,
+            reverse: p === 1
+          });
+        }
+      });
+    }
+
+    // ==========================================
+    // 3. CAMERA ORBIT, TOUCH & RAYCASTING
+    // ==========================================
+    function updateCameraPosition(instant = false) {
+      const lerpFactor = instant ? 1 : 0.08;
+      camState.radius += (camState.targetRadius - camState.radius) * lerpFactor;
+      camState.theta += (camState.targetTheta - camState.theta) * lerpFactor;
+      camState.phi += (camState.targetPhi - camState.phi) * lerpFactor;
+      camState.lookAt.lerp(camState.targetLookAt, lerpFactor);
+
+      const x = camState.lookAt.x + camState.radius * Math.sin(camState.phi) * Math.sin(camState.theta);
+      const y = camState.lookAt.y + camState.radius * Math.cos(camState.phi);
+      const z = camState.lookAt.z + camState.radius * Math.sin(camState.phi) * Math.cos(camState.theta);
+
+      camera.position.set(x, y, z);
+      camera.lookAt(camState.lookAt);
+    }
+
+    function setupInteractions(domElement) {
+      // Mouse Down
+      domElement.addEventListener('mousedown', (e) => {
+        camState.isDragging = true;
+        camState.dragMoved = false;
+        camState.prevX = e.clientX;
+        camState.prevY = e.clientY;
+      });
+
+      // Mouse Move (Orbit + Hover Raycast)
+      window.addEventListener('mousemove', (e) => {
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+        if (!camState.isDragging) return;
+        const dx = e.clientX - camState.prevX;
+        const dy = e.clientY - camState.prevY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+          camState.dragMoved = true;
+          autoOrbit = false;
+          syncOrbitButton();
+        }
+        camState.targetTheta -= dx * 0.0065;
+        camState.targetPhi = Math.max(0.42, Math.min(1.42, camState.targetPhi - dy * 0.0055));
+        camState.prevX = e.clientX;
+        camState.prevY = e.clientY;
+      });
+
+      // Mouse Up (Click Selection)
+      window.addEventListener('mouseup', (e) => {
+        if (camState.isDragging && !camState.dragMoved && e.target === domElement) {
+          performRaycastSelect(e.clientX, e.clientY);
+        }
+        camState.isDragging = false;
+      });
+
+      // Mouse Wheel Zoom
+      domElement.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camState.targetRadius = Math.max(7.5, Math.min(24, camState.targetRadius + e.deltaY * 0.01));
+      }, { passive: false });
+
+      // Touch Events (Single-finger Orbit + Pinch Zoom + Tap Select)
+      let initialPinchDist = null;
+      domElement.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          camState.isDragging = true;
+          camState.dragMoved = false;
+          camState.prevX = e.touches[0].clientX;
+          camState.prevY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          camState.isDragging = false;
+          initialPinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      }, { passive: true });
+
+      domElement.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1 && camState.isDragging) {
+          const dx = e.touches[0].clientX - camState.prevX;
+          const dy = e.touches[0].clientY - camState.prevY;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+            camState.dragMoved = true;
+            autoOrbit = false;
+            syncOrbitButton();
+          }
+          camState.targetTheta -= dx * 0.0075;
+          camState.targetPhi = Math.max(0.42, Math.min(1.42, camState.targetPhi - dy * 0.0065));
+          camState.prevX = e.touches[0].clientX;
+          camState.prevY = e.touches[0].clientY;
+        } else if (e.touches.length === 2 && initialPinchDist) {
+          const currentDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          const delta = initialPinchDist - currentDist;
+          camState.targetRadius = Math.max(7.5, Math.min(24, camState.targetRadius + delta * 0.03));
+          initialPinchDist = currentDist;
+        }
+      }, { passive: true });
+
+      domElement.addEventListener('touchend', (e) => {
+        if (camState.isDragging && !camState.dragMoved && e.changedTouches.length === 1) {
+          const t = e.changedTouches[0];
+          performRaycastSelect(t.clientX, t.clientY);
+        }
+        camState.isDragging = false;
+        initialPinchDist = null;
+      });
+    }
+
+    function performRaycastSelect(clientX, clientY) {
+      pointer.x = (clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const intersects = raycaster.intersectObjects(hubMeshes, false);
+      if (intersects.length > 0) {
+        const hitHubId = intersects[0].object.userData.hubId;
+        selectHub(hitHubId, true);
+      }
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    // ==========================================
+    // 4. UI SYNCHRONIZATION & HUB SELECTION
+    // ==========================================
+    function selectHub(hubId, focusCamera = true) {
+      const hub = ECOSYSTEM_HUBS.find((h) => h.id === hubId);
+      if (!hub) return;
+      selectedHubId = hubId;
+
+      // Update Sidebar Active State
+      document.querySelectorAll('.nav-pill').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.hubId === hubId);
+      });
+
+      // Update 3D Selection Rings & Floating Label Highlights
+      Object.entries(hubGroups).forEach(([id, grp]) => {
+        const isSelected = id === hubId;
+        grp.userData.selRing.material.opacity = isSelected ? 0.9 : 0.0;
+        if (labelElements[id]) {
+          labelElements[id].classList.toggle('highlighted', isSelected);
+        }
+      });
+
+      // Focus Camera smoothly toward selected 3D island
+      if (focusCamera) {
+        camState.targetLookAt.set(hub.position.x * 0.65, hub.position.y + 0.25, hub.position.z * 0.65);
+        camState.targetRadius = hub.id === 'overview' ? 15.5 : 12.2;
+        triggerPulseAt(hub.position);
+      }
+
+      // Populate Right Inspector Panel
+      document.getElementById('inspectorBadge').textContent = hub.badge;
+      document.getElementById('inspectorTitle').textContent = hub.name;
+      document.getElementById('inspectorDesc').textContent = hub.description;
+
+      const iconHolder = document.getElementById('inspectorIcon');
+      iconHolder.innerHTML = `<i data-lucide="${hub.icon}" class="w-5 h-5"></i>`;
+
+      const metricsEl = document.getElementById('inspectorMetrics');
+      const hubMetrics = typeof hub.getMetrics === 'function' ? hub.getMetrics() : [];
+      metricsEl.innerHTML = hubMetrics.map((m) => `
+        <div class="p-2.5 rounded-xl bg-slate-50/90 border border-slate-200/80">
+          <p class="text-[10px] font-semibold text-slate-500">${m.label}</p>
+          <p class="text-sm font-extrabold text-slate-900 mt-0.5 truncate">${m.value}</p>
+        </div>
+      `).join('');
+
+      const featuresEl = document.getElementById('inspectorFeatures');
+      featuresEl.innerHTML = hub.features.map((f) => `
+        <button type="button" onclick="openFeatureRoute('${f.title}', '${f.action}')" class="w-full flex items-start gap-2.5 p-2.5 rounded-xl bg-white hover:bg-emerald-50/70 border border-slate-200/80 hover:border-emerald-300 transition text-left group">
+          <span class="w-8 h-8 rounded-lg bg-emerald-50 group-hover:bg-emerald-600 text-emerald-700 group-hover:text-white grid place-items-center flex-shrink-0 transition">
+            <i data-lucide="${f.icon}" class="w-4 h-4"></i>
+          </span>
+          <span class="min-w-0">
+            <span class="block text-xs font-bold text-slate-800 group-hover:text-emerald-900">${f.title}</span>
+            <span class="block text-[11px] text-slate-500 leading-4 mt-0.5">${f.desc}</span>
+          </span>
+        </button>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function triggerPulseAt(pos) {
+      if (!pulseWave) return;
+      pulseWave.position.set(pos.x, pos.y - 0.15, pos.z);
+      pulseWave.scale.set(1, 1, 1);
+      pulseWave.material.opacity = 0.85;
+      pulseWave.visible = true;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    window.openFeatureRoute = function(title, route) {
+      showToast(`Opening ${title}...`);
+      window.location.href = route;
+    };
+
+    function buildNavigationAndCatalog() {
+      const nav = document.getElementById('hubNav');
+      nav.innerHTML = ECOSYSTEM_HUBS.map((hub) => `
+        <button type="button" data-hub-id="${hub.id}" class="nav-pill ${hub.id === 'overview' ? 'active' : ''}">
+          <i data-lucide="${hub.icon}" class="w-4 h-4 flex-shrink-0"></i>
+          <span class="truncate">${hub.name}</span>
+        </button>
+      `).join('');
+
+      nav.querySelectorAll('.nav-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectHub(btn.dataset.hubId, true);
+          document.getElementById('sidebar').classList.add('-translate-x-[120%]');
+        });
+      });
+
+      renderCatalogCards('');
+    }
+
+    function renderCatalogCards(filterText) {
+      const q = filterText.trim().toLowerCase();
+      const grid = document.getElementById('modalCatalogGrid');
+      const items = [];
+
+      ECOSYSTEM_HUBS.forEach((hub) => {
+        hub.features.forEach((f) => {
+          const text = `${hub.name} ${f.title} ${f.desc}`.toLowerCase();
+          if (!q || text.includes(q)) {
+            items.push({ hub, feature: f });
+          }
+        });
+      });
+
+      if (items.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-xs text-slate-500 py-8">No matching AgroVerse modules found.</p>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(({ hub, feature }) => `
+        <button type="button" onclick="focusFromCatalog('${hub.id}', '${feature.title}')" class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 text-left transition">
+          <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 grid place-items-center flex-shrink-0">
+            <i data-lucide="${feature.icon}" class="w-4 h-4"></i>
+          </span>
+          <span class="min-w-0">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">${hub.shortLabel}</span>
+            <span class="block text-xs font-extrabold text-slate-900 mt-0.5">${feature.title}</span>
+            <span class="block text-[11px] text-slate-500 mt-1 leading-4">${feature.desc}</span>
+          </span>
+        </button>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    window.focusFromCatalog = function(hubId, featureTitle) {
+      document.getElementById('catalogModal').classList.add('hidden');
+      document.getElementById('catalogModal').classList.remove('flex');
+      selectHub(hubId, true);
+      showToast(`Focused 3D Hub: ${featureTitle}`);
+    };
+
+    function syncOrbitButton() {
+      const btn = document.getElementById('toggleOrbitBtn');
+      btn.textContent = autoOrbit ? 'ON' : 'OFF';
+      btn.className = autoOrbit
+        ? 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold transition'
+        : 'px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-[11px] font-bold transition';
+    }
+
+    // ==========================================
+    // 6. LIVE BACKEND API HYDRATION (REAL DATA ONLY)
+    // ==========================================
+    async function hydrateLiveMetrics() {
+      const statusTicker = document.getElementById('statusTicker');
+      const apiSyncStatus = document.getElementById('apiSyncStatus');
+
+      try {
+        const [profileRes, productsRes] = await Promise.all([
+          fetch('/auth/profile', { credentials: 'include' }),
+          fetch('/store/products', { credentials: 'include' })
         ]);
 
-        if (profileResponse.status === 401) {
-            window.location.replace("/login.html");
-            return;
+        if (profileRes.status === 401) {
+          statusTicker.textContent = 'Unauthorized · Redirecting to login...';
+          window.location.replace('/login.html');
+          return;
         }
 
-        if (profileResponse.status === 403) {
-            status.textContent = "You do not have permission to access this dashboard.";
-            return;
+        if (profileRes.status === 403) {
+          statusTicker.textContent = 'Access denied · Admin role required.';
+          apiSyncStatus.textContent = '403 Forbidden';
+          return;
         }
 
-        if (!profileResponse.ok) {
-            throw new Error("Could not load account profile.");
+        if (!profileRes.ok) {
+          throw new Error('Could not load account profile.');
         }
 
-        const user = await profileResponse.json();
+        const user = await profileRes.json();
+        const displayName = user.full_name || user.name || 'Admin';
+        const role = user.role || '—';
 
-        document.getElementById("adminName").textContent =
-            user.full_name || user.name || "Admin";
+        liveStoreState.userName = displayName;
+        liveStoreState.userRole = role;
 
-        document.getElementById("accountRole").textContent =
-            user.role || "—";
+        document.getElementById('accountRole').textContent = role;
+        statusTicker.innerHTML = `Welcome back, <b class="text-slate-800">${displayName}</b>`;
 
-        if (productsResponse.ok) {
-            const data = await productsResponse.json();
-            const products = Array.isArray(data) ? data : (data.items || data.products || []);
+        if (productsRes.ok) {
+          const data = await productsRes.json();
+          const products = Array.isArray(data) ? data : (data.items || data.products || []);
 
-            document.getElementById("totalProducts").textContent = products.length;
+          const stock = products.reduce((sum, p) => sum + Number(p.stock || 0), 0);
+          const value = products.reduce((sum, p) => sum + Number(p.stock || 0) * Number(p.price || 0), 0);
+          const lowStock = products.filter((p) => Number(p.stock || 0) < 10).length;
+          const categories = new Set(products.map((p) => p.category).filter(Boolean)).size;
 
-            const stock = products.reduce((sum, product) =>
-                sum + Number(product.stock || 0), 0);
+          liveStoreState.loaded = true;
+          liveStoreState.productsCount = products.length;
+          liveStoreState.totalStock = stock;
+          liveStoreState.inventoryValue = value;
+          liveStoreState.lowStockCount = lowStock;
+          liveStoreState.categoriesCount = categories;
 
-            const value = products.reduce((sum, product) =>
-                sum + Number(product.stock || 0) * Number(product.price || 0), 0);
-
-            document.getElementById("totalStock").textContent =
-                stock.toLocaleString("en-IN");
-
-            document.getElementById("inventoryValue").textContent =
-                "₹" + value.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+          document.getElementById('totalProducts').textContent = products.length.toLocaleString('en-IN');
+          document.getElementById('productsSubtext').textContent = `${categories} active categories`;
+          document.getElementById('totalStock').textContent = stock.toLocaleString('en-IN');
+          document.getElementById('inventoryValue').textContent =
+            '₹' + value.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+          apiSyncStatus.textContent = 'Live API connected';
         } else {
-            document.getElementById("totalProducts").textContent = "Unavailable";
-            document.getElementById("totalStock").textContent = "Unavailable";
-            document.getElementById("inventoryValue").textContent = "Unavailable";
+          document.getElementById('totalProducts').textContent = 'Unavailable';
+          document.getElementById('totalStock').textContent = 'Unavailable';
+          document.getElementById('inventoryValue').textContent = 'Unavailable';
+          apiSyncStatus.textContent = 'Products API unavailable';
         }
 
-        status.textContent = "Account loaded · Metrics depend on available API data.";
-    } catch (error) {
-        console.error("Dashboard loading error:", error);
-        status.textContent = "Dashboard data could not be fully loaded.";
-        document.getElementById("adminName").textContent = "Admin";
-        document.getElementById("totalProducts").textContent = "—";
-        document.getElementById("totalStock").textContent = "—";
-        document.getElementById("accountRole").textContent = "—";
-        document.getElementById("inventoryValue").textContent = "—";
+        // Refresh currently selected 3D hub inspector with live values
+        selectHub(selectedHubId, false);
+      } catch (error) {
+        console.error('Dashboard loading error:', error);
+        statusTicker.textContent = 'Dashboard data could not be loaded.';
+        apiSyncStatus.textContent = 'API unreachable';
+        document.getElementById('totalProducts').textContent = '—';
+        document.getElementById('totalStock').textContent = '—';
+        document.getElementById('accountRole').textContent = '—';
+        document.getElementById('inventoryValue').textContent = '—';
+        selectHub(selectedHubId, false);
+      }
     }
-}
 
-loadDashboard();
-</script>
+    // ==========================================
+    // 7. DOM EVENT LISTENERS & INITIALIZATION
+    // ==========================================
+    window.onload = function () {
+      lucide.createIcons();
+      buildNavigationAndCatalog();
+      initThree();
+      selectHub('overview', false);
+      hydrateLiveMetrics();
+      animate();
+
+      // Mobile Sidebar Toggle
+      const sidebar = document.getElementById('sidebar');
+      document.getElementById('menuButton').addEventListener('click', () => {
+        sidebar.classList.toggle('-translate-x-[120%]');
+      });
+
+      // Reset Camera View
+      document.getElementById('resetCamBtn').addEventListener('click', () => {
+        camState.targetRadius = 15.5;
+        camState.targetTheta = 0.45;
+        camState.targetPhi = 1.02;
+        camState.targetLookAt.set(0, 0.2, 0);
+        selectHub('overview', false);
+        autoOrbit = true;
+        syncOrbitButton();
+        showToast('3D Ecosystem View Reset');
+      });
+
+      // Auto-Orbit Toggle
+      document.getElementById('toggleOrbitBtn').addEventListener('click', () => {
+        autoOrbit = !autoOrbit;
+        syncOrbitButton();
+      });
+
+      // Supply Flows Toggle
+      document.getElementById('toggleFlowBtn').addEventListener('click', () => {
+        showFlows = !showFlows;
+        const btn = document.getElementById('toggleFlowBtn');
+        btn.textContent = showFlows ? 'LIVE' : 'OFF';
+        btn.className = showFlows
+          ? 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold transition'
+          : 'px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 text-[11px] font-bold transition';
+      });
+
+      // Pulse Hub Button
+      document.getElementById('pulseHubBtn').addEventListener('click', () => {
+        const hub = ECOSYSTEM_HUBS.find((h) => h.id === selectedHubId) || ECOSYSTEM_HUBS[0];
+        triggerPulseAt(hub.position);
+        showToast(`Telemetry ping sent to ${hub.name}`);
+      });
+
+      // Launch Module Button
+      document.getElementById('launchModuleBtn').addEventListener('click', () => {
+        const hub = ECOSYSTEM_HUBS.find((h) => h.id === selectedHubId) || ECOSYSTEM_HUBS[0];
+        const primaryRoute = hub.features[0]?.action || 'products.html';
+        window.location.href = primaryRoute;
+      });
+
+      // Catalog Modal Controls & Search
+      const catalogModal = document.getElementById('catalogModal');
+      const modalSearchInput = document.getElementById('modalSearchInput');
+      const headerSearch = document.getElementById('featureSearch');
+
+      document.getElementById('openCatalogBtn').addEventListener('click', () => {
+        catalogModal.classList.remove('hidden');
+        catalogModal.classList.add('flex');
+        modalSearchInput.focus();
+      });
+
+      document.getElementById('closeCatalogBtn').addEventListener('click', () => {
+        catalogModal.classList.add('hidden');
+        catalogModal.classList.remove('flex');
+      });
+
+      catalogModal.addEventListener('click', (e) => {
+        if (e.target === catalogModal) {
+          catalogModal.classList.add('hidden');
+          catalogModal.classList.remove('flex');
+        }
+      });
+
+      modalSearchInput.addEventListener('input', (e) => {
+        renderCatalogCards(e.target.value);
+      });
+
+      headerSearch.addEventListener('input', (e) => {
+        const val = e.target.value;
+        modalSearchInput.value = val;
+        renderCatalogCards(val);
+        if (val.trim().length > 0) {
+          catalogModal.classList.remove('hidden');
+          catalogModal.classList.add('flex');
+        }
+      });
+    };
+  </script>
 </body>
 </html>
