@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -148,8 +148,8 @@
 <body class="min-h-screen text-slate-800">
     <div class="flex min-h-screen">
         <aside class="sidebar fixed inset-y-0 left-0 z-20 flex w-64 flex-col border-r border-slate-200 bg-white px-5 py-6">
-            <a href="/admin/index.html" class="mb-9 flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-700 text-xl text-white">🌱</div>
+            <a href="/admin/dash.html" class="mb-9 flex items-center gap-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-700 text-xl text-white">ðŸŒ±</div>
                 <div>
                     <div class="text-lg font-extrabold tracking-tight text-slate-900">AgroVerse</div>
                     <div class="text-xs font-medium text-slate-500">AI Administration</div>
@@ -159,17 +159,17 @@
             <div class="mb-3 px-3 text-[10px] font-extrabold uppercase tracking-[.15em] text-slate-400">Workspace</div>
 
             <nav class="space-y-1">
-                <a href="/admin/index.html" class="sidebar-link"><span>▦</span> Dashboard</a>
-                <a href="/admin/users.html" class="sidebar-link active"><span>♙</span> User Management</a>
-                <a href="/admin/products.html" class="sidebar-link"><span>▣</span> Products</a>
-                <a href="/admin/orders.html" class="sidebar-link"><span>▤</span> Orders</a>
-                <a href="/admin/reports.html" class="sidebar-link"><span>▥</span> Reports</a>
-                <a href="/admin/ai-dashboard.html" class="sidebar-link"><span>✧</span> AI Dashboard</a>
+                <a href="/admin/dash.html" class="sidebar-link"><span>â–¦</span> Dashboard</a>
+                <a href="/admin/users.html" class="sidebar-link active"><span>â™™</span> User Management</a>
+                <a href="/admin/products.html" class="sidebar-link"><span>â–£</span> Products</a>
+                <a href="/admin/orders.html" class="sidebar-link"><span>â–¤</span> Orders</a>
+                <a href="/admin/reports.html" class="sidebar-link"><span>â–¥</span> Reports</a>
+                <a href="/admin/ai-dashboard.html" class="sidebar-link"><span>âœ§</span> AI Dashboard</a>
             </nav>
 
             <div class="mt-auto border-t border-slate-100 pt-5">
                 <a href="/login.html" id="logoutLink" class="sidebar-link text-red-600 hover:bg-red-50 hover:text-red-700">
-                    <span>↪</span> Logout
+                    <span>â†ª</span> Logout
                 </a>
             </div>
         </aside>
@@ -182,7 +182,7 @@
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <button id="refreshBtn" class="action-btn">↻ Refresh</button>
+                    <button id="refreshBtn" class="action-btn">â†» Refresh</button>
                     <div class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-800" id="adminAvatar">A</div>
                 </div>
             </header>
@@ -195,36 +195,36 @@
                     <div class="stat-card">
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-semibold text-slate-500">Total Users</span>
-                            <span class="rounded-lg bg-blue-50 p-2 text-blue-700">♙</span>
+                            <span class="rounded-lg bg-blue-50 p-2 text-blue-700">â™™</span>
                         </div>
-                        <div id="totalUsers" class="mt-4 text-3xl font-extrabold">—</div>
+                        <div id="totalUsers" class="mt-4 text-3xl font-extrabold">â€”</div>
                         <p class="mt-2 text-xs text-slate-400">All registered accounts</p>
                     </div>
 
                     <div class="stat-card">
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-semibold text-slate-500">Active Users</span>
-                            <span class="rounded-lg bg-emerald-50 p-2 text-emerald-700">✓</span>
+                            <span class="rounded-lg bg-emerald-50 p-2 text-emerald-700">âœ“</span>
                         </div>
-                        <div id="activeUsers" class="mt-4 text-3xl font-extrabold">—</div>
+                        <div id="activeUsers" class="mt-4 text-3xl font-extrabold">â€”</div>
                         <p class="mt-2 text-xs text-slate-400">Currently active accounts</p>
                     </div>
 
                     <div class="stat-card">
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-semibold text-slate-500">Farmers</span>
-                            <span class="rounded-lg bg-green-50 p-2 text-green-700">🌾</span>
+                            <span class="rounded-lg bg-green-50 p-2 text-green-700">ðŸŒ¾</span>
                         </div>
-                        <div id="farmerUsers" class="mt-4 text-3xl font-extrabold">—</div>
+                        <div id="farmerUsers" class="mt-4 text-3xl font-extrabold">â€”</div>
                         <p class="mt-2 text-xs text-slate-400">Registered farmer accounts</p>
                     </div>
 
                     <div class="stat-card">
                         <div class="flex items-center justify-between">
                             <span class="text-sm font-semibold text-slate-500">Buyers</span>
-                            <span class="rounded-lg bg-amber-50 p-2 text-amber-700">🛒</span>
+                            <span class="rounded-lg bg-amber-50 p-2 text-amber-700">ðŸ›’</span>
                         </div>
-                        <div id="buyerUsers" class="mt-4 text-3xl font-extrabold">—</div>
+                        <div id="buyerUsers" class="mt-4 text-3xl font-extrabold">â€”</div>
                         <p class="mt-2 text-xs text-slate-400">Registered buyer accounts</p>
                     </div>
                 </div>
@@ -293,7 +293,7 @@
                     <h2 class="text-lg font-extrabold">User Details</h2>
                     <p class="mt-1 text-sm text-slate-500">Account information from the database</p>
                 </div>
-                <button id="closeModal" class="action-btn">✕</button>
+                <button id="closeModal" class="action-btn">âœ•</button>
             </div>
             <div id="userDetails" class="mt-6 space-y-4"></div>
             <div class="mt-6 flex justify-end">
@@ -358,12 +358,12 @@
         }
 
         function formatDate(value) {
-            if (!value) return "—";
+            if (!value) return "â€”";
 
             const date = new Date(value);
 
             if (Number.isNaN(date.getTime())) {
-                return "—";
+                return "â€”";
             }
 
             return date.toLocaleDateString(undefined, {
@@ -544,7 +544,7 @@
                 `${filteredUsers.length} matching user${filteredUsers.length === 1 ? "" : "s"}`;
 
             elements.pageInfo.textContent = filteredUsers.length
-                ? `Showing ${start + 1}–${Math.min(start + PAGE_SIZE, filteredUsers.length)} of ${filteredUsers.length}`
+                ? `Showing ${start + 1}â€“${Math.min(start + PAGE_SIZE, filteredUsers.length)} of ${filteredUsers.length}`
                 : "No users to display";
 
             elements.prev.disabled = currentPage <= 1;
@@ -566,8 +566,8 @@
                 const status = normalizeStatus(user);
                 const userId = escapeHTML(user.id);
                 const name = escapeHTML(displayName(user));
-                const email = escapeHTML(user.email || "—");
-                const phone = escapeHTML(user.phone || "—");
+                const email = escapeHTML(user.email || "â€”");
+                const phone = escapeHTML(user.phone || "â€”");
                 const joined = formatDate(user.created_at || user.createdAt);
                 const roleLabel = role.charAt(0).toUpperCase() + role.slice(1);
                 const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
@@ -623,15 +623,15 @@
                 ["Phone", user.phone],
                 ["Role", user.role],
                 ["Status", normalizeStatus(user)],
-                ["Email Verified", user.is_email_verified == null ? "—" : user.is_email_verified ? "Yes" : "No"],
-                ["Phone Verified", user.is_phone_verified == null ? "—" : user.is_phone_verified ? "Yes" : "No"],
+                ["Email Verified", user.is_email_verified == null ? "â€”" : user.is_email_verified ? "Yes" : "No"],
+                ["Phone Verified", user.is_phone_verified == null ? "â€”" : user.is_phone_verified ? "Yes" : "No"],
                 ["Registered On", formatDate(user.created_at || user.createdAt)]
             ];
 
             elements.details.innerHTML = fields.map(([label, value]) => `
                 <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
                     <span class="text-sm text-slate-500">${escapeHTML(label)}</span>
-                    <span class="break-all text-right text-sm font-semibold text-slate-800">${escapeHTML(value ?? "—")}</span>
+                    <span class="break-all text-right text-sm font-semibold text-slate-800">${escapeHTML(value ?? "â€”")}</span>
                 </div>
             `).join("");
 
