@@ -24,11 +24,20 @@ class FeedbackStatusUpdate(BaseModel):
 def require_admin(
     current_user: User = Depends(get_current_user)
 ):
-    if current_user.role != "admin":
+    role = getattr(current_user.role, "value", current_user.role)
+
+    if str(role).strip().lower() != "admin":
         raise HTTPException(
             status_code=403,
             detail="Admin access required"
         )
+
+    if not current_user.is_active:
+        raise HTTPException(
+            status_code=403,
+            detail="Account is disabled"
+        )
+
     return current_user
 
 
