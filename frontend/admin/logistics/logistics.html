@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AgroVerse AI | Logistics</title>
+<title>AgroSage | Logistics</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -40,41 +40,8 @@ tbody tr:hover{background:#fafdfb}
 </head>
 <body>
 <div class="min-h-screen flex">
-<aside class="sidebar hidden md:flex w-64 bg-white border-r border-slate-200 flex-col fixed inset-y-0">
-  <div class="px-6 py-6 border-b border-slate-100">
-    <a href="../../index.html" class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="sprout"></i></div>
-      <div><div class="font-extrabold text-slate-900 tracking-tight">AgroVerse AI</div><div class="text-xs text-slate-400 mt-1">ADMIN CONSOLE</div></div>
-    </a>
-  </div>
-  <div class="px-4 pt-6 pb-2 text-[10px] font-bold tracking-widest text-slate-400">WORKSPACE</div>
-  <nav class="px-3 space-y-1">
-    <a href="../dash.html#overview" class="sidebar-link"><i data-lucide="layout-dashboard"></i>Dashboard</a>
-    <a href="../platform/users.html" class="sidebar-link"><i data-lucide="users"></i>Users</a>
-    <a href="../platform/reviews.html" class="sidebar-link"><i data-lucide="message-square"></i>Reviews & Support</a>
-    <a href="../platform/reports.html" class="sidebar-link"><i data-lucide="chart-no-axes-combined"></i>Reports & Analytics</a>
-  </nav>
-  <div class="px-4 pt-7 pb-2 text-[10px] font-bold tracking-widest text-slate-400">COMMERCE</div>
-  <nav class="px-3 space-y-1">
-    <a href="../marketplace/farm.html" class="sidebar-link"><i data-lucide="tractor"></i>Farm Management</a>
-    <a href="../products.html" class="sidebar-link"><i data-lucide="package"></i>Products</a>
-    <a href="../marketplace/inventory.html" class="sidebar-link"><i data-lucide="boxes"></i>Inventory</a>
-    <a href="../orders/orders.html" class="sidebar-link"><i data-lucide="shopping-bag"></i>Orders</a>
-    <a href="../orders/payments.html" class="sidebar-link"><i data-lucide="credit-card"></i>Payments</a>
-    <a href="logistics.html" class="sidebar-link active"><i data-lucide="truck"></i>Logistics</a>
-    <a href="traceability.html" class="sidebar-link"><i data-lucide="route"></i>Traceability</a>
-  </nav>
-  <div class="px-4 pt-7 pb-2 text-[10px] font-bold tracking-widest text-slate-400">INTELLIGENCE</div>
-  <nav class="px-3 space-y-1">
-    <a href="../ai-dashboard.html" class="sidebar-link"><i data-lucide="brain-circuit"></i>AI Intelligence</a>
-    <a href="../profile.html" class="sidebar-link"><i data-lucide="settings"></i>Settings & Profile</a>
-  </nav>
-  <div class="mt-auto p-4 border-t border-slate-100">
-    <a href="../../index.html" class="sidebar-link"><i data-lucide="external-link"></i>View Website</a>
-  </div>
-</aside>
 
-<main class="main-content md:ml-64 flex-1 min-w-0 p-5 md:p-8">
+<main class="main-content  flex-1 min-w-0 p-5 md:p-8">
   <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
     <div>
       <div class="text-xs text-slate-400 mb-2">Commerce / Logistics</div>
@@ -85,7 +52,7 @@ tbody tr:hover{background:#fafdfb}
       <button id="refreshBtn" class="btn btn-secondary"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh</button>
       <button id="exportBtn" class="btn btn-primary"><i data-lucide="download" class="w-4 h-4"></i>Export CSV</button>
     </div>
-  </header>
+  <a href="/admin/dash.html" class="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Dashboard</a></header>
 
   <div id="notice" class="hidden mb-6 notice"></div>
 
@@ -411,7 +378,7 @@ function exportCSV() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "agroverse-logistics.csv";
+  link.download = "AgroSage-logistics.csv";
   document.body.appendChild(link);
   link.click();
   link.remove();

@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reports & Analytics | AgroVerse AI</title>
+  <title>Reports & Analytics | AgroSage</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -32,34 +32,19 @@
 <body>
 <header class="h-16 bg-white border-b border-gray-200 px-4 md:px-6 flex items-center justify-between sticky top-0 z-40">
   <div class="flex items-center gap-3">
-    <button id="menuButton" class="p-2 rounded-lg hover:bg-gray-100 lg:hidden" aria-label="Toggle navigation">
-      <i data-lucide="menu" class="w-5 h-5"></i>
-    </button>
     <a href="../dash.html" class="flex items-center gap-2 text-inherit no-underline">
       <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white grid place-items-center"><i data-lucide="sprout" class="w-5 h-5"></i></div>
-      <div><div class="font-extrabold text-sm">AgroVerse AI</div><div class="text-xs text-gray-500">Admin workspace</div></div>
+      <div><div class="font-extrabold text-sm">AgroSage</div><div class="text-xs text-gray-500">Admin workspace</div></div>
     </a>
   </div>
   <div class="flex items-center gap-2">
     <span class="hidden sm:inline-flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-full"><i data-lucide="shield-check" class="w-4 h-4"></i>Admin</span>
+    <a href="/admin/dash.html" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-700 text-xs font-bold text-white no-underline hover:bg-emerald-800">Dashboard</a>
     <a href="../../index.html" class="btn btn-secondary no-underline"><i data-lucide="house" class="w-4 h-4"></i>Home</a>
   </div>
 </header>
 
 <div class="flex min-h-[calc(100vh-64px)]">
-  <aside id="sidebar" class="bg-white border-r border-gray-200 p-4">
-    <div class="text-[10px] font-extrabold text-gray-400 uppercase tracking-widest px-3 mb-3">Workspace</div>
-    <nav class="space-y-1">
-      <a href="../dash.html#overview" class="nav-link"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Dashboard</a>
-      <a href="users.html" class="nav-link"><i data-lucide="users" class="w-4 h-4"></i>Users & accounts</a>
-      <a href="reviews.html" class="nav-link"><i data-lucide="message-square" class="w-4 h-4"></i>Reviews & support</a>
-      <a href="reports.html" class="nav-link active"><i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i>Reports & analytics</a>
-      <a href="../products.html" class="nav-link"><i data-lucide="package" class="w-4 h-4"></i>Products</a>
-      <a href="../marketplace/inventory.html" class="nav-link"><i data-lucide="warehouse" class="w-4 h-4"></i>Inventory</a>
-      <a href="../orders/orders.html" class="nav-link"><i data-lucide="shopping-cart" class="w-4 h-4"></i>Orders</a>
-      <a href="../profile.html" class="nav-link"><i data-lucide="settings" class="w-4 h-4"></i>Profile & settings</a>
-    </nav>
-  </aside>
 
   <main class="flex-1 min-w-0 p-4 md:p-7 lg:p-8">
     <div class="max-w-7xl mx-auto space-y-6">
@@ -202,7 +187,7 @@
         <p id="recordCount" class="text-xs text-gray-500 mt-4 pt-4 border-t border-gray-100">Waiting for report data.</p>
       </section>
 
-      <p class="text-xs text-gray-400 text-center pb-3">AgroVerse AI · Analytics are calculated from available database records.</p>
+      <p class="text-xs text-gray-400 text-center pb-3">AgroSage · Analytics are calculated from available database records.</p>
     </div>
   </main>
 </div>
@@ -612,7 +597,7 @@
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `agroverse-${type}-report.csv`;
+    link.download = `AgroSage-${type}-report.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -665,10 +650,6 @@
       $("applyFilters").disabled = false;
     }
   }
-
-  $("menuButton").addEventListener("click", () => {
-    $("sidebar").classList.toggle("mobile-open");
-  });
 
   $("refreshButton").addEventListener("click", loadReports);
   $("applyFilters").addEventListener("click", () => {

@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AgroVerse AI | Orders</title>
+<title>AgroSage | Orders</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -39,31 +39,6 @@ tbody tr:hover{background:#152033}
 </head>
 <body>
 <div class="shell min-h-screen flex">
-<aside class="sidebar shrink-0 border-r border-slate-800 bg-[#0b1220] p-5">
-<a href="../dash.html" class="flex items-center gap-3 mb-8">
-<div class="h-10 w-10 rounded-xl bg-emerald-500/15 text-emerald-300 flex items-center justify-center"><i data-lucide="sprout"></i></div>
-<div><div class="font-extrabold tracking-wide text-white">AgroVerse AI</div><div class="text-xs text-slate-500">Administration</div></div>
-</a>
-<div class="text-[10px] uppercase tracking-[.2em] text-slate-500 mb-3">Workspace</div>
-<nav class="side-nav space-y-1">
-<a class="nav-link" href="../dash.html"><i data-lucide="layout-dashboard" size="17"></i>Dashboard</a>
-<a class="nav-link" href="../products.html"><i data-lucide="package" size="17"></i>Products</a>
-<a class="nav-link" href="../marketplace/farm.html"><i data-lucide="tractor" size="17"></i>Farms</a>
-<a class="nav-link" href="../marketplace/inventory.html"><i data-lucide="boxes" size="17"></i>Inventory</a>
-<a class="nav-link active" href="orders.html"><i data-lucide="shopping-cart" size="17"></i>Orders</a>
-<a class="nav-link" href="payments.html"><i data-lucide="credit-card" size="17"></i>Payments</a>
-<a class="nav-link" href="../finance-sustain/finance.html"><i data-lucide="wallet" size="17"></i>Finance</a>
-<a class="nav-link" href="../finance-sustain/carbon.html"><i data-lucide="leaf" size="17"></i>Sustainability</a>
-<a class="nav-link" href="../logistics/logistics.html"><i data-lucide="truck" size="17"></i>Logistics</a>
-<a class="nav-link" href="../platform/reports.html"><i data-lucide="chart-no-axes-combined" size="17"></i>Reports</a>
-<a class="nav-link" href="../platform/reviews.html"><i data-lucide="message-square" size="17"></i>Reviews & Support</a>
-<a class="nav-link" href="../ai-dashboard.html"><i data-lucide="brain-circuit" size="17"></i>AI Intelligence</a>
-</nav>
-<div class="mt-8 border-t border-slate-800 pt-4">
-<a href="../profile.html" class="nav-link"><i data-lucide="user-round" size="17"></i>Profile</a>
-<a href="../../index.html" class="nav-link"><i data-lucide="external-link" size="17"></i>Main Website</a>
-</div>
-</aside>
 
 <main class="main-content flex-1 min-w-0 p-6 lg:p-8">
 <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
@@ -86,7 +61,7 @@ tbody tr:hover{background:#152033}
     Export CSV
   </button>
 </div>
-</header>
+<a href="/admin/dash.html" class="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Dashboard</a></header>
 
 <div id="notice" class="hidden mb-5 rounded-xl border border-amber-800/70 bg-amber-950/30 p-4 text-sm text-amber-200" role="status"></div>
 
@@ -425,7 +400,7 @@ function exportCSV() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "agroverse-orders.csv";
+  link.download = "AgroSage-orders.csv";
   document.body.appendChild(link);
   link.click();
   link.remove();

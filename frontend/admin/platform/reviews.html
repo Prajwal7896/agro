@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reviews & Support | AgroVerse AI</title>
+  <title>Reviews & Support | AgroSage</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -176,16 +176,13 @@
 <body>
   <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 md:px-6 sticky top-0 z-40">
     <div class="flex items-center gap-3">
-      <button id="menuButton" class="p-2 rounded-lg hover:bg-gray-100 lg:hidden" aria-label="Toggle navigation">
-        <i data-lucide="menu" class="w-5 h-5"></i>
-      </button>
 
       <a href="../dash.html" class="flex items-center gap-2 no-underline text-inherit">
         <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white grid place-items-center">
           <i data-lucide="sprout" class="w-5 h-5"></i>
         </div>
         <div>
-          <div class="font-extrabold text-sm tracking-tight">AgroVerse AI</div>
+          <div class="font-extrabold text-sm tracking-tight">AgroSage</div>
           <div class="text-xs text-gray-500">Admin workspace</div>
         </div>
       </a>
@@ -197,7 +194,8 @@
         Admin
       </span>
 
-      <a href="../../index.html" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 text-xs font-bold hover:bg-gray-50 no-underline text-gray-700">
+      <a href="/admin/dash.html" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-700 text-xs font-bold text-white no-underline hover:bg-emerald-800">Dashboard</a>
+    <a href="../../index.html" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 text-xs font-bold hover:bg-gray-50 no-underline text-gray-700">
         <i data-lucide="house" class="w-4 h-4"></i>
         <span>Home</span>
       </a>
@@ -205,61 +203,6 @@
   </header>
 
   <div class="flex min-h-[calc(100vh-64px)]">
-    <aside id="sidebar" class="bg-white border-r border-gray-200 p-4 shrink-0">
-      <div class="text-[10px] font-extrabold text-gray-400 uppercase tracking-[0.18em] px-3 mb-3">
-        Workspace
-      </div>
-
-      <nav class="space-y-1">
-        <a href="../dash.html#overview" class="nav-link">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-          Dashboard
-        </a>
-
-        <a href="users.html" class="nav-link">
-          <i data-lucide="users" class="w-4 h-4"></i>
-          Users & accounts
-        </a>
-
-        <a href="reviews.html" class="nav-link active">
-          <i data-lucide="message-square" class="w-4 h-4"></i>
-          Reviews & support
-        </a>
-
-        <a href="reports.html" class="nav-link">
-          <i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i>
-          Reports & audit
-        </a>
-
-        <a href="../products.html" class="nav-link">
-          <i data-lucide="package" class="w-4 h-4"></i>
-          Products
-        </a>
-
-        <a href="../marketplace/inventory.html" class="nav-link">
-          <i data-lucide="warehouse" class="w-4 h-4"></i>
-          Inventory
-        </a>
-
-        <a href="../orders/orders.html" class="nav-link">
-          <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-          Orders
-        </a>
-
-        <a href="../profile.html" class="nav-link">
-          <i data-lucide="settings" class="w-4 h-4"></i>
-          Profile & settings
-        </a>
-      </nav>
-
-      <div class="mt-8 p-4 rounded-xl bg-emerald-50 border border-emerald-100">
-        <i data-lucide="headset" class="w-5 h-5 text-emerald-700 mb-2"></i>
-        <div class="text-sm font-bold text-emerald-900">Support center</div>
-        <p class="text-xs text-emerald-800 leading-5 mt-1">
-          Manage customer feedback and track complaints in one place.
-        </p>
-      </div>
-    </aside>
 
     <main class="flex-1 min-w-0 p-4 md:p-7 lg:p-8">
       <div class="max-w-7xl mx-auto space-y-6">
@@ -762,7 +705,7 @@
       const link = document.createElement("a");
 
       link.href = url;
-      link.download = "agroverse-feedback.csv";
+      link.download = "AgroSage-feedback.csv";
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -793,24 +736,6 @@
 
     document.getElementById("exportButton").addEventListener("click", exportCSV);
     document.getElementById("refreshButton").addEventListener("click", loadFeedback);
-
-    document.getElementById("menuButton").addEventListener("click", () => {
-      document.getElementById("sidebar").classList.toggle("mobile-open");
-    });
-
-    document.addEventListener("click", event => {
-      const sidebar = document.getElementById("sidebar");
-      const menuButton = document.getElementById("menuButton");
-
-      if (
-        window.innerWidth <= 900 &&
-        sidebar.classList.contains("mobile-open") &&
-        !sidebar.contains(event.target) &&
-        !menuButton.contains(event.target)
-      ) {
-        sidebar.classList.remove("mobile-open");
-      }
-    });
 
     lucide.createIcons();
     loadFeedback();
