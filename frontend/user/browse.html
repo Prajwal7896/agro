@@ -208,7 +208,7 @@
 
                 <!-- Subtle Data Source Banner (shown only if local API is offline) -->
                 <div id="demoBanner" class="hidden mt-4 inline-block px-4 py-1.5 rounded-xl bg-amber-500/20 border border-amber-300/40 text-amber-100 text-xs backdrop-blur-md">
-                    Showing curated 3D showroom collection (FastAPI server at 127.0.0.1:8000 unreachable)
+                    Showing curated 3D showroom collection
                 </div>
             </header>
 
@@ -803,7 +803,7 @@
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 2200);
 
-                const response = await fetch("http://127.0.0.1:8000/store/products", {
+                const response = await fetch("/store/products", {
                     signal: controller.signal
                 });
                 clearTimeout(timeoutId);

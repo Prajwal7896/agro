@@ -415,7 +415,7 @@
 
                     const imagePath = Array.isArray(product.images) ? product.images[0] : null;
                     const imageURL = imagePath
-                        ? "http://127.0.0.1:8000" + imagePath
+                        ? imagePath
                         : "";
 
                     return `
