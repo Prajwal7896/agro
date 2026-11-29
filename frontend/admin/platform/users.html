@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Management | AgroVerse AI</title>
+    <title>User Management | AgroSage</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -147,34 +147,8 @@
 
 <body class="min-h-screen text-slate-800">
     <div class="flex min-h-screen">
-        <aside class="sidebar fixed inset-y-0 left-0 z-20 flex w-64 flex-col border-r border-slate-200 bg-white px-5 py-6">
-            <a href="/admin/dash.html" class="mb-9 flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-700 text-xl text-white">ðŸŒ±</div>
-                <div>
-                    <div class="text-lg font-extrabold tracking-tight text-slate-900">AgroVerse</div>
-                    <div class="text-xs font-medium text-slate-500">AI Administration</div>
-                </div>
-            </a>
 
-            <div class="mb-3 px-3 text-[10px] font-extrabold uppercase tracking-[.15em] text-slate-400">Workspace</div>
-
-            <nav class="space-y-1">
-                <a href="/admin/dash.html" class="sidebar-link"><span>â–¦</span> Dashboard</a>
-                <a href="/admin/users.html" class="sidebar-link active"><span>â™™</span> User Management</a>
-                <a href="/admin/products.html" class="sidebar-link"><span>â–£</span> Products</a>
-                <a href="/admin/orders.html" class="sidebar-link"><span>â–¤</span> Orders</a>
-                <a href="/admin/reports.html" class="sidebar-link"><span>â–¥</span> Reports</a>
-                <a href="/admin/ai-dashboard.html" class="sidebar-link"><span>âœ§</span> AI Dashboard</a>
-            </nav>
-
-            <div class="mt-auto border-t border-slate-100 pt-5">
-                <a href="/login.html" id="logoutLink" class="sidebar-link text-red-600 hover:bg-red-50 hover:text-red-700">
-                    <span>â†ª</span> Logout
-                </a>
-            </div>
-        </aside>
-
-        <main class="min-w-0 flex-1 md:ml-64">
+        <main class="min-w-0 flex-1">
             <header class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/95 px-5 py-4 backdrop-blur md:px-8">
                 <div>
                     <h1 class="text-lg font-extrabold text-slate-900">User Management</h1>
@@ -182,6 +156,7 @@
                 </div>
 
                 <div class="flex items-center gap-3">
+                    <a href="/admin/dash.html" class="primary-btn">Dashboard</a>
                     <button id="refreshBtn" class="action-btn">â†» Refresh</button>
                     <div class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-800" id="adminAvatar">A</div>
                 </div>
@@ -774,3 +749,4 @@
     </script>
 </body>
 </html>
+
