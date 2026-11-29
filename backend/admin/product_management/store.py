@@ -5,6 +5,7 @@ from sqlalchemy import Date, Boolean
 from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException
 from sqlalchemy.orm import Session
 from datetime import date
+from backend.auth import get_current_user
 from backend.db import (
     get_db,
     Product,
@@ -32,7 +33,6 @@ from sqlalchemy.exc import SQLAlchemyError
 
 @router.post("/products")
 async def add_product(
-    farmer_id: int = Form(...),
     category_id: int = Form(...),
     name: str = Form(...),
     description: str = Form(""),
@@ -46,13 +46,9 @@ async def add_product(
     location: str = Form(""),
     is_organic: bool = Form(False),
     images: list[UploadFile] = File([]),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-
-    farmer = db.query(User).filter(User.id == farmer_id).first()
-
-    if not farmer:
-        raise HTTPException(400, "Farmer not found")
 
     category = db.query(Category).filter(
         Category.id == category_id
@@ -64,7 +60,7 @@ async def add_product(
     slug = f"{name.lower().replace(' ','-')}-{uuid.uuid4().hex[:6]}"
 
     product = Product(
-        farmer_id=farmer_id,
+        farmer_id=current_user.id,
         category_id=category_id,
         name=name,
         slug=slug,
@@ -171,42 +167,39 @@ def get_products(db: Session = Depends(get_db)):
 
 @router.get("/products/mine")
 def get_my_products(
-    request: Request,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    token = request.cookies.get("access_token")
-
-    if not token:
-        raise HTTPException(401, "Please log in.")
-
-    try:
-        payload = jwt.decode(
-            token,
-            SECRET_KEY,
-            algorithms=[ALGORITHM]
-        )
-        user_id = payload.get("user_id")
-
-        if user_id is None:
-            raise HTTPException(401, "Invalid token.")
-
-    except JWTError:
-        raise HTTPException(401, "Invalid or expired token.")
-
     products = db.query(Product).filter(
-        Product.farmer_id == int(user_id)
+        Product.farmer_id == current_user.id
     ).all()
 
-    return [
-        {
+    data = []
+
+    for p in products:
+        category = db.query(Category).filter(
+            Category.id == p.category_id
+        ).first()
+
+        data.append({
             "id": p.id,
             "name": p.name,
+            "category_id": p.category_id,
+            "category": category.name if category else None,
+            "description": p.description,
+            "quantity": float(p.quantity or 0),
+            "unit": p.unit,
             "price": float(p.price or 0),
             "stock": float(p.stock or 0),
-            "status": p.status
-        }
-        for p in products
-    ]
+            "location": p.location,
+            "is_organic": p.is_organic,
+            "harvest_date": p.harvest_date,
+            "expiry_date": p.expiry_date,
+            "status": p.status,
+            "images": [img.image_url for img in p.images]
+        })
+
+    return data
 
 # ----------------------------
 # Single Product
@@ -279,9 +272,7 @@ def get_product_details(
 # ----------------------------
 @router.put("/products/{product_id}")
 async def update_product(
-
     product_id: int,
-
     category_id: int = Form(...),
     name: str = Form(...),
     description: str = Form(""),
@@ -291,19 +282,26 @@ async def update_product(
     stock: float = Form(...),
     location: str = Form(""),
     is_organic: bool = Form(False),
-    harvest_date: str = Form(None),
-    expiry_date: str = Form(None),
+    harvest_date: date = Form(None),
+    expiry_date: date = Form(None),
     status: str = Form("Available"),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
-
 ):
-
     product = db.query(Product).filter(
-        Product.id == product_id
+        Product.id == product_id,
+        Product.farmer_id == current_user.id
     ).first()
 
     if not product:
         raise HTTPException(404, "Product not found")
+
+    category = db.query(Category).filter(
+        Category.id == category_id
+    ).first()
+
+    if not category:
+        raise HTTPException(400, "Category not found")
 
     product.category_id = category_id
     product.name = name
@@ -329,9 +327,16 @@ async def update_product(
 # Delete Product
 # ----------------------------
 @router.delete("/products/{product_id}")
-def delete_product(product_id: int, db: Session = Depends(get_db)):
+def delete_product(
+    product_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
 
-    product = db.query(Product).filter(Product.id == product_id).first()
+    product = db.query(Product).filter(
+        Product.id == product_id,
+        Product.farmer_id == current_user.id
+    ).first()
 
     if not product:
         raise HTTPException(404, "Product not found")
@@ -360,3 +365,7 @@ def delete_product(product_id: int, db: Session = Depends(get_db)):
     return {
         "message": "Deleted Successfully"
     }
+
+
+
+

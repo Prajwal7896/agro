@@ -13,6 +13,7 @@ from backend.db import (
     Address,
     Order,
     OrderItem,
+    Payment,
 )
 
 router = APIRouter(prefix="/checkout", tags=["Checkout"])
@@ -28,6 +29,7 @@ class CheckoutRequest(BaseModel):
     state: str
     pincode: str = Field(pattern=r"^[0-9]{6}$")
     country: str = "India"
+    payment_method: str = "COD"
 
 
 @router.post("")
@@ -42,6 +44,17 @@ def create_order(
         raise HTTPException(
             status_code=401,
             detail="Please log in before placing an order.",
+        )
+
+    payment_method = data.payment_method.strip().upper()
+
+    if payment_method != "COD":
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"{payment_method} payments are not available yet. "
+                "Please select Cash on Delivery."
+            ),
         )
 
     try:
@@ -143,6 +156,15 @@ def create_order(
         db.add(order)
         db.flush()
 
+        payment = Payment(
+            order_id=order.id,
+            payment_method="cod",
+            payment_gateway="Cash on Delivery",
+            amount=total_amount,
+            payment_status="pending",
+        )
+        db.add(payment)
+
         for item_data in order_items_data:
             product = item_data["product"]
 
@@ -173,13 +195,16 @@ def create_order(
             "shipping_cost": str(shipping_cost),
             "total_amount": str(total_amount),
             "payment_status": order.payment_status,
+            "payment_method": "COD",
             "order_status": order.order_status,
         }
 
     except HTTPException:
         db.rollback()
         raise
-    except Exception:
+    except Exception as exc:
+        import logging
+        logging.exception("Checkout failed: %s", exc)
         db.rollback()
         raise HTTPException(
             status_code=500,

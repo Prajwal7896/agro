@@ -17,6 +17,12 @@ class SocialPost(Base):
         nullable=False,
         index=True,
     )
+    group_id = Column(
+        BigInteger,
+        ForeignKey("social_groups.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
     content = Column(Text, nullable=False, default="")
     image_url = Column(String(500))
     video_url = Column(String(500))

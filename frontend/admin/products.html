@@ -95,7 +95,7 @@
 
     <header class="bg-white border-b px-5 md:px-8 py-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold">ðŸŒ± My Crops</h1>
+            <h1 class="text-2xl font-bold">🌱 My Crops</h1>
             <p class="text-sm text-gray-500 mt-1">Manage your agricultural products.</p>
         </div>
 
@@ -327,7 +327,7 @@
         }
 
         async function fetchJSON(url, options = {}) {
-            const response = await fetch(url, options);
+            const response = await fetch(url, { credentials: "include", ...options });
             const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
@@ -362,7 +362,7 @@
             tbody.innerHTML = '<tr><td colspan="9" class="p-8 text-center">Loading products...</td></tr>';
 
             try {
-                allProducts = await fetchJSON(API + "/products");
+                allProducts = await fetchJSON(API + "/products/mine");
                 renderProducts();
             } catch (error) {
                 tbody.innerHTML = '<tr><td colspan="9" class="p-8 text-center text-red-600">Could not load products. Check that your FastAPI server is running.</td></tr>';
@@ -424,7 +424,7 @@
                                 <div class="flex items-center gap-3">
                                     ${imageURL
                                         ? `<img src="${escapeHTML(imageURL)}" alt="" class="w-12 h-12 rounded-lg object-cover">`
-                                        : '<div class="w-12 h-12 rounded-lg bg-emerald-50 flex items-center justify-center">ðŸŒ±</div>'
+                                        : '<div class="w-12 h-12 rounded-lg bg-emerald-50 flex items-center justify-center">🌱</div>'
                                     }
                                     <div>
                                         <div class="font-semibold">${escapeHTML(product.name)}</div>
@@ -544,16 +544,7 @@
         byId("productForm").addEventListener("submit", async event => {
             event.preventDefault();
 
-            const userId = localStorage.getItem("user_id");
-
-            if (!userId) {
-                alert("Please log in first.");
-                window.location.href = "login.html";
-                return;
-            }
-
             const formData = new FormData();
-            formData.append("farmer_id", userId);
             formData.append("category_id", byId("product_category").value);
             formData.append("name", byId("product_name").value.trim());
             formData.append("description", byId("description").value);

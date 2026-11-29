@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -151,13 +151,13 @@ textarea:focus { border-color: var(--green); }
 </header>
 
 <main class="page">
-    <a class="back" href="/user/social/groups.html">← Back to groups</a>
+    <a class="back" href="/user/social/groups.html">â† Back to groups</a>
     <div id="notice" class="notice"></div>
     <div id="loading" class="loading">Loading group details...</div>
 
     <div id="groupPage" hidden>
         <section class="hero">
-            <div class="cover" id="cover">🌾</div>
+            <div class="cover" id="cover">ðŸŒ¾</div>
             <div class="group-info">
                 <div class="group-top">
                     <div style="min-width:0;flex:1">
@@ -197,7 +197,7 @@ textarea:focus { border-color: var(--green); }
                     <h2 class="section-heading">About this group</h2>
                     <div class="stat-row"><span class="stat-label">Members</span><strong id="aboutMembers">0</strong></div>
                     <div class="stat-row"><span class="stat-label">Visibility</span><strong id="aboutPrivacy">Public</strong></div>
-                    <div class="stat-row"><span class="stat-label">Group ID</span><strong id="aboutId">—</strong></div>
+                    <div class="stat-row"><span class="stat-label">Group ID</span><strong id="aboutId">â€”</strong></div>
                 </div>
 
                 <div class="section">
@@ -254,7 +254,14 @@ async function api(path, options = {}) {
     }
 
     if (!response.ok) {
-        throw new Error(data.detail || data.message || `Request failed (${response.status})`);
+        const detail = data.detail || data.message;
+        const message = Array.isArray(detail)
+            ? detail.map(item => typeof item === "object" ? (item.msg || item.message || JSON.stringify(item)) : item).join("; ")
+            : typeof detail === "object" && detail !== null
+                ? JSON.stringify(detail)
+                : detail;
+
+        throw new Error(message || `Request failed (${response.status})`);
     }
 
     return data;
@@ -366,7 +373,7 @@ function renderGroup() {
         image.src = coverUrl;
         image.alt = "Group cover";
         image.onerror = () => {
-            cover.replaceChildren(document.createTextNode("🌾"));
+            cover.replaceChildren(document.createTextNode("ðŸŒ¾"));
         };
         cover.appendChild(image);
     }
