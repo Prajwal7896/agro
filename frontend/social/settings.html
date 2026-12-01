@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings | FarmerSocial</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg:#07110d; --panel:#101d16; --panel2:#14251b;
+    --border:#263b2d; --green:#55d887; --muted:#9aafa0;
+    --text:#f1f8f2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,sans-serif}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.navbar{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 6%;background:#0b1710;border-bottom:1px solid var(--border)}
+.brand{font-size:21px;font-weight:800;color:var(--green)}
+.btn{display:inline-block;border:1px solid var(--border);border-radius:10px;padding:11px 16px;background:var(--panel2);color:var(--text);font-size:12px;font-weight:700}
+.primary{background:var(--green);color:#07110d;border-color:var(--green)}
+.page{max-width:850px;margin:38px auto;padding:0 18px 50px}
+h1{font-size:27px;margin:0 0 8px}
+.subtitle{color:var(--muted);font-size:13px;margin-bottom:25px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:23px;margin-bottom:17px}
+.card h2{font-size:16px;margin:0 0 8px}
+.description{font-size:12px;color:var(--muted);line-height:1.7;margin:0 0 17px}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.detail{background:var(--panel2);border-radius:10px;padding:13px}
+.detail label{display:block;font-size:10px;color:var(--muted);margin-bottom:7px}
+.detail strong{font-size:13px;overflow-wrap:anywhere}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+input{width:100%;padding:13px;background:#09140e;border:1px solid var(--border);border-radius:9px;color:var(--text);margin-bottom:12px}
+.notice{display:none;padding:12px;border-radius:9px;font-size:12px;margin-bottom:15px}
+.notice.show{display:block}
+.notice.error{background:#351717;color:#ffb1b1}
+.notice.success{background:#123321;color:var(--green)}
+.danger{border-color:#663333;color:#ffaaaa}
+@media(max-width:600px){.navbar{padding:0 16px}.page{margin-top:25px}.details{grid-template-columns:1fr}.card{padding:17px}}
+</style>
+</head>
+<body>
+<header class="navbar">
+    <a class="brand" href="/user/social/home.html">FarmerSocial</a>
+    <a class="btn primary" href="/user/social/home.html">Back to Home</a>
+</header>
+
+<main class="page">
+    <h1>Settings</h1>
+    <p class="subtitle">Manage your AgroVerse account and security.</p>
+
+    <div id="notice" class="notice"></div>
+
+    <section class="card">
+        <h2>Account information</h2>
+        <p class="description">Your registered account details.</p>
+        <div id="accountDetails" class="details">
+            <div class="detail"><label>Account</label><strong>Loading...</strong></div>
+        </div>
+        <div class="actions" style="margin-top:18px">
+            <a class="btn primary" href="/user/social/edit_profile.html">Edit Profile</a>
+            <a class="btn" href="/user/social/profile.html">View Profile</a>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Password and security</h2>
+        <p class="description">Request a password-reset link to your registered email address.</p>
+        <form id="passwordForm">
+            <input id="resetEmail" type="email" placeholder="Registered email address" required>
+            <button class="btn primary" type="submit" id="resetButton">Send Password Reset Link</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Session</h2>
+        <p class="description">Sign out of your current AgroVerse account on this device.</p>
+        <button class="btn danger" id="logoutButton" type="button">Log Out</button>
+    </section>
+</main>
+
+<script>
+const notice = document.getElementById("notice");
+
+function showNotice(message, type = "success") {
+    notice.textContent = message;
+    notice.className = "notice show " + type;
+}
+
+async function loadAccount() {
+    const container = document.getElementById("accountDetails");
+
+    try {
+        const response = await fetch("/auth/profile", {
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                throw new Error("Please log in to access Settings.");
+            }
+            throw new Error("Could not load account information.");
+        }
+
+        const user = await response.json();
+
+        const fields = [
+            ["Full name", user.full_name],
+            ["Email", user.email],
+            ["Phone", user.phone],
+            ["Account type", "User"],
+            ["Member since", user.created_at ? new Date(user.created_at).toLocaleDateString() : "—"]
+        ];
+
+        container.replaceChildren();
+
+        fields.forEach(([label, value]) => {
+            const item = document.createElement("div");
+            item.className = "detail";
+
+            const title = document.createElement("label");
+            title.textContent = label;
+
+            const content = document.createElement("strong");
+            content.textContent = value || "Not available";
+
+            item.append(title, content);
+            container.appendChild(item);
+        });
+
+        document.getElementById("resetEmail").value = user.email || "";
+    } catch (error) {
+        container.textContent = error.message;
+        showNotice(error.message, "error");
+    }
+}
+
+document.getElementById("passwordForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const button = document.getElementById("resetButton");
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    try {
+        const response = await fetch("/auth/forgot-password", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            credentials: "include",
+            body: JSON.stringify({
+                email: document.getElementById("resetEmail").value.trim()
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Password reset request failed.");
+        }
+
+        showNotice(data.message || "Password reset request submitted.");
+    } catch (error) {
+        showNotice(error.message, "error");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Send Password Reset Link";
+    }
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+    if (!confirm("Are you sure you want to log out?")) return;
+
+    const button = document.getElementById("logoutButton");
+    button.disabled = true;
+
+    try {
+        const response = await fetch("/auth/logout", {
+            method: "POST",
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            throw new Error("Logout failed. Please try again.");
+        }
+
+        window.location.href = "/index.html";
+    } catch (error) {
+        showNotice(error.message, "error");
+        button.disabled = false;
+    }
+});
+
+loadAccount();
+</script>
+</body>
+</html>
