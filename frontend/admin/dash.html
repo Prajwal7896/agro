@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AgroSage | Admin Console</title>
+<title>AgroSage | My Shop Marketplace</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@ body{font-family:Inter,sans-serif;background:#f6f8f7;margin:0}
 <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white grid place-items-center"><i data-lucide="sprout"></i></div>
 <div>
 <h1 class="font-extrabold text-base">AgroSage</h1>
-<p class="text-[9px] uppercase tracking-[.15em] muted">Admin workspace</p>
+<p class="text-[9px] uppercase tracking-[.15em] muted">My Shop Workspace</p>
 </div>
 </div>
 <div class="hidden md:block relative w-full max-w-sm mx-6">
@@ -36,8 +36,8 @@ body{font-family:Inter,sans-serif;background:#f6f8f7;margin:0}
 <input id="featureSearch" type="search" placeholder="Search features..." class="w-full pl-9 pr-3 py-2.5 rounded-lg bg-slate-50 border border-slate-200 outline-none focus:border-emerald-400 text-sm">
 </div>
 <div class="flex items-center gap-2">
-<span class="hidden sm:flex items-center px-3 py-2 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold"><i data-lucide="shield-check" class="w-4 h-4 mr-2"></i>Admin</span>
-<a href="profile.html" class="p-2 rounded-lg hover:bg-slate-100" aria-label="Profile"><i data-lucide="user-round" class="w-5 h-5"></i></a>
+<span class="hidden sm:flex items-center px-3 py-2 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold"><i data-lucide="shield-check" class="w-4 h-4 mr-2"></i>Buyer & Seller</span>
+<a href="/admin/platform/users.html" class="p-2 rounded-lg hover:bg-slate-100" aria-label="Profile"><i data-lucide="user-round" class="w-5 h-5"></i></a>
 <a href="/index.html" class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold"><i data-lucide="house" class="w-4 h-4"></i>Home</a>
 </div>
 </header>
@@ -47,18 +47,18 @@ body{font-family:Inter,sans-serif;background:#f6f8f7;margin:0}
 <section id="overview" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
 <div>
 <p class="text-[10px] font-extrabold tracking-[.15em] uppercase text-emerald-700 mb-1">Overview</p>
-<h2 class="text-2xl font-extrabold tracking-tight">Welcome back, <span id="adminName">Admin</span></h2>
-<p class="text-xs muted mt-1">Monitor your marketplace and operations.</p>
+<h2 class="text-2xl font-extrabold tracking-tight">Welcome back, <span id="adminName">User</span></h2>
+<p class="text-xs muted mt-1">Manage your products, stock, sales and purchases.</p>
 <p id="loadStatus" class="text-[11px] muted mt-1">Loading dashboard...</p>
 </div>
-<a href="products.html" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i data-lucide="plus" class="w-4 h-4"></i>Manage products</a>
+<a href="products.html" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i data-lucide="plus" class="w-4 h-4"></i>Manage My Products</a>
 </section>
 
 <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-6">
 <div class="panel metric">
 <div class="flex justify-between items-center"><p class="text-xs muted font-medium">Listed products</p><span class="feature-icon"><i data-lucide="package" class="w-4 h-4"></i></span></div>
 <h3 id="totalProducts" class="text-2xl font-extrabold mt-3">—</h3>
-<p class="text-[11px] muted mt-1">Marketplace catalogue</p>
+<p class="text-[11px] muted mt-1">Your product listings</p>
 </div>
 <div class="panel metric">
 <div class="flex justify-between items-center"><p class="text-xs muted font-medium">Available stock</p><span class="feature-icon"><i data-lucide="boxes" class="w-4 h-4"></i></span></div>
@@ -66,7 +66,7 @@ body{font-family:Inter,sans-serif;background:#f6f8f7;margin:0}
 <p class="text-[11px] muted mt-1">Total listed units</p>
 </div>
 <div class="panel metric">
-<div class="flex justify-between items-center"><p class="text-xs muted font-medium">Account role</p><span class="feature-icon"><i data-lucide="shield-check" class="w-4 h-4"></i></span></div>
+<div class="flex justify-between items-center"><p class="text-xs muted font-medium">Account access</p><span class="feature-icon"><i data-lucide="shield-check" class="w-4 h-4"></i></span></div>
 <h3 id="accountRole" class="text-xl font-extrabold mt-3">—</h3>
 <p class="text-[11px] muted mt-1">Signed-in account</p>
 </div>
@@ -78,16 +78,10 @@ body{font-family:Inter,sans-serif;background:#f6f8f7;margin:0}
 </section>
 
 <section id="platform" class="feature-section">
-<div class="mb-3"><h3 class="section-heading">Platform management</h3><p class="text-xs muted mt-1">Accounts, customer issues and platform reporting.</p></div>
+<div class="mb-3"><h3 class="section-heading">My Marketplace Activity</h3><p class="text-xs muted mt-1">View your own sales and marketplace activity.</p></div>
 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-<a href="platform/users.html" class="feature" data-search="users farmers sellers buyers verification accounts">
-<span class="feature-icon"><i data-lucide="users" class="w-5 h-5"></i></span><span><b class="text-xs">Users & business accounts</b><span class="block text-[11px] muted mt-1 leading-4">Manage buyer, farmer and seller accounts and access.</span></span>
-</a>
-<a href="platform/reviews.html" class="feature" data-search="reviews complaints disputes customer support help">
-<span class="feature-icon"><i data-lucide="messages-square" class="w-5 h-5"></i></span><span><b class="text-xs">Reviews, complaints & support</b><span class="block text-[11px] muted mt-1 leading-4">Handle feedback, disputes and customer requests.</span></span>
-</a>
-<a href="platform/reports.html" class="feature" data-search="reports audit activity logs security sales analytics">
-<span class="feature-icon"><i data-lucide="file-chart-column" class="w-5 h-5"></i></span><span><b class="text-xs">Reports, analytics & audit logs</b><span class="block text-[11px] muted mt-1 leading-4">Review sales, platform activity and audit records.</span></span>
+<a href="/user/sales.html" class="feature" data-search="my sales sold products buyers orders">
+<span class="feature-icon"><i data-lucide="chart-no-axes-combined" class="w-5 h-5"></i></span><span><b class="text-xs">My Sales</b><span class="block text-[11px] muted mt-1 leading-4">View orders containing your products and your sales activity.</span></span>
 </a>
 </div>
 </section>
@@ -155,7 +149,7 @@ body{font-family:Inter,sans-serif;background:#f6f8f7;margin:0}
 <section id="settings" class="feature-section">
 <div class="mb-3"><h3 class="section-heading">Support & settings</h3><p class="text-xs muted mt-1">Account preferences and configuration.</p></div>
 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-<a href="profile.html" class="feature" data-search="profile account settings preferences">
+<a href="/admin/platform/users.html" class="feature" data-search="profile account settings preferences">
 <span class="feature-icon"><i data-lucide="settings" class="w-5 h-5"></i></span><span><b class="text-xs">Profile & settings</b><span class="block text-[11px] muted mt-1 leading-4">Manage account details and preferences.</span></span>
 </a>
 </div>
@@ -164,8 +158,8 @@ body{font-family:Inter,sans-serif;background:#f6f8f7;margin:0}
 <p id="noResults" class="hidden text-center text-xs muted py-6">No matching features found.</p>
 
 <footer class="border-t border-slate-200 mt-5 pt-4 pb-3 text-[10px] muted flex flex-wrap justify-between gap-2">
-<span>© AgroSage · Unified Admin Console</span>
-<span>Administrative actions must be authorized by the backend.</span>
+<span>© AgroSage · Your Shop Workspace</span>
+<span>Manage your own marketplace data securely.</span>
 </footer>
 </main>
 </div>
@@ -200,7 +194,7 @@ async function loadDashboard() {
     try {
         const [profileResponse, productsResponse] = await Promise.all([
             fetch("/auth/profile", { credentials: "include" }),
-            fetch("/store/products", { credentials: "include" })
+            fetch("/store/products/mine", { credentials: "include" })
         ]);
 
         if (profileResponse.status === 401) {
@@ -252,7 +246,7 @@ async function loadDashboard() {
     } catch (error) {
         console.error("Dashboard loading error:", error);
         status.textContent = "Dashboard data could not be fully loaded.";
-        document.getElementById("adminName").textContent = "Admin";
+        document.getElementById("adminName").textContent = "User";
         document.getElementById("totalProducts").textContent = "—";
         document.getElementById("totalStock").textContent = "—";
         document.getElementById("accountRole").textContent = "—";

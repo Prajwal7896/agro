@@ -121,6 +121,16 @@
                         class="w-full text-left px-4 py-3 hover:bg-emerald-50 rounded-2xl text-sm font-medium text-stone-700 transition-colors">
                         View Profile
                     </button>
+                    <button type="button"
+    onclick="window.location.href='/user/inventory.html'"
+    class="w-full text-left px-4 py-3 hover:bg-emerald-50 rounded-2xl text-sm font-medium text-stone-700 transition-colors">
+    My Inventory
+</button>
+<button type="button"
+    onclick="window.location.href='/user/sales.html'"
+    class="w-full text-left px-4 py-3 hover:bg-emerald-50 rounded-2xl text-sm font-medium text-stone-700 transition-colors">
+    My Sales
+</button>
                     <button type="button" class="w-full text-left px-4 py-3 hover:bg-emerald-50 rounded-2xl text-sm font-medium text-stone-700 transition-colors">Orders</button>
                     <button type="button" class="w-full text-left px-4 py-3 hover:bg-emerald-50 rounded-2xl text-sm font-medium text-stone-700 transition-colors">Settings</button>
                     <button type="button" id="openLogoutBtn" class="w-full text-left px-4 py-3 text-red-600 hover:bg-red-50 rounded-2xl text-sm font-semibold flex items-center gap-2 mt-1 border-t border-stone-100">
@@ -138,7 +148,7 @@
         <div class="flex justify-center mb-5 pointer-events-auto">
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-950/75 border border-emerald-400/30 text-emerald-200 text-xs font-medium backdrop-blur-md shadow">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span>Drag background to orbit 3D crop field • Click below to scan leaf disease</span>
+                <span>Drag background to orbit 3D crop field â€¢ Click below to scan leaf disease</span>
             </div>
         </div>
 
@@ -206,7 +216,7 @@
                     <div>
                         <div class="flex justify-between mb-2">
                             <span class="text-stone-600 font-medium">Model confidence</span>
-                            <span id="predictionConfidence" class="font-bold text-emerald-800">—</span>
+                            <span id="predictionConfidence" class="font-bold text-emerald-800">â€”</span>
                         </div>
                         <div class="w-full h-3 bg-stone-200 rounded-full overflow-hidden">
                             <div id="confidenceBar" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width:0%"></div>
@@ -738,7 +748,7 @@
         }
 
         function goToBrowse(keyword) {
-            window.location.href = `/user/browse.html?search=${encodeURIComponent(keyword)}`;
+            window.location.href = `/admin/dash.html?search=${encodeURIComponent(keyword)}`;
         }
 
         function renderSearchSuggestions(keyword) {
@@ -788,7 +798,7 @@
 
                 const meta = document.createElement("div");
                 meta.className = "text-sm text-stone-500";
-                meta.textContent = [product.category, product.location].filter(Boolean).join(" • ");
+                meta.textContent = [product.category, product.location].filter(Boolean).join(" â€¢ ");
 
                 info.append(name, meta);
                 details.append(image, info);
@@ -799,7 +809,7 @@
                 const numericPrice = Number(product.price);
                 price.textContent =
                     product.price != null && Number.isFinite(numericPrice)
-                        ? `₹${numericPrice.toLocaleString("en-IN")}`
+                        ? `â‚¹${numericPrice.toLocaleString("en-IN")}`
                         : "Price unavailable";
 
                 item.append(details, price);
@@ -859,7 +869,7 @@
 
             scanPreview?.removeAttribute("src");
             if (predictedDisease) predictedDisease.textContent = "Waiting for prediction";
-            if (predictionConfidence) predictionConfidence.textContent = "—";
+            if (predictionConfidence) predictionConfidence.textContent = "â€”";
             if (confidenceBar) confidenceBar.style.width = "0%";
             if (predictionMessage) predictionMessage.textContent = "";
 
@@ -869,7 +879,7 @@
         function showScanError(message) {
             scanResult?.classList.remove("hidden");
             if (predictedDisease) predictedDisease.textContent = "Prediction unavailable";
-            if (predictionConfidence) predictionConfidence.textContent = "—";
+            if (predictionConfidence) predictionConfidence.textContent = "â€”";
             if (confidenceBar) confidenceBar.style.width = "0%";
             if (predictionMessage) predictionMessage.textContent = message;
         }
@@ -955,7 +965,7 @@
                 scanResult?.classList.remove("hidden");
 
                 if (predictedDisease) predictedDisease.textContent = "Analyzing image...";
-                if (predictionConfidence) predictionConfidence.textContent = "—";
+                if (predictionConfidence) predictionConfidence.textContent = "â€”";
                 if (confidenceBar) confidenceBar.style.width = "0%";
                 if (predictionMessage) predictionMessage.textContent = "";
 

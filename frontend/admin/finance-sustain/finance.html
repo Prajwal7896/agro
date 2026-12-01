@@ -1,4 +1,4 @@
-
+﻿
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -53,7 +53,7 @@
       <div>
         <div class="text-xs text-emerald-400 mb-2">ADMINISTRATION / FINANCE</div>
         <h1 class="text-2xl md:text-3xl font-bold text-white">Finance & Revenue</h1>
-        <p class="text-sm muted mt-2">Monitor financial activity using data from your connected backend.</p>
+        <p class="text-sm muted mt-2">Track your payments, transactions and financial activity.</p>
       </div>
       <div class="flex flex-wrap gap-2">
         <button id="refreshBtn" class="btn" type="button"><i data-lucide="refresh-cw" size="15"></i> Refresh</button>
@@ -66,11 +66,11 @@
     <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
       <article class="metric rounded-xl p-5">
         <div class="flex justify-between items-center mb-4">
-          <span class="text-sm muted">Total Revenue</span>
+          <span class="text-sm muted">Total Amount Paid</span>
           <i data-lucide="indian-rupee" class="text-emerald-400" size="19"></i>
         </div>
-        <div id="totalRevenue" class="text-2xl font-bold text-white">—</div>
-        <p class="text-xs muted mt-2">From returned financial data</p>
+        <div id="totalRevenue" class="text-2xl font-bold text-white">-</div>
+        <p class="text-xs muted mt-2">Total payments made through your account</p>
       </article>
 
       <article class="metric rounded-xl p-5">
@@ -78,8 +78,8 @@
           <span class="text-sm muted">Total Transactions</span>
           <i data-lucide="receipt" class="text-sky-400" size="19"></i>
         </div>
-        <div id="totalTransactions" class="text-2xl font-bold text-white">—</div>
-        <p class="text-xs muted mt-2">Transactions in the current result</p>
+        <div id="totalTransactions" class="text-2xl font-bold text-white">-</div>
+        <p class="text-xs muted mt-2">Payments recorded in this account</p>
       </article>
 
       <article class="metric rounded-xl p-5">
@@ -87,8 +87,8 @@
           <span class="text-sm muted">Pending Payments</span>
           <i data-lucide="clock-3" class="text-amber-400" size="19"></i>
         </div>
-        <div id="pendingPayments" class="text-2xl font-bold text-white">—</div>
-        <p class="text-xs muted mt-2">As reported by the backend</p>
+        <div id="pendingPayments" class="text-2xl font-bold text-white">-</div>
+        <p class="text-xs muted mt-2">Current payment status</p>
       </article>
 
       <article class="metric rounded-xl p-5">
@@ -96,8 +96,8 @@
           <span class="text-sm muted">Refunds</span>
           <i data-lucide="undo-2" class="text-rose-400" size="19"></i>
         </div>
-        <div id="totalRefunds" class="text-2xl font-bold text-white">—</div>
-        <p class="text-xs muted mt-2">As reported by the backend</p>
+        <div id="totalRefunds" class="text-2xl font-bold text-white">-</div>
+        <p class="text-xs muted mt-2">Current payment status</p>
       </article>
     </section>
 
@@ -105,7 +105,7 @@
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
         <div>
           <h2 class="font-semibold text-white">Financial Transactions</h2>
-          <p class="text-xs muted mt-1">Records returned by the configured finance endpoint.</p>
+          <p class="text-xs muted mt-1">View and manage your payment history.</p>
         </div>
         <div class="flex flex-col sm:flex-row gap-3">
           <div class="relative">
@@ -157,7 +157,7 @@
    * Do not use a guessed route. The endpoint and response schema must
    * match your FastAPI backend.
    */
-  window.AGROVERSE_FINANCE_API = "/api/admin/finance";
+  window.AGROVERSE_FINANCE_API = "/payments/my";
   window.AGROVERSE_FINANCE_API = window.AGROVERSE_FINANCE_API || "";
 
   const state = {
@@ -222,7 +222,7 @@
   function numericValue(value) {
     if (typeof value === "number" && Number.isFinite(value)) return value;
     if (typeof value === "string" && value.trim() !== "") {
-      const cleaned = value.replace(/[,₹$€£\s]/g, "");
+      const cleaned = value.replace(/[,â‚¹$â‚¬Â£\s]/g, "");
       const number = Number(cleaned);
       if (Number.isFinite(number)) return number;
     }
@@ -232,13 +232,13 @@
   function formatNumber(value) {
     const number = numericValue(value);
     return number === undefined
-      ? "—"
+      ? "-"
       : new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(number);
   }
 
   function formatCurrency(value, currency) {
     const number = numericValue(value);
-    if (number === undefined) return "—";
+    if (number === undefined) return "-";
 
     const code = typeof currency === "string" && /^[A-Z]{3}$/.test(currency)
       ? currency
@@ -268,7 +268,7 @@
   function updateMetrics(payload) {
     const summary = state.summary || {};
     const revenue = firstValue(summary, [
-      "total_revenue", "revenue", "gross_revenue", "total_amount"
+      "total_payment_amount", "total_revenue", "revenue", "gross_revenue", "total_amount"
     ]);
     const transactions = firstValue(summary, [
       "total_transactions", "transaction_count", "total_payments", "payments_count"
@@ -283,17 +283,17 @@
     const currency = detectCurrency(payload, summary);
 
     $("totalRevenue").textContent = revenue === undefined
-      ? "—" : formatCurrency(revenue, currency);
+      ? "-" : formatCurrency(revenue, currency);
 
     $("totalTransactions").textContent = transactions === undefined
-      ? "—" : formatNumber(transactions);
+      ? "-" : formatNumber(transactions);
 
     $("pendingPayments").textContent = pending === undefined
-      ? "—" : (typeof pending === "number" || numericValue(pending) !== undefined
-          ? formatCurrency(pending, currency) : String(pending));
+      ? "-" : (typeof pending === "number" || numericValue(pending) !== undefined
+          ? formatNumber(pending) : String(pending));
 
     $("totalRefunds").textContent = refunds === undefined
-      ? "—" : (typeof refunds === "number" || numericValue(refunds) !== undefined
+      ? "-" : (typeof refunds === "number" || numericValue(refunds) !== undefined
           ? formatCurrency(refunds, currency) : String(refunds));
   }
 
@@ -384,7 +384,7 @@
   }
 
   function displayValue(key, value, record) {
-    if (value === null || value === undefined || value === "") return "—";
+    if (value === null || value === undefined || value === "") return "-";
     if (typeof value === "object") return JSON.stringify(value);
 
     if (/status|state/i.test(key)) {
@@ -416,7 +416,7 @@
     if (!state.columns.length || !state.filtered.length) {
       $("tableMessage").textContent = state.records.length
         ? "No transactions match the selected filters."
-        : "No transaction records were returned by the API.";
+        : "No payment transactions found yet.";
       $("tableMessage").classList.remove("hidden");
       $("recordCount").textContent = `Showing ${state.filtered.length} of ${state.records.length} records`;
       return;
@@ -510,7 +510,7 @@
         `Connected successfully. ${state.records.length} transaction record(s) returned by the configured API.`;
 
       if (!state.records.length) {
-        showNotice("The finance endpoint returned no transaction records. Metrics are shown only when supplied by the backend.");
+        showNotice("No payment activity is available for the selected period.");
       }
     } catch (error) {
       showNotice(error.message || "Unable to load finance data.");
@@ -579,3 +579,6 @@
 </script>
 </body>
 </html>
+
+
+

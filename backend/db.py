@@ -73,7 +73,7 @@ class User(Base):
     email = Column(String(255), unique=True, nullable=False)
     phone = Column(String(15), unique=True, nullable=False)
     password_hash = Column(String(255), nullable=False)
-    role = Column(Enum("buyer", "farmer", "admin", name="user_roles"), default="buyer")
+    role = Column(String(20), nullable=False, default="user", server_default="user")
     profile_image = Column(String(500))
     is_email_verified = Column(Boolean, default=False)
     is_phone_verified = Column(Boolean, default=False)
@@ -275,6 +275,33 @@ class Feedback(Base):
         nullable=False,
         default=lambda: datetime.now(timezone.utc)
     )
+
+class Farm(Base):
+    __tablename__ = "farms"
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    owner_id = Column(BigInteger, ForeignKey("users.id"), nullable=False, index=True)
+    name = Column(String(150), nullable=False)
+    location = Column(String(255), nullable=True)
+    area = Column(DECIMAL(12, 2), nullable=True)
+    area_unit = Column(String(30), nullable=True)
+    crop = Column(String(255), nullable=True)
+    status = Column(String(20), nullable=False, default="active", server_default="active")
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class AIPrediction(Base):
+    __tablename__ = "ai_predictions"
+
+    id = Column(BigInteger, primary_key=True, autoincrement=True)
+    user_id = Column(BigInteger, ForeignKey("users.id"), nullable=False, index=True)
+    model_name = Column(String(100), nullable=False)
+    model_version = Column(String(50), nullable=False, default="1.0")
+    crop = Column(String(100), nullable=True)
+    predicted_disease = Column(String(255), nullable=False)
+    class_name = Column(String(255), nullable=False)
+    confidence = Column(DECIMAL(6, 2), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
 
 def create_tables():
     Base.metadata.create_all(bind=engine)

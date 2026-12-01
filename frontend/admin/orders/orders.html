@@ -124,10 +124,9 @@ tbody tr:hover{background:#152033}
 
 <script>
 /*
-Set this to your existing FastAPI orders endpoint.
-Use the real route from backend/routes/orders.py or backend/main.py.
+Loads purchases belonging only to the signed-in user.
 */
-window.AGROVERSE_ORDERS_API = "/api/admin/orders";
+window.AGROVERSE_ORDERS_API = "/orders/sales";
 const state = { records: [], columns: [], filtered: [], summary: null, loading: false };
 const $ = id => document.getElementById(id);
 
@@ -336,9 +335,9 @@ async function loadOrders() {
   const endpoint = window.AGROVERSE_ORDERS_API;
 
   if (typeof endpoint !== "string" || !endpoint.trim()) {
-    showNotice("Orders API is not configured. Set window.AGROVERSE_ORDERS_API to your existing FastAPI orders endpoint.");
+    showNotice("Your orders endpoint is not configured.");
     $("sourceStatus").textContent = "No endpoint configured. No sample orders or metrics have been generated.";
-    $("tableMessage").textContent = "Configure the orders endpoint to load real orders.";
+    $("tableMessage").textContent = "Unable to configure your personal orders endpoint.";
     $("tableMessage").classList.remove("hidden");
     return;
   }
@@ -360,7 +359,16 @@ async function loadOrders() {
     if (!response.ok) throw new Error(`Orders API returned HTTP ${response.status}.`);
 
     const payload = await response.json();
-    state.records = getRecords(payload).filter(isObject);
+    state.records = getRecords(payload).filter(isObject).map(order => ({
+      order_number: order.order_number,
+      ordered_at: order.ordered_at,
+      order_status: order.order_status,
+      payment_status: order.payment_status,
+      total_amount: order.total_amount,
+      items: (order.items || []).map(item =>
+        `${item.product_name} × ${item.quantity} — ₹${item.subtotal}`
+      ).join("; ")
+    }));
     state.summary = getSummary(payload);
     state.columns = detectColumns(state.records);
 

@@ -58,22 +58,22 @@ tbody tr:hover{background:#fafdfb}
   <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7">
     <div class="metric-card">
       <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Inventory Records</span><span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i data-lucide="boxes" class="w-5 h-5"></i></span></div>
-      <div id="totalRecords" class="text-2xl font-extrabold mt-4">—</div>
+      <div id="totalRecords" class="text-2xl font-extrabold mt-4">â€”</div>
       <div class="text-xs text-slate-400 mt-1">Records returned by API</div>
     </div>
     <div class="metric-card">
       <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Total Units</span><span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="package-check" class="w-5 h-5"></i></span></div>
-      <div id="totalUnits" class="text-2xl font-extrabold mt-4">—</div>
+      <div id="totalUnits" class="text-2xl font-extrabold mt-4">â€”</div>
       <div class="text-xs text-slate-400 mt-1">Calculated from available stock fields</div>
     </div>
     <div class="metric-card">
       <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Low Stock</span><span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="alert-triangle" class="w-5 h-5"></i></span></div>
-      <div id="lowStock" class="text-2xl font-extrabold mt-4">—</div>
+      <div id="lowStock" class="text-2xl font-extrabold mt-4">â€”</div>
       <div class="text-xs text-slate-400 mt-1">Based on available reorder thresholds</div>
     </div>
     <div class="metric-card">
       <div class="flex justify-between items-start"><span class="text-sm text-slate-500">Out of Stock</span><span class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="package-x" class="w-5 h-5"></i></span></div>
-      <div id="outStock" class="text-2xl font-extrabold mt-4">—</div>
+      <div id="outStock" class="text-2xl font-extrabold mt-4">â€”</div>
       <div class="text-xs text-slate-400 mt-1">Records with zero available stock</div>
     </div>
   </section>
@@ -101,11 +101,11 @@ tbody tr:hover{background:#fafdfb}
     <div class="table-wrap">
       <table>
         <thead id="tableHead"><tr><th>Inventory</th></tr></thead>
-        <tbody id="inventoryBody"><tr><td class="py-12 text-center text-slate-400">Waiting for inventory data…</td></tr></tbody>
+        <tbody id="inventoryBody"><tr><td class="py-12 text-center text-slate-400">Waiting for inventory dataâ€¦</td></tr></tbody>
       </table>
     </div>
     <div class="p-4 md:px-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <span id="recordCount" class="text-xs text-slate-500">—</span>
+      <span id="recordCount" class="text-xs text-slate-500">â€”</span>
       <span id="dataSource" class="text-xs text-slate-400">API data not loaded</span>
     </div>
   </section>
@@ -119,7 +119,7 @@ window.AGROVERSE_INVENTORY_API = "/your-existing-inventory-endpoint";
 
 Use the actual route and response schema from your FastAPI backend.
 */
-window.AGROVERSE_INVENTORY_API = "/admin/inventory";
+window.AGROVERSE_INVENTORY_API = "/store/products/mine";
 const API_URL = window.AGROVERSE_INVENTORY_API;
 let inventoryRecords = [];
 let filteredRecords = [];
@@ -149,6 +149,9 @@ function getRecords(payload) {
   for (const key of ["inventory", "items", "records", "products", "data"]) {
     if (Array.isArray(payload[key])) return payload[key];
   }
+  if (payload.id != null && (payload.name || payload.product_name)) {
+    return [payload];
+  }
   return [];
 }
 
@@ -165,7 +168,9 @@ function getNumericField(record, candidates) {
 function findField(records, candidates) {
   for (const record of records) {
     if (!record || typeof record !== "object") continue;
-    const key = Object.keys(record).find(k => candidates.includes(k.toLowerCase()));
+    const key = candidates.find(candidate =>
+      Object.keys(record).some(k => k.toLowerCase() === candidate)
+    );
     if (key) return key;
   }
   return null;
@@ -204,7 +209,7 @@ function escapeHTML(value) {
 }
 
 function formatValue(value) {
-  if (value === null || value === undefined || value === "") return "—";
+  if (value === null || value === undefined || value === "") return "â€”";
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
 }
@@ -229,16 +234,16 @@ function renderMetrics() {
   $("totalRecords").textContent = formatNumber(inventoryRecords.length);
 
   if (!stockField) {
-    $("totalUnits").textContent = "—";
-    $("lowStock").textContent = "—";
-    $("outStock").textContent = "—";
+    $("totalUnits").textContent = "â€”";
+    $("lowStock").textContent = "â€”";
+    $("outStock").textContent = "â€”";
     return;
   }
 
   const knownStocks = inventoryRecords.map(getStock).filter(value => value !== null);
   $("totalUnits").textContent = knownStocks.length
     ? formatNumber(knownStocks.reduce((sum, value) => sum + value, 0))
-    : "—";
+    : "â€”";
 
   $("lowStock").textContent = formatNumber(
     inventoryRecords.filter(record => getStockStatus(record) === "low").length
@@ -352,7 +357,7 @@ function applyFilters() {
 
 function setupSchema() {
   stockField = findField(inventoryRecords, [
-    "stock_quantity", "available_quantity", "quantity", "stock", "units_in_stock"
+    "stock_quantity", "available_quantity", "stock", "units_in_stock", "quantity"
   ]);
   categoryField = findCategoryField(inventoryRecords);
   reorderField = findField(inventoryRecords, [
@@ -464,3 +469,4 @@ if (window.lucide) lucide.createIcons();
 </script>
 </body>
 </html>
+

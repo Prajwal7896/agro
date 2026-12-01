@@ -1,9 +1,11 @@
 from decimal import Decimal
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+
+from backend.auth import get_current_user
 
 from backend.db import (
     get_db,
@@ -35,16 +37,10 @@ class CheckoutRequest(BaseModel):
 @router.post("")
 def create_order(
     data: CheckoutRequest,
-    request: Request,
+    current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    user_id = request.session.get("user_id")
-
-    if not user_id:
-        raise HTTPException(
-            status_code=401,
-            detail="Please log in before placing an order.",
-        )
+    user_id = current_user.id
 
     payment_method = data.payment_method.strip().upper()
 

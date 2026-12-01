@@ -18,14 +18,14 @@
 
             <a href="/user/browse.html"
                class="bg-emerald-700 px-4 py-2 rounded-lg hover:bg-emerald-600">
-                ← Back to Marketplace
+                â†Â Back to Marketplace
             </a>
         </div>
     </nav>
 
     <header class="sticky top-0 z-40 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4">
     <h1 class="text-lg font-bold text-slate-900">AgroSage</h1>
-    <a href="/admin/dash.html" class="inline-flex items-center rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Dashboard</a>
+    <a href="/user/browse.html" class="inline-flex items-center rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Browse Marketplace</a>
 </header>
 <main class="max-w-6xl mx-auto p-5 md:p-8">
 
@@ -204,7 +204,7 @@
                 setText("productName", currentProduct.name);
                 setText("productCategory", currentProduct.category);
                 setText("productDescription", currentProduct.description);
-                setText("productPrice", `₹${currentProduct.price ?? 0}`);
+                setText("productPrice", `â‚¹${currentProduct.price ?? 0}`);
                 setText(
                     "productStock",
                     `${currentProduct.stock ?? 0} ${currentProduct.unit || ""}`.trim()

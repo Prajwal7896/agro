@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+﻿from datetime import datetime, timedelta, timezone
 import os
 from fastapi import APIRouter, Depends, HTTPException, Response, Request, status
 from pydantic import BaseModel, EmailStr, Field
@@ -34,7 +34,6 @@ class RegisterRequest(BaseModel):
     full_name: str
     email: EmailStr
     phone: str
-    role: str
     password: str
 
 class LoginRequest(BaseModel):
@@ -196,8 +195,6 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
     email = str(data.email).strip().lower()
     phone = data.phone.strip()
 
-    if data.role not in ("buyer", "farmer"):
-        raise HTTPException(status_code=400, detail="Invalid account type.")
 
     existing = db.query(User).filter(
         (func.lower(User.email) == email) |
@@ -218,7 +215,7 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
             email=email,
             phone=phone,
             password_hash=password_hash,
-            role=data.role,
+            role="user",
             is_email_verified=False,
             is_phone_verified=False,
             is_active=True,
@@ -520,3 +517,4 @@ def reset_password(
     return {
         "message": "Password reset successful. Please log in."
     }
+

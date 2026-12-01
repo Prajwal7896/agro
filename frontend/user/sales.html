@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroSage | My Sales</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{font-family:Inter,sans-serif}
+body{background:#f8fafc;color:#0f172a}
+.metric{background:white;border:1px solid #e2e8f0;border-radius:16px;padding:20px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600}
+.btn-primary{background:#059669;color:white}
+.btn-primary:hover{background:#047857}
+.btn-secondary{background:white;border:1px solid #e2e8f0;color:#475569}
+table{width:100%;border-collapse:collapse;white-space:nowrap}
+th{background:#f8fafc;color:#64748b;font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:14px 18px}
+td{padding:15px 18px;border-top:1px solid #f1f5f9;font-size:13px;color:#475569;vertical-align:top}
+tbody tr:hover{background:#fafdfb}
+.status{display:inline-flex;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:700;text-transform:capitalize}
+.status-placed,.status-pending{background:#fef3c7;color:#92400e}
+.status-confirmed{background:#dbeafe;color:#1d4ed8}
+.status-shipped{background:#ede9fe;color:#6d28d9}
+.status-delivered,.status-paid,.status-success{background:#dcfce7;color:#166534}
+.status-cancelled,.status-failed{background:#fee2e2;color:#991b1b}
+.notice{padding:13px 15px;border-radius:12px;font-size:13px}
+@media(max-width:767px){.metric{padding:15px}}
+</style>
+</head>
+<body>
+<main class="max-w-7xl mx-auto p-5 md:p-8">
+<header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+  <div>
+    <p class="text-xs text-slate-400 mb-2">My Account / Sales</p>
+    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">My Sales</h1>
+    <p class="text-sm text-slate-500 mt-2">Manage orders containing products you have sold.</p>
+  </div>
+  <div class="flex gap-2">
+    <button id="refreshBtn" class="btn btn-secondary"><i data-lucide="refresh-cw" class="w-4 h-4"></i>Refresh</button>
+    <a href="/admin/dash.html" class="btn btn-primary">Dashboard</a>
+  </div>
+</header>
+
+<div id="notice" class="hidden notice mb-6"></div>
+
+<section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-7">
+  <div class="metric">
+    <p class="text-sm text-slate-500">Sales Orders</p>
+    <p id="orderCount" class="text-2xl font-extrabold mt-3">—</p>
+    <p class="text-xs text-slate-400 mt-1">Orders containing your products</p>
+  </div>
+  <div class="metric">
+    <p class="text-sm text-slate-500">Items Sold</p>
+    <p id="itemsSold" class="text-2xl font-extrabold mt-3">—</p>
+    <p class="text-xs text-slate-400 mt-1">Total quantity across your sales</p>
+  </div>
+  <div class="metric">
+    <p class="text-sm text-slate-500">Your Sales Subtotal</p>
+    <p id="salesTotal" class="text-2xl font-extrabold mt-3">—</p>
+    <p class="text-xs text-slate-400 mt-1">Before shipping charges</p>
+  </div>
+</section>
+
+<section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+  <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div>
+      <h2 class="font-bold text-lg">Sales Directory</h2>
+      <p class="text-xs text-slate-400 mt-1">Only your own sold products and their delivery information are shown.</p>
+    </div>
+    <input id="searchInput" type="search" placeholder="Search order or product..."
+      class="border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-emerald-500 w-full sm:w-72">
+  </div>
+
+  <div id="loading" class="p-10 text-center text-sm text-slate-500">Loading your sales...</div>
+  <div id="empty" class="hidden p-12 text-center">
+    <div class="text-4xl mb-3">📦</div>
+    <h3 class="font-bold text-slate-700">No sales yet</h3>
+    <p class="text-sm text-slate-500 mt-2">Orders containing your products will appear here.</p>
+  </div>
+
+  <div id="tableWrap" class="hidden overflow-x-auto">
+    <table>
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Products Sold</th>
+          <th>Customer & Delivery</th>
+          <th>Order Status</th>
+          <th>Payment</th>
+          <th>Your Subtotal</th>
+        </tr>
+      </thead>
+      <tbody id="salesBody"></tbody>
+    </table>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let sales = [];
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+
+function money(value) {
+  const amount = Number(value || 0);
+  return "₹" + amount.toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function statusBadge(value) {
+  const status = String(value || "unknown").toLowerCase();
+  const safeClass = /^[a-z-]+$/.test(status) ? status : "unknown";
+  return `<span class="status status-${safeClass}">${escapeHTML(status.replaceAll("_"," "))}</span>`;
+}
+
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-IN");
+}
+
+function renderSales() {
+  const query = $("searchInput").value.trim().toLowerCase();
+
+  const filtered = sales.filter(order => {
+    const searchable = [
+      order.order_number,
+      ...(order.items || []).map(item => item.product_name),
+      order.customer?.name
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(query);
+  });
+
+  $("loading").classList.add("hidden");
+  $("empty").classList.toggle("hidden", filtered.length !== 0);
+  $("tableWrap").classList.toggle("hidden", filtered.length === 0);
+
+  $("salesBody").innerHTML = filtered.map(order => {
+    const products = (order.items || []).map(item => `
+      <div class="mb-2 last:mb-0">
+        <div class="font-semibold text-slate-700">${escapeHTML(item.product_name)}</div>
+        <div class="text-xs text-slate-500">
+          Qty: ${escapeHTML(item.quantity)} · ${money(item.unit_price)} each
+        </div>
+      </div>
+    `).join("");
+
+    const customer = order.customer;
+    const delivery = customer ? `
+      <div class="font-semibold text-slate-700">${escapeHTML(customer.name)}</div>
+      <div class="text-xs text-slate-500 mt-1">${escapeHTML(customer.phone)}</div>
+      <div class="text-xs text-slate-500 mt-1">
+        ${escapeHTML(customer.address_line_1)}
+        ${customer.address_line_2 ? ", " + escapeHTML(customer.address_line_2) : ""}
+      </div>
+      <div class="text-xs text-slate-500">
+        ${escapeHTML(customer.city)}, ${escapeHTML(customer.district)},
+        ${escapeHTML(customer.state)} - ${escapeHTML(customer.pincode)}
+      </div>
+      <div class="text-xs text-slate-500">${escapeHTML(customer.country)}</div>
+    ` : '<span class="text-xs text-slate-400">Delivery details unavailable</span>';
+
+    return `
+      <tr>
+        <td>
+          <div class="font-bold text-slate-800">${escapeHTML(order.order_number)}</div>
+          <div class="text-xs text-slate-400 mt-1">${formatDate(order.ordered_at)}</div>
+        </td>
+        <td>${products || "—"}</td>
+        <td class="min-w-56">${delivery}</td>
+        <td>${statusBadge(order.order_status)}</td>
+        <td>${statusBadge(order.payment_status)}</td>
+        <td class="font-bold text-slate-800">${money(order.seller_subtotal)}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function loadSales() {
+  $("loading").classList.remove("hidden");
+  $("empty").classList.add("hidden");
+  $("tableWrap").classList.add("hidden");
+  $("notice").classList.add("hidden");
+
+  try {
+    const response = await fetch("/orders/sales", {
+      method: "GET",
+      credentials: "include",
+      headers: { "Accept": "application/json" }
+    });
+
+    if (response.status === 401) {
+      window.location.href = "/login.html";
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error("Unable to load your sales. Please try again.");
+    }
+
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error("Unexpected sales response.");
+
+    sales = data;
+
+    const totalItems = sales.reduce(
+      (sum, order) => sum + (order.items || []).reduce(
+        (itemSum, item) => itemSum + Number(item.quantity || 0), 0
+      ), 0
+    );
+
+    const totalSales = sales.reduce(
+      (sum, order) => sum + Number(order.seller_subtotal || 0), 0
+    );
+
+    $("orderCount").textContent = sales.length.toLocaleString("en-IN");
+    $("itemsSold").textContent = totalItems.toLocaleString("en-IN");
+    $("salesTotal").textContent = money(totalSales);
+
+    renderSales();
+  } catch (error) {
+    $("loading").classList.add("hidden");
+    $("notice").textContent = error.message || "Something went wrong.";
+    $("notice").className = "notice mb-6 bg-red-50 text-red-700";
+  }
+}
+
+$("refreshBtn").addEventListener("click", loadSales);
+$("searchInput").addEventListener("input", renderSales);
+
+loadSales();
+if (window.lucide) lucide.createIcons();
+</script>
+</body>
+</html>

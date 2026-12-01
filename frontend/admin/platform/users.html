@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Management | AgroSage</title>
+    <title>My Account | AgroSage</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -151,13 +151,13 @@
         <main class="min-w-0 flex-1">
             <header class="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/95 px-5 py-4 backdrop-blur md:px-8">
                 <div>
-                    <h1 class="text-lg font-extrabold text-slate-900">User Management</h1>
-                    <p class="mt-1 text-xs text-slate-500">Manage registered users and account status</p>
+                    <h1 class="text-lg font-extrabold text-slate-900">My Account</h1>
+                    <p class="mt-1 text-xs text-slate-500">View and manage your personal account</p>
                 </div>
 
                 <div class="flex items-center gap-3">
                     <a href="/admin/dash.html" class="primary-btn">Dashboard</a>
-                    <button id="refreshBtn" class="action-btn">â†» Refresh</button>
+                    <button id="refreshBtn" class="action-btn">Refresh</button>
                     <div class="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-800" id="adminAvatar">A</div>
                 </div>
             </header>
@@ -169,45 +169,45 @@
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <div class="stat-card">
                         <div class="flex items-center justify-between">
-                            <span class="text-sm font-semibold text-slate-500">Total Users</span>
-                            <span class="rounded-lg bg-blue-50 p-2 text-blue-700">â™™</span>
+                            <span class="text-sm font-semibold text-slate-500">Account ID</span>
+                            <span class="rounded-lg bg-blue-50 p-2 text-blue-700">ID</span>
                         </div>
-                        <div id="totalUsers" class="mt-4 text-3xl font-extrabold">â€”</div>
-                        <p class="mt-2 text-xs text-slate-400">All registered accounts</p>
+                        <div id="totalUsers" class="mt-4 text-3xl font-extrabold">-</div>
+                        <p class="mt-2 text-xs text-slate-400">Your registered account ID</p>
                     </div>
 
                     <div class="stat-card">
                         <div class="flex items-center justify-between">
-                            <span class="text-sm font-semibold text-slate-500">Active Users</span>
-                            <span class="rounded-lg bg-emerald-50 p-2 text-emerald-700">âœ“</span>
+                            <span class="text-sm font-semibold text-slate-500">Account Access</span>
+                            <span class="rounded-lg bg-emerald-50 p-2 text-emerald-700">OK</span>
                         </div>
-                        <div id="activeUsers" class="mt-4 text-3xl font-extrabold">â€”</div>
-                        <p class="mt-2 text-xs text-slate-400">Currently active accounts</p>
+                        <div id="activeUsers" class="mt-4 text-3xl font-extrabold">-</div>
+                        <p class="mt-2 text-xs text-slate-400">Currently signed in</p>
                     </div>
 
                     <div class="stat-card">
                         <div class="flex items-center justify-between">
-                            <span class="text-sm font-semibold text-slate-500">Farmers</span>
-                            <span class="rounded-lg bg-green-50 p-2 text-green-700">ðŸŒ¾</span>
+                            <span class="text-sm font-semibold text-slate-500">Account Type</span>
+                            <span class="rounded-lg bg-green-50 p-2 text-green-700">BUY</span>
                         </div>
-                        <div id="farmerUsers" class="mt-4 text-3xl font-extrabold">â€”</div>
-                        <p class="mt-2 text-xs text-slate-400">Registered farmer accounts</p>
+                        <div id="farmerUsers" class="mt-4 text-3xl font-extrabold">-</div>
+                        <p class="mt-2 text-xs text-slate-400">Buying and selling enabled</p>
                     </div>
 
                     <div class="stat-card">
                         <div class="flex items-center justify-between">
-                            <span class="text-sm font-semibold text-slate-500">Buyers</span>
-                            <span class="rounded-lg bg-amber-50 p-2 text-amber-700">ðŸ›’</span>
+                            <span class="text-sm font-semibold text-slate-500">Member Since</span>
+                            <span class="rounded-lg bg-amber-50 p-2 text-amber-700">DATE</span>
                         </div>
-                        <div id="buyerUsers" class="mt-4 text-3xl font-extrabold">â€”</div>
-                        <p class="mt-2 text-xs text-slate-400">Registered buyer accounts</p>
+                        <div id="buyerUsers" class="mt-4 text-3xl font-extrabold">-</div>
+                        <p class="mt-2 text-xs text-slate-400">Your registration date</p>
                     </div>
                 </div>
 
                 <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
                     <div class="flex flex-col gap-4 border-b border-slate-100 p-5 lg:flex-row lg:items-center lg:justify-between">
                         <div>
-                            <h2 class="font-extrabold text-slate-900">Registered Accounts</h2>
+                            <h2 class="font-extrabold text-slate-900">My Account Details</h2>
                             <p id="resultCount" class="mt-1 text-xs text-slate-500">Loading users...</p>
                         </div>
 
@@ -235,7 +235,7 @@
                                 <tr>
                                     <th class="px-5 py-4">User</th>
                                     <th class="px-5 py-4">Contact</th>
-                                    <th class="px-5 py-4">Role</th>
+                                    <th class="px-5 py-4">Account Type</th>
                                     <th class="px-5 py-4">Status</th>
                                     <th class="px-5 py-4">Joined</th>
                                     <th class="px-5 py-4">Actions</th>
@@ -268,7 +268,7 @@
                     <h2 class="text-lg font-extrabold">User Details</h2>
                     <p class="mt-1 text-sm text-slate-500">Account information from the database</p>
                 </div>
-                <button id="closeModal" class="action-btn">âœ•</button>
+                <button id="closeModal" class="action-btn">X</button>
             </div>
             <div id="userDetails" class="mt-6 space-y-4"></div>
             <div class="mt-6 flex justify-end">
@@ -278,475 +278,214 @@
     </div>
 
     <script>
-        const API_BASE = "/admin/users";
-        const PAGE_SIZE = 10;
+let currentUser = null;
+const table = document.getElementById("usersTable");
+const modal = document.getElementById("userModal");
+const details = document.getElementById("userDetails");
 
-        let allUsers = [];
-        let currentPage = 1;
-        let requestInProgress = false;
+function esc(value) {
+    return String(value ?? "—").replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[c]);
+}
 
-        const elements = {
-            table: document.getElementById("usersTable"),
-            search: document.getElementById("searchInput"),
-            role: document.getElementById("roleFilter"),
-            status: document.getElementById("statusFilter"),
-            resultCount: document.getElementById("resultCount"),
-            pageInfo: document.getElementById("pageInfo"),
-            prev: document.getElementById("prevBtn"),
-            next: document.getElementById("nextBtn"),
-            error: document.getElementById("errorBox"),
-            success: document.getElementById("successBox"),
-            modal: document.getElementById("userModal"),
-            details: document.getElementById("userDetails")
-        };
+function date(value) {
+    if (!value) return "—";
+    const d = new Date(value);
+    return Number.isNaN(d.getTime()) ? "—" :
+        d.toLocaleDateString(undefined, {year:"numeric",month:"short",day:"numeric"});
+}
 
-        function escapeHTML(value) {
-            return String(value ?? "").replace(/[&<>"']/g, char => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;"
-            })[char]);
-        }
+function message(text, success = false) {
+    const box = document.getElementById(success ? "successBox" : "errorBox");
+    const other = document.getElementById(success ? "errorBox" : "successBox");
+    box.textContent = text;
+    box.classList.remove("hidden");
+    other.classList.add("hidden");
+}
 
-        function normalizeRole(user) {
-            return String(user.role ?? "unknown").toLowerCase();
-        }
+async function api(url, options = {}) {
+    const response = await fetch(url, {
+        credentials: "include",
+        ...options,
+        headers: {...(options.headers || {})}
+    });
 
-        function normalizeStatus(user) {
-            const active = user.is_active ?? user.active;
+    if (response.status === 401) {
+        window.location.href = "/login.html";
+        throw new Error("Please log in again.");
+    }
 
-            if (typeof active === "boolean") {
-                return active ? "active" : "inactive";
-            }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || data.message || "Request failed.");
+    return data;
+}
 
-            return String(user.status ?? "unknown").toLowerCase();
-        }
+function updateStats(user) {
+    document.getElementById("totalUsers").textContent = user.id ?? "—";
+    document.getElementById("activeUsers").textContent = "Signed in";
+    document.getElementById("farmerUsers").textContent = "Buyer & Seller";
+    document.getElementById("buyerUsers").textContent = date(user.created_at);
 
-        function displayName(user) {
-            return user.full_name || user.name || user.username || "Unnamed user";
-        }
+    const avatar = document.getElementById("adminAvatar");
+    if (avatar) avatar.textContent = (user.full_name || "U").trim().charAt(0).toUpperCase();
 
-        function displayInitial(user) {
-            return displayName(user).trim().charAt(0).toUpperCase() || "?";
-        }
+    document.getElementById("resultCount").textContent = "Your personal account";
+    document.getElementById("pageInfo").textContent = "1 account";
+    document.getElementById("prevBtn").disabled = true;
+    document.getElementById("nextBtn").disabled = true;
+}
 
-        function formatDate(value) {
-            if (!value) return "â€”";
+function renderUser(user) {
+    const name = esc(user.full_name);
+    const email = esc(user.email);
+    const phone = esc(user.phone);
+    const id = esc(user.id);
+    const initial = esc((user.full_name || "U").trim().charAt(0).toUpperCase());
 
-            const date = new Date(value);
-
-            if (Number.isNaN(date.getTime())) {
-                return "â€”";
-            }
-
-            return date.toLocaleDateString(undefined, {
-                year: "numeric",
-                month: "short",
-                day: "numeric"
-            });
-        }
-
-        function roleClass(role) {
-            const classes = {
-                admin: "role-admin",
-                farmer: "role-farmer",
-                buyer: "role-buyer"
-            };
-
-            return classes[role] || "bg-slate-100 text-slate-600";
-        }
-
-        function statusClass(status) {
-            if (status === "active") return "status-active";
-            if (status === "inactive") return "status-inactive";
-            return "bg-slate-100 text-slate-600";
-        }
-
-        function showError(message) {
-            elements.error.textContent = message;
-            elements.error.classList.remove("hidden");
-            elements.success.classList.add("hidden");
-        }
-
-        function showSuccess(message) {
-            elements.success.textContent = message;
-            elements.success.classList.remove("hidden");
-            elements.error.classList.add("hidden");
-
-            window.setTimeout(() => {
-                elements.success.classList.add("hidden");
-            }, 3500);
-        }
-
-        function clearMessages() {
-            elements.error.classList.add("hidden");
-            elements.success.classList.add("hidden");
-        }
-
-        async function apiRequest(url, options = {}) {
-            const response = await fetch(url, {
-                credentials: "include",
-                ...options,
-                headers: {
-                    "Content-Type": "application/json",
-                    ...(options.headers || {})
-                }
-            });
-
-            if (response.status === 401) {
-                throw new Error("Your session has expired. Please log in again.");
-            }
-
-            if (response.status === 403) {
-                throw new Error("You do not have permission to manage users.");
-            }
-
-            if (!response.ok) {
-                let message = `Request failed (${response.status}).`;
-
-                try {
-                    const body = await response.json();
-                    message = body.detail || body.message || message;
-                } catch {}
-
-                throw new Error(message);
-            }
-
-            if (response.status === 204) return null;
-
-            const contentType = response.headers.get("content-type") || "";
-
-            if (contentType.includes("application/json")) {
-                return response.json();
-            }
-
-            return null;
-        }
-
-        function extractUsers(data) {
-            if (Array.isArray(data)) return data;
-            if (Array.isArray(data?.users)) return data.users;
-            if (Array.isArray(data?.data)) return data.data;
-            return [];
-        }
-
-        async function loadUsers() {
-            if (requestInProgress) return;
-
-            requestInProgress = true;
-            clearMessages();
-            elements.table.innerHTML = `
-                <tr>
-                    <td colspan="6" class="px-5 py-12 text-center text-slate-500">
-                        Loading users...
-                    </td>
-                </tr>
-            `;
-
-            try {
-                const data = await apiRequest(API_BASE);
-                allUsers = extractUsers(data);
-                currentPage = 1;
-                updateStatistics();
-                renderUsers();
-            } catch (error) {
-                allUsers = [];
-                updateStatistics();
-                elements.table.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="px-5 py-12 text-center text-red-600">
-                            ${escapeHTML(error.message)}
-                        </td>
-                    </tr>
-                `;
-                elements.resultCount.textContent = "Unable to load users";
-                elements.pageInfo.textContent = "";
-                showError(
-                    error.message.includes("Failed to fetch")
-                        ? "Cannot connect to the server. Check that the FastAPI backend is running."
-                        : error.message
-                );
-            } finally {
-                requestInProgress = false;
-            }
-        }
-
-        function updateStatistics() {
-            document.getElementById("totalUsers").textContent = allUsers.length;
-
-            document.getElementById("activeUsers").textContent =
-                allUsers.filter(user => normalizeStatus(user) === "active").length;
-
-            document.getElementById("farmerUsers").textContent =
-                allUsers.filter(user => normalizeRole(user) === "farmer").length;
-
-            document.getElementById("buyerUsers").textContent =
-                allUsers.filter(user => normalizeRole(user) === "buyer").length;
-        }
-
-        function getFilteredUsers() {
-            const query = elements.search.value.trim().toLowerCase();
-            const role = elements.role.value;
-            const status = elements.status.value;
-
-            return allUsers.filter(user => {
-                const matchesSearch = [
-                    displayName(user),
-                    user.email,
-                    user.phone,
-                    user.id
-                ].some(value => String(value ?? "").toLowerCase().includes(query));
-
-                const matchesRole = role === "all" || normalizeRole(user) === role;
-                const matchesStatus = status === "all" || normalizeStatus(user) === status;
-
-                return matchesSearch && matchesRole && matchesStatus;
-            });
-        }
-
-        function renderUsers() {
-            const filteredUsers = getFilteredUsers();
-            const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
-
-            if (currentPage > totalPages) currentPage = totalPages;
-
-            const start = (currentPage - 1) * PAGE_SIZE;
-            const visibleUsers = filteredUsers.slice(start, start + PAGE_SIZE);
-
-            elements.resultCount.textContent =
-                `${filteredUsers.length} matching user${filteredUsers.length === 1 ? "" : "s"}`;
-
-            elements.pageInfo.textContent = filteredUsers.length
-                ? `Showing ${start + 1}â€“${Math.min(start + PAGE_SIZE, filteredUsers.length)} of ${filteredUsers.length}`
-                : "No users to display";
-
-            elements.prev.disabled = currentPage <= 1;
-            elements.next.disabled = currentPage >= totalPages;
-
-            if (!visibleUsers.length) {
-                elements.table.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="px-5 py-12 text-center text-slate-500">
-                            No users match your search or filters.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            elements.table.innerHTML = visibleUsers.map(user => {
-                const role = normalizeRole(user);
-                const status = normalizeStatus(user);
-                const userId = escapeHTML(user.id);
-                const name = escapeHTML(displayName(user));
-                const email = escapeHTML(user.email || "â€”");
-                const phone = escapeHTML(user.phone || "â€”");
-                const joined = formatDate(user.created_at || user.createdAt);
-                const roleLabel = role.charAt(0).toUpperCase() + role.slice(1);
-                const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
-                const isActive = status === "active";
-
-                return `
-                    <tr class="border-t border-slate-100 hover:bg-slate-50/70">
-                        <td class="px-5 py-4">
-                            <div class="flex items-center gap-3">
-                                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-800">
-                                    ${escapeHTML(displayInitial(user))}
-                                </div>
-                                <div>
-                                    <div class="font-bold text-slate-800">${name}</div>
-                                    <div class="mt-1 text-xs text-slate-400">ID: ${userId}</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-5 py-4">
-                            <div>${email}</div>
-                            <div class="mt-1 text-xs text-slate-400">${phone}</div>
-                        </td>
-                        <td class="px-5 py-4">
-                            <span class="role-badge ${roleClass(role)}">${escapeHTML(roleLabel)}</span>
-                        </td>
-                        <td class="px-5 py-4">
-                            <span class="status-badge ${statusClass(status)}">${escapeHTML(statusLabel)}</span>
-                        </td>
-                        <td class="whitespace-nowrap px-5 py-4">${escapeHTML(joined)}</td>
-                        <td class="px-5 py-4">
-                            <div class="flex items-center gap-2">
-                                <button class="action-btn" data-action="view" data-id="${userId}">View</button>
-                                <button
-                                    class="action-btn ${isActive ? "danger-btn" : "success-btn"}"
-                                    data-action="toggle"
-                                    data-id="${userId}"
-                                    ${status === "unknown" ? "disabled" : ""}
-                                >
-                                    ${isActive ? "Deactivate" : "Activate"}
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join("");
-        }
-
-        function openUserDetails(user) {
-            const fields = [
-                ["User ID", user.id],
-                ["Full Name", displayName(user)],
-                ["Email", user.email],
-                ["Phone", user.phone],
-                ["Role", user.role],
-                ["Status", normalizeStatus(user)],
-                ["Email Verified", user.is_email_verified == null ? "â€”" : user.is_email_verified ? "Yes" : "No"],
-                ["Phone Verified", user.is_phone_verified == null ? "â€”" : user.is_phone_verified ? "Yes" : "No"],
-                ["Registered On", formatDate(user.created_at || user.createdAt)]
-            ];
-
-            elements.details.innerHTML = fields.map(([label, value]) => `
-                <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
-                    <span class="text-sm text-slate-500">${escapeHTML(label)}</span>
-                    <span class="break-all text-right text-sm font-semibold text-slate-800">${escapeHTML(value ?? "â€”")}</span>
+    table.innerHTML = `
+        <tr class="border-t border-slate-100 hover:bg-slate-50/70">
+            <td class="px-5 py-4">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 font-bold text-emerald-800">${initial}</div>
+                    <div>
+                        <div class="font-bold text-slate-800">${name}</div>
+                        <div class="mt-1 text-xs text-slate-400">ID: ${id}</div>
+                    </div>
                 </div>
-            `).join("");
+            </td>
+            <td class="px-5 py-4">
+                <div>${email}</div>
+                <div class="mt-1 text-xs text-slate-400">${phone}</div>
+            </td>
+            <td class="px-5 py-4"><span class="role-badge role-farmer">Buyer &amp; Seller</span></td>
+            <td class="px-5 py-4"><span class="status-badge status-active">Signed in</span></td>
+            <td class="whitespace-nowrap px-5 py-4">${esc(date(user.created_at))}</td>
+            <td class="px-5 py-4">
+                <div class="flex items-center gap-2">
+                    <button class="action-btn" data-action="view">View</button>
+                    <button class="action-btn success-btn" data-action="edit">Edit</button>
+                </div>
+            </td>
+        </tr>`;
 
-            elements.modal.classList.remove("hidden");
-            elements.modal.classList.add("flex");
-        }
+    updateStats(user);
+}
 
-        function closeUserDetails() {
-            elements.modal.classList.add("hidden");
-            elements.modal.classList.remove("flex");
-        }
+function openModal(edit = false) {
+    if (!currentUser) return;
 
-        async function toggleUserStatus(user) {
-            const currentStatus = normalizeStatus(user);
+    const u = currentUser;
+    details.innerHTML = edit ? `
+        <form id="profileEditForm" class="space-y-4">
+            <div>
+                <label class="mb-1 block text-sm font-semibold">Full Name</label>
+                <input id="editName" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" minlength="2" maxlength="150" required value="${esc(u.full_name)}">
+            </div>
+            <div>
+                <label class="mb-1 block text-sm font-semibold">Email</label>
+                <input class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm" readonly value="${esc(u.email)}">
+            </div>
+            <div>
+                <label class="mb-1 block text-sm font-semibold">Phone</label>
+                <input id="editPhone" class="w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm" required value="${esc(u.phone)}">
+            </div>
+            <button type="submit" class="primary-btn">Save Changes</button>
+        </form>` : `
+        <div class="space-y-4">
+            ${[
+                ["User ID",u.id],["Full Name",u.full_name],["Email",u.email],
+                ["Phone",u.phone],["Account Type","Buyer & Seller"],
+                ["Joined",date(u.created_at)]
+            ].map(([k,v]) => `
+                <div class="flex items-start justify-between gap-4 border-b border-slate-100 pb-3">
+                    <span class="text-sm text-slate-500">${esc(k)}</span>
+                    <span class="break-all text-right text-sm font-semibold">${esc(v)}</span>
+                </div>`).join("")}
+        </div>`;
 
-            if (currentStatus !== "active" && currentStatus !== "inactive") {
-                showError("This user's status is unknown, so it cannot be changed.");
-                return;
-            }
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
 
-            const nextStatus = currentStatus === "active" ? "inactive" : "active";
-            const actionLabel = nextStatus === "active" ? "activate" : "deactivate";
+    const form = document.getElementById("profileEditForm");
+    if (form) form.addEventListener("submit", saveProfile);
+}
 
-            if (!window.confirm(`Are you sure you want to ${actionLabel} ${displayName(user)}?`)) {
-                return;
-            }
+async function saveProfile(event) {
+    event.preventDefault();
+    const button = event.target.querySelector('button[type="submit"]');
+    button.disabled = true;
+    button.textContent = "Saving...";
 
-            try {
-                const updated = await apiRequest(`${API_BASE}/${encodeURIComponent(user.id)}/status`, {
-                    method: "PATCH",
-                    body: JSON.stringify({ is_active: nextStatus === "active" })
-                });
-
-                if (updated && typeof updated === "object") {
-                    const updatedUser = updated.user || updated;
-                    allUsers = allUsers.map(item =>
-                        String(item.id) === String(user.id)
-                            ? { ...item, ...updatedUser, is_active: updatedUser.is_active ?? (nextStatus === "active") }
-                            : item
-                    );
-                } else {
-                    allUsers = allUsers.map(item =>
-                        String(item.id) === String(user.id)
-                            ? { ...item, is_active: nextStatus === "active", status: nextStatus }
-                            : item
-                    );
-                }
-
-                updateStatistics();
-                renderUsers();
-                showSuccess(`User ${actionLabel}d successfully.`);
-            } catch (error) {
-                showError(
-                    error.message.includes("404")
-                        ? "The backend status-update endpoint is not implemented yet. Add PATCH /admin/users/{user_id}/status to enable this action."
-                        : error.message
-                );
-            }
-        }
-
-        elements.table.addEventListener("click", async event => {
-            const button = event.target.closest("button[data-action]");
-            if (!button) return;
-
-            const user = allUsers.find(item => String(item.id) === button.dataset.id);
-            if (!user) return;
-
-            if (button.dataset.action === "view") {
-                openUserDetails(user);
-            }
-
-            if (button.dataset.action === "toggle") {
-                button.disabled = true;
-
-                try {
-                    await toggleUserStatus(user);
-                } finally {
-                    button.disabled = false;
-                }
-            }
+    try {
+        const result = await api("/auth/profile", {
+            method: "PUT",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({
+                full_name: document.getElementById("editName").value.trim(),
+                phone: document.getElementById("editPhone").value.trim()
+            })
         });
 
-        elements.search.addEventListener("input", () => {
-            currentPage = 1;
-            renderUsers();
-        });
+        currentUser = result.user || currentUser;
+        renderUser(currentUser);
+        closeModal();
+        message("Profile updated successfully.", true);
+    } catch (error) {
+        message(error.message);
+        button.disabled = false;
+        button.textContent = "Save Changes";
+    }
+}
 
-        elements.role.addEventListener("change", () => {
-            currentPage = 1;
-            renderUsers();
-        });
+function closeModal() {
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+}
 
-        elements.status.addEventListener("change", () => {
-            currentPage = 1;
-            renderUsers();
-        });
+async function loadProfile() {
+    table.innerHTML = '<tr><td colspan="6" class="px-5 py-12 text-center text-slate-500">Loading your account...</td></tr>';
 
-        elements.prev.addEventListener("click", () => {
-            if (currentPage > 1) {
-                currentPage--;
-                renderUsers();
-            }
-        });
+    try {
+        currentUser = await api("/auth/profile");
+        renderUser(currentUser);
+    } catch (error) {
+        table.innerHTML = `<tr><td colspan="6" class="px-5 py-12 text-center text-red-600">${esc(error.message)}</td></tr>`;
+        message(error.message);
+    }
+}
 
-        elements.next.addEventListener("click", () => {
-            const totalPages = Math.max(1, Math.ceil(getFilteredUsers().length / PAGE_SIZE));
+table.addEventListener("click", event => {
+    const button = event.target.closest("button[data-action]");
+    if (button) openModal(button.dataset.action === "edit");
+});
 
-            if (currentPage < totalPages) {
-                currentPage++;
-                renderUsers();
-            }
-        });
+document.getElementById("refreshBtn").addEventListener("click", loadProfile);
+document.getElementById("closeModal").addEventListener("click", closeModal);
+document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
 
-        document.getElementById("refreshBtn").addEventListener("click", loadUsers);
-        document.getElementById("closeModal").addEventListener("click", closeUserDetails);
-        document.getElementById("modalCloseBtn").addEventListener("click", closeUserDetails);
+modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal();
+});
 
-        elements.modal.addEventListener("click", event => {
-            if (event.target === elements.modal) closeUserDetails();
-        });
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeModal();
+});
 
-        document.addEventListener("keydown", event => {
-            if (event.key === "Escape") closeUserDetails();
-        });
+const logout = document.getElementById("logoutLink");
+if (logout) {
+    logout.addEventListener("click", async event => {
+        event.preventDefault();
+        try { await api("/auth/logout", {method:"POST"}); } catch {}
+        window.location.href = "/login.html";
+    });
+}
 
-        document.getElementById("logoutLink").addEventListener("click", async event => {
-            event.preventDefault();
+// These controls are not applicable to a single personal account.
+document.getElementById("searchInput")?.parentElement?.classList.add("hidden");
 
-            try {
-                await fetch("/logout", {
-                    method: "POST",
-                    credentials: "include"
-                });
-            } catch {}
-
-            window.location.href = "/login.html";
-        });
-
-        loadUsers();
-    </script>
+loadProfile();
+</script>
 </body>
 </html>
 

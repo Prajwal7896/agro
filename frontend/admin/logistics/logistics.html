@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AgroSage | Logistics</title>
+<title>AgroSage | My Logistics</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -113,7 +113,7 @@ or your existing logistics router before this script runs.
 
 window.AGROVERSE_LOGISTICS_API = "/your-existing-logistics-endpoint";
 */
-window.AGROVERSE_LOGISTICS_API = "/api/admin/logistics";
+window.AGROVERSE_LOGISTICS_API = "/logistics/my";
 const API_URL = window.AGROVERSE_LOGISTICS_API || "";
 let shipments = [];
 let filteredShipments = [];
@@ -378,7 +378,7 @@ function exportCSV() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "AgroSage-logistics.csv";
+  link.download = "AgroSage-my-logistics.csv";
   document.body.appendChild(link);
   link.click();
   link.remove();

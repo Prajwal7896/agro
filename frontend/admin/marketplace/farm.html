@@ -123,7 +123,7 @@
                             </tr>
                         </thead>
                         <tbody id="farmTableBody" class="divide-y divide-gray-100">
-                            <tr><td colspan="7" class="px-4 py-10 text-center text-gray-500">Loading farm records...</td></tr>
+                            <tr><td colspan="7" class="px-4 py-10 text-center text-gray-500">Loading your farms...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -150,11 +150,7 @@
                         <label for="farmName" class="mb-1.5 block text-sm font-medium">Farm name</label>
                         <input id="farmName" name="name" class="field" required>
                     </div>
-                    <div>
-                        <label for="farmerId" class="mb-1.5 block text-sm font-medium">Farmer ID</label>
-                        <input id="farmerId" name="farmer_id" class="field" type="number" min="1" required>
-                    </div>
-                    <div>
+<div>
                         <label for="farmLocation" class="mb-1.5 block text-sm font-medium">Location</label>
                         <input id="farmLocation" name="location" class="field">
                     </div>
@@ -187,7 +183,7 @@
     </div>
 
 <script>
-const API_BASE = "/admin/farms";
+const API_BASE = "/farms";
 const PAGE_SIZE = 10;
 const state = { farms: [], filtered: [], page: 1, loading: false };
 
@@ -238,9 +234,7 @@ function farmName(farm) {
     return farm.name ?? farm.farm_name ?? farm.farmName ?? "—";
 }
 
-function farmerName(farm) {
-    return farm.farmer_name ?? farm.owner_name ?? farm.farmer?.full_name ?? farm.farmer?.name ?? farm.farmer_id ?? "—";
-}
+function farmerName(farm) { return "You"; }
 
 function farmLocation(farm) {
     return farm.location ?? farm.address ?? farm.village ?? farm.district ?? farm.state ?? "—";
@@ -303,7 +297,7 @@ function applyFilters() {
     state.filtered = state.farms.filter(farm => {
         const searchable = [
             farmName(farm), farmerName(farm), farmLocation(farm),
-            farmCrop(farm), farmStatus(farm), farm.id, farm.farmer_id
+            farmCrop(farm), farmStatus(farm), farm.id
         ].join(" ").toLowerCase();
 
         return searchable.includes(query) &&
@@ -359,7 +353,7 @@ async function loadFarms() {
     if (state.loading) return;
     state.loading = true;
     $("refreshBtn").disabled = true;
-    $("farmTableBody").innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-gray-500">Loading farm records...</td></tr>`;
+    $("farmTableBody").innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-gray-500">Loading your farms...</td></tr>`;
     hideNotice();
 
     try {
@@ -368,13 +362,13 @@ async function loadFarms() {
         populateStatusFilter();
         renderStats();
         applyFilters();
-        if (!state.farms.length) showNotice("The API returned no farm records. Confirm that farms exist in the database.", "success");
+        if (!state.farms.length) showNotice("You have not added any farms yet.", "success");
     } catch (error) {
         state.farms = [];
         state.filtered = [];
         renderStats();
         renderTable();
-        showNotice(`Could not load farms: ${error.message}. Check the farm API route and administrator permissions.`);
+        showNotice(`Could not load your farms: ${error.message}. Please sign in and try again.`);
     } finally {
         state.loading = false;
         $("refreshBtn").disabled = false;
@@ -418,7 +412,7 @@ function exportCsv() {
     const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = "farms.csv";
+    link.download = "my-farms.csv";
     link.click();
     URL.revokeObjectURL(url);
 }
@@ -434,7 +428,6 @@ async function createFarm(event) {
     const formData = new FormData(event.currentTarget);
     const payload = Object.fromEntries(formData.entries());
 
-    payload.farmer_id = Number(payload.farmer_id);
     if (payload.area !== "") payload.area = Number(payload.area);
     else delete payload.area;
 

@@ -1,0 +1,210 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgroSage | My Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{font-family:Inter,sans-serif;background:#f6f8f7;margin:0}
+.panel{background:#fff;border:1px solid #e6ebe8;border-radius:13px}
+.feature{display:flex;align-items:flex-start;gap:11px;padding:13px;border:1px solid #e9eeeb;border-radius:12px;background:#fff;transition:.2s;min-width:0}
+.feature:hover{border-color:#86efac;box-shadow:0 4px 12px #0f172a08;transform:translateY(-1px)}
+.feature-icon{width:36px;height:36px;flex-shrink:0;display:grid;place-items:center;border-radius:10px;background:#ecfdf5;color:#047857}
+.section-heading{font-size:15px;font-weight:800;color:#17211c}
+.muted{color:#7b8780}
+.metric{min-width:0;padding:16px}
+.feature-section{margin-bottom:22px;scroll-margin-top:88px}
+
+</style>
+</head>
+<body class="text-slate-800">
+
+<header class="h-[64px] bg-white border-b border-slate-200 sticky top-0 z-50 flex items-center justify-between px-4 md:px-6">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-xl bg-emerald-600 text-white grid place-items-center"><i data-lucide="sprout"></i></div>
+<div>
+<h1 class="font-extrabold text-base">AgroSage</h1>
+<p class="text-[9px] uppercase tracking-[.15em] muted">Personal workspace</p>
+</div>
+</div>
+<div class="hidden md:block relative w-full max-w-sm mx-6">
+<i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-slate-400"></i>
+<input id="featureSearch" type="search" placeholder="Search features..." class="w-full pl-9 pr-3 py-2.5 rounded-lg bg-slate-50 border border-slate-200 outline-none focus:border-emerald-400 text-sm">
+</div>
+<div class="flex items-center gap-2">
+<span class="hidden sm:flex items-center px-3 py-2 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-bold"><i data-lucide="shield-check" class="w-4 h-4 mr-2"></i>My Account</span>
+<a href="/user/profile.html" class="p-2 rounded-lg hover:bg-slate-100" aria-label="Profile"><i data-lucide="user-round" class="w-5 h-5"></i></a>
+<a href="/index.html" class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold"><i data-lucide="house" class="w-4 h-4"></i>Home</a>
+</div>
+</header>
+
+<div class="flex min-h-[calc(100vh-64px)]">
+<main class="flex-1 min-w-0 p-4 md:p-5 xl:p-6 max-w-[1700px]">
+<section id="overview" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+<div>
+<p class="text-[10px] font-extrabold tracking-[.15em] uppercase text-emerald-700 mb-1">Overview</p>
+<h2 class="text-2xl font-extrabold tracking-tight">Welcome back, <span id="userName">My Account</span></h2>
+<p class="text-xs muted mt-1">Monitor your marketplace and operations.</p>
+<p id="loadStatus" class="text-[11px] muted mt-1">Loading dashboard...</p>
+</div>
+<a href="/user/browse.html" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"><i data-lucide="plus" class="w-4 h-4"></i>Browse marketplace</a>
+</section>
+
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-6">
+<div class="panel metric">
+<div class="flex justify-between items-center"><p class="text-xs muted font-medium">Listed products</p><span class="feature-icon"><i data-lucide="package" class="w-4 h-4"></i></span></div>
+<h3 id="totalProducts" class="text-2xl font-extrabold mt-3">â€”</h3>
+<p class="text-[11px] muted mt-1">Marketplace catalogue</p>
+</div>
+<div class="panel metric">
+<div class="flex justify-between items-center"><p class="text-xs muted font-medium">Available stock</p><span class="feature-icon"><i data-lucide="boxes" class="w-4 h-4"></i></span></div>
+<h3 id="totalStock" class="text-2xl font-extrabold mt-3">â€”</h3>
+<p class="text-[11px] muted mt-1">Total listed units</p>
+</div>
+<div class="panel metric">
+<div class="flex justify-between items-center"><p class="text-xs muted font-medium">Account access</p><span class="feature-icon"><i data-lucide="shield-check" class="w-4 h-4"></i></span></div>
+<h3 id="accountRole" class="text-xl font-extrabold mt-3">â€”</h3>
+<p class="text-[11px] muted mt-1">Signed-in account</p>
+</div>
+<div class="panel metric text-white border-0" style="background:linear-gradient(135deg,#047857,#10b981)">
+<div class="flex justify-between items-center"><p class="text-xs text-white/80 font-medium">Inventory value</p><span class="w-9 h-9 grid place-items-center rounded-lg bg-white/15"><i data-lucide="indian-rupee" class="w-4 h-4"></i></span></div>
+<h3 id="inventoryValue" class="text-2xl font-extrabold mt-3">â€”</h3>
+<p class="text-[11px] text-white/75 mt-1">Stock Ã— listed price</p>
+</div>
+</section>
+
+<section id="marketplace" class="feature-section">
+<div class="mb-3"><h3 class="section-heading">Marketplace</h3><p class="text-xs muted mt-1">Discover products and manage your own listings.</p></div>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+<a href="/user/browse.html" class="feature" data-search="browse marketplace buy products">
+<span class="feature-icon"><i data-lucide="store" class="w-5 h-5"></i></span><span><b class="text-xs">Browse Marketplace</b><span class="block text-[11px] muted mt-1 leading-4">Discover agricultural products and supplies.</span></span>
+</a>
+<a href="/user/inventory.html" class="feature" data-search="my inventory stock products">
+<span class="feature-icon"><i data-lucide="warehouse" class="w-5 h-5"></i></span><span><b class="text-xs">My Inventory</b><span class="block text-[11px] muted mt-1 leading-4">Monitor stock of products you have listed.</span></span>
+</a>
+</div>
+</section>
+
+<section id="selling" class="feature-section">
+<div class="mb-3"><h3 class="section-heading">My Selling Activity</h3><p class="text-xs muted mt-1">Manage your sales and listed product stock.</p></div>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+<a href="/user/sales.html" class="feature" data-search="my sales seller orders customers">
+<span class="feature-icon"><i data-lucide="shopping-bag" class="w-5 h-5"></i></span><span><b class="text-xs">My Sales</b><span class="block text-[11px] muted mt-1 leading-4">View orders containing products you sell.</span></span>
+</a>
+</div>
+</section>
+
+<section id="account" class="feature-section">
+<div class="mb-3"><h3 class="section-heading">My Account</h3><p class="text-xs muted mt-1">Manage your personal account details.</p></div>
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+<a href="/user/profile.html" class="feature" data-search="my profile account settings">
+<span class="feature-icon"><i data-lucide="user-round" class="w-5 h-5"></i></span><span><b class="text-xs">My Profile & Settings</b><span class="block text-[11px] muted mt-1 leading-4">Manage your account information and preferences.</span></span>
+</a>
+</div>
+</section><p id="noResults" class="hidden text-center text-xs muted py-6">No matching features found.</p>
+
+<footer class="border-t border-slate-200 mt-5 pt-4 pb-3 text-[10px] muted flex flex-wrap justify-between gap-2">
+<span>Â© AgroSage Â· Your personal AgroSage workspace</span>
+<span>Your account information is private.</span>
+</footer>
+</main>
+</div>
+
+<script>
+lucide.createIcons();
+
+document.getElementById("featureSearch").addEventListener("input", event => {
+    const query = event.target.value.trim().toLowerCase();
+    let visibleCount = 0;
+
+    document.querySelectorAll(".feature-section").forEach(section => {
+        let sectionVisible = 0;
+
+        section.querySelectorAll(".feature").forEach(card => {
+            const searchable = (card.innerText + " " + (card.dataset.search || "")).toLowerCase();
+            const visible = searchable.includes(query);
+            card.style.display = visible ? "flex" : "none";
+            if (visible) sectionVisible++;
+        });
+
+        section.style.display = sectionVisible ? "" : "none";
+        visibleCount += sectionVisible;
+    });
+
+    document.getElementById("noResults").classList.toggle("hidden", visibleCount > 0);
+});
+
+async function loadDashboard() {
+    const status = document.getElementById("loadStatus");
+
+    try {
+        const [profileResponse, productsResponse] = await Promise.all([
+            fetch("/auth/profile", { credentials: "include" }),
+            fetch("/store/products/mine", { credentials: "include" })
+        ]);
+
+        if (profileResponse.status === 401) {
+            window.location.replace("/login.html");
+            return;
+        }
+
+        if (profileResponse.status === 403) {
+            status.textContent = "Your account could not access this information.";
+            return;
+        }
+
+        if (!profileResponse.ok) {
+            throw new Error("Could not load account profile.");
+        }
+
+        const user = await profileResponse.json();
+
+        document.getElementById("userName").textContent =
+            user.full_name || user.name || "there";
+
+        document.getElementById("accountRole").textContent =
+            "Buyer & Seller";
+
+        if (productsResponse.ok) {
+            const data = await productsResponse.json();
+            const products = Array.isArray(data) ? data : (data.items || data.products || []);
+
+            document.getElementById("totalProducts").textContent = products.length;
+
+            const stock = products.reduce((sum, product) =>
+                sum + Number(product.stock || 0), 0);
+
+            const value = products.reduce((sum, product) =>
+                sum + Number(product.stock || 0) * Number(product.price || 0), 0);
+
+            document.getElementById("totalStock").textContent =
+                stock.toLocaleString("en-IN");
+
+            document.getElementById("inventoryValue").textContent =
+                "â‚¹" + value.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+        } else {
+            document.getElementById("totalProducts").textContent = "Unavailable";
+            document.getElementById("totalStock").textContent = "Unavailable";
+            document.getElementById("inventoryValue").textContent = "Unavailable";
+        }
+
+        status.textContent = "Account loaded Â· Metrics depend on available API data.";
+    } catch (error) {
+        console.error("Dashboard loading error:", error);
+        status.textContent = "Dashboard data could not be fully loaded.";
+        document.getElementById("userName").textContent = "there";
+        document.getElementById("totalProducts").textContent = "â€”";
+        document.getElementById("totalStock").textContent = "â€”";
+        document.getElementById("accountRole").textContent = "â€”";
+        document.getElementById("inventoryValue").textContent = "â€”";
+    }
+}
+
+loadDashboard();
+</script>
+</body>
+</html>

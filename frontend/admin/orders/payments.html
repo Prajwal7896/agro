@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AgroSage | Payments</title>
+<title>AgroSage | My Payments</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -117,7 +117,7 @@ tbody tr:hover{background:#152033}
 Configure with your actual existing FastAPI payments endpoint.
 Do not use a guessed route.
 */
-window.AGROVERSE_PAYMENTS_API = "/api/admin/payments";
+window.AGROVERSE_PAYMENTS_API = "/payments/my";
 
 const state = { records: [], columns: [], filtered: [], summary: null, loading: false };
 const $ = id => document.getElementById(id);

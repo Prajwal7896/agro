@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -91,7 +91,7 @@
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
         </span>
-        <span>3D AgroWorld Active • Drag background to orbit</span>
+        <span>3D AgroWorld Active â€¢ Drag background to orbit</span>
     </div>
 
     <!-- Floating Top-Right Lighting Toggle -->
@@ -108,7 +108,7 @@
 
             <!-- 3D Pop-out Emblem -->
             <div class="card-badge-3d mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-green-700 text-2xl text-white">
-                🌱
+                ðŸŒ±
             </div>
 
             <div class="card-float-element text-center">
@@ -176,28 +176,6 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Account Type (Interactive Role Selector synced with 3D scene!) -->
-                <div>
-                    <label class="block mb-1 text-xs font-bold uppercase tracking-wider text-slate-700" for="role">Account Type</label>
-                    <div class="relative">
-                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-green-600">
-                            <i id="role-icon" class="fa-solid fa-basket-shopping"></i>
-                        </span>
-                        <select
-                            id="role"
-                            required
-                            class="w-full appearance-none rounded-xl border border-slate-300 bg-white/95 py-3 pl-10 pr-10 text-sm font-semibold text-slate-800 outline-none transition focus:border-green-600 focus:bg-white focus:ring-4 focus:ring-green-500/20"
-                        >
-                            <option value="buyer">Buyer (Purchase Fresh Produce & Supplies)</option>
-                            <option value="farmer">Farmer (Sell Harvest & Manage Farm Store)</option>
-                        </select>
-                        <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
-                        </span>
-                    </div>
-                </div>
-
                 <!-- Password & Confirm Password -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
@@ -261,7 +239,7 @@
             </div>
 
             <div class="card-float-element mt-4 border-t border-slate-200/70 pt-3.5 text-center text-xs font-medium text-slate-500">
-                Growing Together 🌾 • Farmer Marketplace 3D
+                Growing Together ðŸŒ¾ â€¢ Farmer Marketplace 3D
             </div>
 
         </div>
@@ -778,18 +756,6 @@
             tiltCard.style.transform = "rotateX(0deg) rotateY(0deg)";
         });
 
-        // Role selection rotates 3D world toward Market Stall (Buyer) or Tractor/Crops (Farmer)
-        document.getElementById("role").addEventListener("change", function () {
-            const roleIcon = document.getElementById("role-icon");
-            if (this.value === "farmer") {
-                roleIcon.className = "fa-solid fa-tractor";
-                targetOrbit.y = -0.65; // Face crops & tractor
-            } else {
-                roleIcon.className = "fa-solid fa-basket-shopping";
-                targetOrbit.y = 0.45; // Face fresh produce market stall
-            }
-        });
-
         // Day / Sunset Toggle
         document.getElementById("theme-toggle").addEventListener("click", () => {
             isGoldenHour = !isGoldenHour;
@@ -851,7 +817,6 @@
             const full_name = document.getElementById("full_name").value.trim();
             const email = document.getElementById("email").value.trim().toLowerCase();
             const phone = document.getElementById("phone").value.trim();
-            const role = document.getElementById("role").value;
             const password = document.getElementById("password").value;
             const confirm_password = document.getElementById("confirm_password").value;
 
@@ -906,7 +871,6 @@
                         full_name,
                         email,
                         phone,
-                        role,
                         password
                     })
                 });
@@ -950,3 +914,7 @@
     </script>
 </body>
 </html>
+
+
+
+
