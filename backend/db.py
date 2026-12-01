@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from sqlalchemy import (
     create_engine, Column, BigInteger, String, Boolean,
     Text, ForeignKey, DateTime, Date, DECIMAL, Enum,
-    Integer
+    Integer, text as sql_text
 )
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 from sqlalchemy.sql import func
@@ -47,6 +47,59 @@ engine = create_engine(
     connect_args={"connect_timeout": 10},
     echo=False
 )
+
+
+def migrate_user_roles_to_single_user():
+    """Safely migrate legacy account roles to the single-user model."""
+    with engine.begin() as connection:
+        connection.execute(
+            sql_text("SELECT pg_advisory_xact_lock(hashtext(:lock_key))"),
+            {"lock_key": "agrosage:user_roles:varchar:v1"}
+        )
+
+        column = connection.execute(sql_text("""
+            SELECT data_type, udt_name
+            FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'users'
+              AND column_name = 'role'
+        """)).mappings().first()
+
+        # On a fresh database, create_all() will create the correct column.
+        if column is None:
+            print("ROLE MIGRATION: users.role not found; skipping.")
+            return
+
+        if column["data_type"] == "USER-DEFINED":
+            if column["udt_name"] != "user_roles":
+                raise RuntimeError(
+                    "Unexpected enum type for users.role: "
+                    + str(column["udt_name"])
+                )
+
+            connection.execute(sql_text(
+                "ALTER TABLE users ALTER COLUMN role DROP DEFAULT"
+            ))
+            connection.execute(sql_text("""
+                ALTER TABLE users
+                ALTER COLUMN role TYPE VARCHAR(20)
+                USING role::text
+            """))
+
+        connection.execute(sql_text("""
+            UPDATE users
+            SET role = 'user'
+            WHERE role IS DISTINCT FROM 'user'
+        """))
+
+        connection.execute(sql_text(
+            "ALTER TABLE users ALTER COLUMN role SET DEFAULT 'user'"
+        ))
+        connection.execute(sql_text(
+            "ALTER TABLE users ALTER COLUMN role SET NOT NULL"
+        ))
+
+    print("ROLE MIGRATION: users.role is now VARCHAR(20); all accounts use role=user.")
 
 
 SessionLocal = sessionmaker(
