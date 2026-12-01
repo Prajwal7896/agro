@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from jose import jwt, JWTError
 from starlette.middleware.sessions import SessionMiddleware
 
-from backend.db import Base, engine, migrate_user_roles_to_single_user
+from backend.db import Base, engine, migrate_user_roles_to_single_user, migrate_social_posts_group_id
 from backend.auth import router as auth_router
 from backend.admin.product_management.store import router as store_router
 from backend.routes.cart import router as cart_router
@@ -62,6 +62,7 @@ app.add_middleware(
 
 migrate_user_roles_to_single_user()
 Base.metadata.create_all(bind=engine)
+migrate_social_posts_group_id()
 
 app.include_router(inventory_router)
 app.include_router(social_router)

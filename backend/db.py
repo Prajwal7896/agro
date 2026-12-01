@@ -102,6 +102,76 @@ def migrate_user_roles_to_single_user():
     print("ROLE MIGRATION: users.role is now VARCHAR(20); all accounts use role=user.")
 
 
+def migrate_social_posts_group_id():
+    """Add the group relationship to existing social posts safely."""
+    constraint_name = "fk_social_posts_group_id_social_groups"
+
+    with engine.begin() as connection:
+        connection.execute(
+            sql_text(
+                "SELECT pg_advisory_xact_lock(hashtext(:lock_key))"
+            ),
+            {"lock_key": "agrosage:social_posts:group_id:v1"},
+        )
+
+        posts_table = connection.execute(sql_text("""
+            SELECT 1
+            FROM information_schema.tables
+            WHERE table_schema = current_schema()
+              AND table_name = 'social_posts'
+        """)).first()
+
+        if posts_table is None:
+            print("SOCIAL POST MIGRATION: social_posts not found; skipping.")
+            return
+
+        groups_table = connection.execute(sql_text("""
+            SELECT 1
+            FROM information_schema.tables
+            WHERE table_schema = current_schema()
+              AND table_name = 'social_groups'
+        """)).first()
+
+        if groups_table is None:
+            raise RuntimeError(
+                "SOCIAL POST MIGRATION: social_groups table is missing."
+            )
+
+        connection.execute(sql_text("""
+            ALTER TABLE social_posts
+            ADD COLUMN IF NOT EXISTS group_id BIGINT
+        """))
+
+        constraint_exists = connection.execute(
+            sql_text("""
+                SELECT 1
+                FROM pg_constraint
+                WHERE conname = :constraint_name
+                  AND conrelid = 'social_posts'::regclass
+            """),
+            {"constraint_name": constraint_name},
+        ).first()
+
+        if constraint_exists is None:
+            connection.execute(sql_text(f"""
+                ALTER TABLE social_posts
+                ADD CONSTRAINT {constraint_name}
+                FOREIGN KEY (group_id)
+                REFERENCES social_groups(id)
+                ON DELETE SET NULL
+            """))
+
+        connection.execute(sql_text("""
+            CREATE INDEX IF NOT EXISTS ix_social_posts_group_id
+            ON social_posts (group_id)
+        """))
+
+    print(
+        "SOCIAL POST MIGRATION: group_id column, foreign key, "
+        "and index are ready."
+    )
+
+
 SessionLocal = sessionmaker(
     autocommit=False,
     autoflush=False,
